@@ -21,6 +21,7 @@ import {
   type Targets,
 } from "../engine";
 import { PriceChart, SLOT_COLORS, ValueChart } from "./charts";
+import { Scene, SCENES } from "./scenes";
 import {
   BEAR,
   BEAR_PAL,
@@ -173,7 +174,7 @@ export function MenuScreen(props: {
           <div className="panel">
             <h2 className="h2">NASIL OYNANIR</h2>
             <ul className="menu">
-              <li>5–6 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz.</li>
+              <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
               <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
               <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
               <li>6 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
@@ -215,7 +216,7 @@ export function MenuScreen(props: {
       <div style={{ flex: 1 }} />
       <div className="ticker scene-content" aria-hidden>
         <span>
-          BORSA İSTANBUL ▲ ??? · ALTIN ▼ ??? · KRİPTO ▲ ??? · DÖVİZ ▼ ??? · DEVLET TAHVİLİ ▲ ??? · TARİHLER GİZLİ · FİYATLAR 100'E NORMALİZE ·
+          BORSA İSTANBUL ▲ ??? · ALTIN ▼ ??? · BRENT PETROL ▲ ??? · KRİPTO ▲ ??? · DÖVİZ ▼ ??? · DEVLET TAHVİLİ ▲ ??? · TARİHLER GİZLİ · FİYATLAR 100'E NORMALİZE ·
           KOMİSYON VAR · NAKİT FAİZ KAZANIR · BAŞKAN DEDİ Kİ
         </span>
       </div>
@@ -228,23 +229,24 @@ export function MenuScreen(props: {
 
 /* =========================== TUR KARTI =========================== */
 
-export function ChapterCard({ round, rounds, onDone }: { round: number; rounds: number; onDone: () => void }) {
+export function ChapterCard({ round, rounds, scene, onDone }: { round: number; rounds: number; scene: number; onDone: () => void }) {
   useEffect(() => {
-    const id = setTimeout(onDone, 1700);
+    const id = setTimeout(onDone, 2300);
     return () => clearTimeout(id);
   }, [onDone]);
   useEnterKey(onDone);
   const sub = round === 1 ? "İLK DAĞILIM" : round === rounds ? "SON TUR" : "5 İŞLEM GÜNÜ GEÇTİ";
   return (
     <div className="screen card-screen" onClick={onDone}>
-      <SceneBackdrop />
-      <div className="scene-content" style={{ marginTop: "-10vh" }}>
+      <Scene index={scene} />
+      <div className="scene-content card-title-box" style={{ marginTop: "-10vh" }}>
         <div className="title-xl">TUR {round}</div>
         <div className="title-sub">{sub}</div>
         <div className="small" style={{ marginTop: 8 }}>
           {round} / {rounds}
         </div>
       </div>
+      <div className="scene-name">📍 {SCENES[scene % SCENES.length].name}</div>
       <div className="scene-content blink small" style={{ position: "absolute", bottom: 24, right: 20 }}>
         DOKUN: GEÇ
       </div>

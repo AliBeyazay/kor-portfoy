@@ -6,11 +6,12 @@
  * tamamen kurgudur. Seçim ve tepki büyüklüğü tohumdan deterministik olarak türetilir:
  * aynı gün herkes aynı açıklamaları ve aynı fiyatları görür.
  */
+import { EXTRA_COMMENTARY, EXTRA_EVENTS } from "./events-extra";
 import { cyrb53, mulberry32 } from "./rng";
 import type { Scenario } from "./types";
 
 /** Etki anahtarı = varlığın maliyet profili. Değer: tur boyunca beklenen toplam hareket. */
-export type EffectKey = "bist_hisse" | "abd_hisse_etf" | "altin" | "tahvil_etf" | "kripto" | "doviz";
+export type EffectKey = "bist_hisse" | "abd_hisse_etf" | "altin" | "tahvil_etf" | "kripto" | "doviz" | "petrol";
 
 export interface MarketEvent {
   id: string;
@@ -18,23 +19,25 @@ export interface MarketEvent {
   effects: Partial<Record<EffectKey, number>>;
 }
 
-export const EVENTS: MarketEvent[] = [
-  { id: "iran-savas", text: "İran'a savaş ilan ettim!", effects: { abd_hisse_etf: -0.07, bist_hisse: -0.09, altin: 0.06, tahvil_etf: 0.03, kripto: -0.08, doviz: 0.04 } },
+const BASE_EVENTS: MarketEvent[] = [
+  { id: "iran-savas", text: "İran'a savaş ilan ettim!", effects: { abd_hisse_etf: -0.07, bist_hisse: -0.09, altin: 0.06, tahvil_etf: 0.03, kripto: -0.08, doviz: 0.04, petrol: 0.14 } },
   { id: "btc-rezerv", text: "Bitcoin'i ABD'nin resmi rezervi yapıyorum. Çok büyük, çok güzel!", effects: { kripto: 0.22, altin: -0.02, abd_hisse_etf: 0.01 } },
-  { id: "cin-vergi", text: "Çin mallarına %200 gümrük vergisi geliyor!", effects: { abd_hisse_etf: -0.06, bist_hisse: -0.04, altin: 0.03, tahvil_etf: 0.01, kripto: -0.06, doviz: 0.02 } },
-  { id: "fed-sifir", text: "Fed faizleri hemen sıfıra indirmeli, yoksa başkanı kovarım!", effects: { abd_hisse_etf: 0.04, bist_hisse: 0.03, altin: 0.05, tahvil_etf: 0.03, kripto: 0.1, doviz: 0.01 } },
+  { id: "cin-vergi", text: "Çin mallarına %200 gümrük vergisi geliyor!", effects: { abd_hisse_etf: -0.06, bist_hisse: -0.04, altin: 0.03, tahvil_etf: 0.01, kripto: -0.06, doviz: 0.02, petrol: -0.05 } },
+  { id: "fed-sifir", text: "Fed faizleri hemen sıfıra indirmeli, yoksa başkanı kovarım!", effects: { abd_hisse_etf: 0.04, bist_hisse: 0.03, altin: 0.05, tahvil_etf: 0.03, kripto: 0.1, doviz: 0.01, petrol: 0.03 } },
   { id: "kripto-yasak", text: "Kripto borsalarını kapatıyoruz. Hepsi dolandırıcılık!", effects: { kripto: -0.25, abd_hisse_etf: -0.01, altin: 0.02 } },
-  { id: "cin-anlasma", text: "Çin'le tarihi bir ticaret anlaşması imzaladık, herkes kazanacak!", effects: { abd_hisse_etf: 0.06, bist_hisse: 0.04, altin: -0.03, tahvil_etf: -0.01, kripto: 0.05, doviz: -0.01 } },
+  { id: "cin-anlasma", text: "Çin'le tarihi bir ticaret anlaşması imzaladık, herkes kazanacak!", effects: { abd_hisse_etf: 0.06, bist_hisse: 0.04, altin: -0.03, tahvil_etf: -0.01, kripto: 0.05, doviz: -0.01, petrol: 0.04 } },
   { id: "turkiye-anlasma", text: "Türkiye ile muhteşem bir anlaşma yaptık. Harika bir ülke!", effects: { bist_hisse: 0.08, doviz: -0.03, abd_hisse_etf: 0.01 } },
   { id: "turk-celik", text: "Türk çeliğine uygulanan vergiyi ikiye katlıyorum!", effects: { bist_hisse: -0.08, doviz: 0.06, altin: 0.02 } },
-  { id: "guclu-dolar", text: "Dolar dünyanın kralı olacak. Güçlü dolar!", effects: { doviz: 0.04, altin: -0.04, kripto: -0.05, abd_hisse_etf: 0.01, tahvil_etf: -0.01 } },
+  { id: "guclu-dolar", text: "Dolar dünyanın kralı olacak. Güçlü dolar!", effects: { doviz: 0.04, altin: -0.04, kripto: -0.05, abd_hisse_etf: 0.01, tahvil_etf: -0.01, petrol: -0.04 } },
   { id: "altin-standardi", text: "Altın standardına geri dönüyoruz. Altın en iyisi!", effects: { altin: 0.1, tahvil_etf: -0.03, kripto: 0.03, abd_hisse_etf: -0.02 } },
   { id: "borc-odeme", text: "Devlet borcunu ödemeyebiliriz, bakacağız...", effects: { tahvil_etf: -0.08, abd_hisse_etf: -0.05, altin: 0.06, kripto: 0.06, bist_hisse: -0.03, doviz: 0.02 } },
   { id: "teknoloji", text: "Büyük teknoloji şirketlerini parçalayacağız!", effects: { abd_hisse_etf: -0.07, kripto: -0.02, tahvil_etf: 0.01 } },
-  { id: "vergi-indirimi", text: "Vergileri yarıya indiriyorum, borsa uçacak!", effects: { abd_hisse_etf: 0.07, bist_hisse: 0.02, tahvil_etf: -0.03, kripto: 0.04 } },
+  { id: "vergi-indirimi", text: "Vergileri yarıya indiriyorum, borsa uçacak!", effects: { abd_hisse_etf: 0.07, bist_hisse: 0.02, tahvil_etf: -0.03, kripto: 0.04, petrol: 0.02 } },
   { id: "avrupa-vergi", text: "Avrupa'ya %50 vergi! Euro çok zayıflayacak.", effects: { abd_hisse_etf: -0.03, bist_hisse: -0.02, doviz: -0.03, altin: 0.02 } },
   { id: "golf", text: "Bugün sadece golf oynadım. Harika bir gündü.", effects: {} },
 ];
+
+export const EVENTS: MarketEvent[] = [...BASE_EVENTS, ...EXTRA_EVENTS];
 
 /* ------------------------------------------------------------------ */
 /* Piyasa yorumları (kurgusal kurumlar)                                */
@@ -52,15 +55,16 @@ export const FIRMS = [
   "Pera Varlık Yönetimi",
 ];
 
-interface CommentLine {
+export interface CommentLine {
   key?: EffectKey;
   /** Yorumun öngördüğü yön: +1 yükseliş, −1 düşüş. */
   dir?: 1 | -1;
   text: string;
 }
 
-const COMMENTARY: Record<string, CommentLine[]> = {
+const BASE_COMMENTARY: Record<string, CommentLine[]> = {
   "iran-savas": [
+    { key: "petrol", dir: 1, text: "Körfez'de arz kesintisi riski petrolü uçurur; varil fiyatında sert yükseliş bekliyoruz." },
     { key: "abd_hisse_etf", dir: -1, text: "Savaş riski şirket kârlarını ve yapay zekâ yatırımlarını erteletebilir; ABD hisselerinde satış bekliyoruz." },
     { key: "altin", dir: 1, text: "Jeopolitik risk arttığında altın güvenli liman olur; altına talep artar." },
     { key: "kripto", dir: -1, text: "Riskten kaçış döneminde kripto da satılır; oynaklık yükselecek." },
@@ -74,6 +78,7 @@ const COMMENTARY: Record<string, CommentLine[]> = {
     { key: "abd_hisse_etf", dir: 1, text: "Kripto şirketleri ve bankalar bu karardan kazançlı çıkabilir." },
   ],
   "cin-vergi": [
+    { key: "petrol", dir: -1, text: "Ticaret savaşı küresel büyümeyi yavaşlatır; petrol talebi zayıflayabilir." },
     { key: "abd_hisse_etf", dir: -1, text: "Tedarik zinciri maliyetleri artar; çip ve yapay zekâ şirketlerinin marjları daralır." },
     { key: "bist_hisse", dir: -1, text: "Küresel ticaret yavaşlarsa gelişen piyasalar da etkilenir." },
     { key: "altin", dir: 1, text: "Ticaret savaşı belirsizliği altını destekler." },
@@ -92,6 +97,7 @@ const COMMENTARY: Record<string, CommentLine[]> = {
     { key: "altin", dir: 1, text: "Kriptodan çıkan paranın bir kısmı altına dönebilir." },
   ],
   "cin-anlasma": [
+    { key: "petrol", dir: 1, text: "Ticaret canlanırsa Çin'in enerji talebi artar; petrol için olumlu." },
     { key: "abd_hisse_etf", dir: 1, text: "Ticaret barışı şirket kârları için olumlu; teknoloji hisseleri öne çıkabilir." },
     { key: "bist_hisse", dir: 1, text: "Küresel ticaretin canlanması gelişen piyasalara yarar." },
     { key: "altin", dir: -1, text: "Belirsizlik azalınca güvenli limana ihtiyaç düşer; altın geri çekilebilir." },
@@ -107,6 +113,7 @@ const COMMENTARY: Record<string, CommentLine[]> = {
     { key: "altin", dir: 1, text: "Yerli yatırımcı belirsizlikte altına yönelir." },
   ],
   "guclu-dolar": [
+    { key: "petrol", dir: -1, text: "Petrol dolarla fiyatlanır; güçlü dolar varil fiyatını baskılar." },
     { key: "doviz", dir: 1, text: "Güçlü dolar politikası gelişen piyasa paralarını zayıflatır." },
     { key: "altin", dir: -1, text: "Dolar güçlenince dolar bazlı altın baskılanır." },
     { key: "kripto", dir: -1, text: "Güçlü dolar ortamında kripto zorlanır." },
@@ -141,6 +148,8 @@ const COMMENTARY: Record<string, CommentLine[]> = {
     { text: "Sessiz günler pozisyonları gözden geçirmek için iyi bir fırsat." },
   ],
 };
+
+const COMMENTARY: Record<string, CommentLine[]> = { ...BASE_COMMENTARY, ...EXTRA_COMMENTARY };
 
 export interface MarketComment {
   firm: string;

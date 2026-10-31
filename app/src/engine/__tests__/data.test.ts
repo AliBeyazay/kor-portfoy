@@ -24,11 +24,12 @@ function plan(seed: number, n: number): Targets[] {
 describe("gerçek senaryo havuzu", () => {
   it("şema temel kuralları", () => {
     expect(file.schemaVersion).toBe(1);
-    expect(file.scenarios.length).toBeGreaterThanOrEqual(60);
+    expect(file.scenarios.length).toBeGreaterThanOrEqual(150);
     expect([...file.order].sort()).toEqual(file.scenarios.map((s) => s.id).sort());
     for (const s of file.scenarios) {
-      expect(s.assets.length).toBeGreaterThanOrEqual(5);
-      expect(s.assets.length).toBeLessThanOrEqual(6);
+      expect(s.assets.length).toBeGreaterThanOrEqual(6);
+      expect(s.assets.length).toBeLessThanOrEqual(7);
+      expect(s.assets.some((a) => a.assetClass === "petrol")).toBe(true);
       expect(new Set(s.assets.map((a) => a.costProfile)).size).toBe(s.assets.length);
       s.assets.forEach((a, i) => {
         expect(a.assetClass).toBe(s.reveal.assets[i].assetClass);

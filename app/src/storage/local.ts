@@ -2,7 +2,7 @@
  * localStorage sarmalayıcı. Her erişim try/catch içinde: gizli pencere, kapalı site
  * verisi veya kota hatasında oyun hafızasız çalışmaya devam eder.
  */
-import type { GameState } from "../engine";
+import type { GameState, Recent } from "../engine";
 
 // v4: günlük oyun kalktı; oyunlar "senaryo.tohum" anahtarıyla tutulur.
 const PREFIX = "kp:v4:";
@@ -66,6 +66,9 @@ export const storage = {
     write("history", h);
     return h;
   },
+  /** Son oynanan senaryolar ve görülen açıklamalar (tekrarı azaltmak için). */
+  loadRecent: (): Recent => read<Recent>("recent") ?? { scenarios: [], events: [] },
+  saveRecent: (r: Recent) => write("recent", r),
   loadName: () => read<string>("name") ?? "",
   saveName: (name: string) => write("name", name),
 };

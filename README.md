@@ -88,11 +88,11 @@ Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmay
 
 ## Varlık türleri
 
-Her senaryoda her türden birer varlık bulunur: 6 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 5 varlık. Oyuncu varlıkların türünü baştan görür: Borsa İstanbul, ABD Borsası, Altın, ABD Devlet Tahvili, Kripto Para, Döviz. Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
+Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 7 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 6 varlık. Oyuncu varlıkların türünü baştan görür: Borsa İstanbul, ABD Borsası, Altın, ABD Devlet Tahvili, Kripto Para, Döviz, Petrol (Brent veya WTI). Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
 
 ## Başkan açıklamaları (kurgusal)
 
-İlk 5 turun her birinin sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. Olay listesi ve etkileri `app/src/engine/events.ts` dosyasında.
+İlk 5 turun her birinin sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 50 açıklama var (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
 - Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
@@ -113,6 +113,8 @@ Her açıklamanın altında kurgusal kurumlardan 3 yorum çıkar. Gerçek kuruml
 Oynama sınırı yok.
 
 - **Normal oyun:** Her başlatışta havuzdan rastgele bir senaryo ve rastgele başkan açıklamaları gelir. Yarım kalan oyuna menüdeki "DEVAM ET" ile dönülür. Menüde oynanan oyun sayısı, ortalama ve en iyi skor görünür.
+- **Tekrarı azaltma** (`app/src/engine/variety.ts`): Tarayıcı, son oynanan 60 senaryoyu ve son görülen 30 açıklamayı hatırlar. Yeni oyunda bu senaryolar atlanır. Çok sayıda tohum denenir ve son görülen açıklamalarla en az çakışan tohum seçilir. Multiplayer'da oda sahibinin geçmişi kullanılır.
+- **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı. Sıra her oyunda tohumdan karıştırılır.
 - **Multiplayer:** Aşağıda anlatılıyor.
 
 ## Multiplayer (oda)

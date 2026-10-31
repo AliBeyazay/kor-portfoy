@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 
-export const SLOT_COLORS = ["var(--c-a)", "var(--c-b)", "var(--c-c)", "var(--c-d)", "var(--c-e)", "var(--c-f)"];
-const HEX = ["#ffd23f", "#3fd0ff", "#ff6fae", "#4be36b", "#ff8a1f", "#b38bff"];
+export const SLOT_COLORS = ["var(--c-a)", "var(--c-b)", "var(--c-c)", "var(--c-d)", "var(--c-e)", "var(--c-f)", "var(--c-g)"];
+const HEX = ["#ffd23f", "#3fd0ff", "#ff6fae", "#4be36b", "#ff8a1f", "#b38bff", "#e6e6e6"];
 
 interface PriceChartProps {
   /** TL, ilk karar gününe göre 100'e normalize seriler. */
@@ -42,7 +42,7 @@ export function PriceChart({ series, labels, t0, upto, total, roundDays, rounds,
             aria-pressed={focus === k}
           >
             <span className="swatch" style={{ background: HEX[k], marginRight: 6 }} />
-            {labels?.[k] ?? "ABCDEF"[k]} {formatIdx(series[k][upto])}
+            {labels?.[k] ?? "ABCDEFG"[k]} {formatIdx(series[k][upto])}
           </button>
         ))}
       </div>

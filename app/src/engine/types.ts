@@ -1,5 +1,5 @@
-export type AssetClass = "hisse" | "altin" | "tahvil" | "kripto" | "doviz";
-export const ASSET_CLASSES: AssetClass[] = ["hisse", "altin", "tahvil", "kripto", "doviz"];
+export type AssetClass = "hisse" | "altin" | "tahvil" | "kripto" | "doviz" | "petrol";
+export const ASSET_CLASSES: AssetClass[] = ["hisse", "altin", "tahvil", "kripto", "doviz", "petrol"];
 
 export interface ScenarioAsset {
   slot: string;

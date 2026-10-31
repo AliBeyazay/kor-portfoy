@@ -10,6 +10,7 @@ Son kontrol: 31.10.2026. Bu proje **kişisel prototip** olarak yapılandırıld�
 | Gram altın | Türetilmiş: GC=F × USD/TRY ÷ 31,1035 | Kaynak serilerin koşulları | ✅ | ❌ |
 | Tahvil | Yahoo `IEF`, `TLT` (ABD Hazine ETF'leri) | Kişisel kullanım | ✅ | ❌ |
 | BTC, ETH | Yahoo `BTC-USD`, `ETH-USD` | Kişisel kullanım | ✅ | ❌ |
+| Brent, WTI ham petrol | Yahoo `BZ=F`, `CL=F` (vadeli kontratlar) | Kişisel kullanım. WTI 20.04.2020'de negatif kapandığı için o gün veri dışı kalır, ileri doldurulur. | ✅ | ❌ |
 | USD/TRY, EUR/TRY, GBP/TRY | Yahoo `TRY=X`, `EURTRY=X`, `GBPTRY=X` | Kişisel kullanım | ✅ | ❌ |
 | Nakit faizi | TCMB "1 Hafta Repo" karar tablosu (web sayfası) | TCMB/EVDS: kaynak gösterilerek yayımlanabilir; ürüne konulursa kullanıcıya ek ücret yansıtılamaz | ✅ | ✅ atıfla |
 

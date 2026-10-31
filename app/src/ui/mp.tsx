@@ -6,15 +6,14 @@ import type { useMultiplayer } from "../multiplayer/useMultiplayer";
 import { storage } from "../storage/local";
 import { OWL, OWL_PAL, Sprite, useEnterKey } from "./pixel";
 import { AllocateScreen, Disclaimer, NewsScreen, PlaybackScreen, ResultScreen } from "./screens";
+import { freshGame, rememberPlayed } from "./newGame";
 import { useGameSetup } from "./useGameSetup";
 
 type Mp = ReturnType<typeof useMultiplayer>;
 
-function randomSeed(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+function startOptions(file: ScenarioFile, roundSeconds: number) {
+  const { scenario: s, seed } = freshGame(file);
+  return { scenarioId: s.id, seed, assetCount: s.assets.length, rounds: s.rounds, roundSeconds };
 }
 
 function useNow(ms = 500) {
@@ -108,10 +107,7 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
 
   const start = () => {
     if (!canStart) return;
-    const bytes = new Uint32Array(1);
-    crypto.getRandomValues(bytes);
-    const s = file.scenarios[bytes[0] % file.scenarios.length];
-    mp.start({ scenarioId: s.id, seed: randomSeed(), assetCount: s.assets.length, rounds: s.rounds, roundSeconds: secs });
+    mp.start(startOptions(file, secs));
   };
   useEnterKey(isHost ? start : null);
 
@@ -280,6 +276,7 @@ function MpGameInner({
   const now = useNow();
   const remaining = room.phase === "playing" ? Math.max(0, g.deadline - (now + mp.clockOffset)) : null;
   const header = <MpBar mp={mp} remaining={remaining} onMenu={onMenu} />;
+  useEffect(() => rememberPlayed(real, g.seed), [real, g.seed]);
   const isHost = room.hostId === me;
 
   const tableAt = (rounds: number) => standings(scenario, cfg, bench, g, room.players, rounds);
@@ -397,12 +394,7 @@ function MpGameInner({
 function MpLobbyAgain({ mp, file }: { mp: Mp; file: ScenarioFile }) {
   const room = mp.room!;
   const online = room.players.filter((p) => p.connected).length;
-  const again = () => {
-    const bytes = new Uint32Array(1);
-    crypto.getRandomValues(bytes);
-    const s = file.scenarios[bytes[0] % file.scenarios.length];
-    mp.start({ scenarioId: s.id, seed: randomSeed(), assetCount: s.assets.length, rounds: s.rounds, roundSeconds: room.game?.roundSeconds ?? 90 });
-  };
+  const again = () => mp.start(startOptions(file, room.game?.roundSeconds ?? 90));
   return (
     <button className="btn red" disabled={online < 2} onClick={again}>
       ▶ AYNI ODADA YENİ OYUN

@@ -22,6 +22,29 @@ describe("başkan açıklamaları", () => {
     sh.forEach((x) => expect(x.realized).toHaveLength(4));
   });
 
+  it("en az 45 benzersiz açıklama; her biri için yorum üretilir", () => {
+    expect(EVENTS.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(EVENTS.map((e) => e.id)).size).toBe(EVENTS.length);
+    const keys = new Set(["bist_hisse", "abd_hisse_etf", "altin", "tahvil_etf", "kripto", "doviz", "petrol"]);
+    for (const ev of EVENTS) {
+      Object.keys(ev.effects).forEach((k) => expect(keys.has(k)).toBe(true));
+      const sh: Shock = { afterRound: 1, eventId: ev.id, text: ev.text, realized: s.assets.map(() => 0), reversed: false };
+      expect(marketComments(s, sh, "x").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("petrol açıklamaları petrol varlığını etkiler", () => {
+    const oil = makeScenario();
+    oil.assets[3].costProfile = "petrol";
+    const sh = generateShocks(oil, "petrol-test");
+    for (const x of sh) {
+      const ev = EVENTS.find((e) => e.id === x.eventId)!;
+      if (ev.effects.petrol) expect(x.realized[3]).not.toBe(0);
+    }
+    const hurmuz: Shock = { afterRound: 1, eventId: "hurmuz", text: "", realized: [0, 0, 0, 0.1], reversed: false };
+    expect(marketComments(oil, hurmuz, "x").some((c) => c.asset === 3 && c.dir === 1)).toBe(true);
+  });
+
   it("etkisi olmayan olay sıfır şok üretir", () => {
     const golf = EVENTS.find((e) => e.id === "golf")!;
     expect(Object.keys(golf.effects)).toHaveLength(0);

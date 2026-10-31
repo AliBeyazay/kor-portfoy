@@ -15,6 +15,8 @@ import { useMultiplayer } from "./multiplayer/useMultiplayer";
 import { historyStats, storage, type Phase, type Progress } from "./storage/local";
 import { MpEntry, MpGame, MpLobby, MpStatusScreen } from "./ui/mp";
 import { AllocateScreen, ChapterCard, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
+import { freshGame, rememberPlayed } from "./ui/newGame";
+import { sceneOrder } from "./ui/scenes";
 import { useGameSetup } from "./ui/useGameSetup";
 
 const cfg = costs as GameConfig;
@@ -41,19 +43,10 @@ function go(search: string) {
   window.location.assign(`${window.location.pathname}${search}`);
 }
 
-function randomSeed(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
-}
-
-/** Rastgele senaryo ve rastgele başkan açıklamalarıyla yeni normal oyun. */
+/** Yeni normal oyun: son oynananlarla en az çakışan rastgele senaryo ve başkan açıklamaları. */
 function startNewGame(file: ScenarioFile) {
-  const bytes = new Uint32Array(1);
-  crypto.getRandomValues(bytes);
-  const s = file.scenarios[bytes[0] % file.scenarios.length];
-  go(`?oyun=${s.id}.${randomSeed()}`);
+  const { scenario, seed } = freshGame(file);
+  go(`?oyun=${scenario.id}.${seed}`);
 }
 
 export default function App() {
@@ -119,6 +112,7 @@ function freshProgress(s: Scenario): Progress {
 
 function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; seed: string; realScenario: Scenario; onNew: () => void }) {
   const { scenario, shocks, comments, bench, shockAfter } = useGameSetup(realScenario, seed, cfg);
+  const scenes = useMemo(() => sceneOrder(seed), [seed]);
   const [animate, setAnimate] = useState(false);
   const [p, setP] = useState<Progress>(() => {
     const saved = storage.loadProgress(gameKey);
@@ -136,7 +130,10 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
     window.scrollTo(0, 0);
   }, [p.phase, p.state.round]);
 
-  const go2 = useCallback((phase: Phase) => setP((x) => ({ ...x, phase })), []);
+  // Bu oyunu "son oynananlar"a yaz ki yeni oyunlarda tekrar gelmesin
+  useEffect(() => rememberPlayed(realScenario, seed), [realScenario, seed]);
+
+  const go2 =useCallback((phase: Phase) => setP((x) => ({ ...x, phase })), []);
   const result = useMemo(
     () => (p.state.finished ? computeScore(p.state.values, bench, scenario.cashGrowth, cfg.score) : null),
     [p.state, bench, scenario],
@@ -158,7 +155,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
   let body: JSX.Element;
   switch (p.phase) {
     case "card":
-      body = <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go2("allocate")} />;
+      body = <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} scene={scenes[p.state.round % scenes.length]} onDone={() => go2("allocate")} />;
       break;
     case "allocate":
       body = (
@@ -198,7 +195,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
       body = sh ? (
         <NewsScreen shock={sh} comments={comments[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={() => go2("card")} />
       ) : (
-        <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go2("allocate")} />
+        <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} scene={scenes[p.state.round % scenes.length]} onDone={() => go2("allocate")} />
       );
       break;
     }

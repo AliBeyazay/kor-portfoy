@@ -18,7 +18,7 @@ from .generate import Candidate, Panel, cash_growth, daily_order, label_regimes,
 from .notes import make_note
 
 TROY_OUNCE_GRAMS = 31.1034768
-SLOTS = "ABCDEF"
+SLOTS = "ABCDEFG"
 SCHEMA_VERSION = 1
 
 
@@ -129,7 +129,7 @@ def validate(doc: dict) -> None:
         n = s["historyDays"] + s["rounds"] * s["roundDays"]
         assert s["id"] not in ids, s["id"]
         ids.add(s["id"])
-        assert 5 <= len(s["assets"]) <= len(SLOTS)
+        assert 6 <= len(s["assets"]) <= len(SLOTS)
         types = [a["costProfile"] for a in s["assets"]]
         assert len(set(types)) == len(types), f"{s['id']}: aynı türden iki varlık"
         for a in s["assets"]:

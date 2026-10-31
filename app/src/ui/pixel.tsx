@@ -160,6 +160,19 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
     ],
     palette: { O: "#c96a00", Y: "#ff9f1f", K: "#fff3c8" },
   },
+  petrol: {
+    map: [
+      "..KKKKKK..",
+      ".KRRRRRRK.",
+      ".KKKKKKKK.",
+      ".KRRWRRRK.",
+      ".KRWWWRRK.",
+      ".KKKKKKKK.",
+      ".KRRRRRRK.",
+      "..KKKKKK..",
+    ],
+    palette: { K: "#1a1a1a", R: "#3a6ad8", W: "#ffd23f" },
+  },
   doviz: {
     map: [
       "..........",

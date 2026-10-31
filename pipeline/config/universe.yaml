@@ -29,6 +29,9 @@ assets:
   # --- Kripto ---
   - {id: btc, name: "Bitcoin (BTC)", assetClass: kripto, costProfile: kripto, currency: USD, source: yahoo, symbol: BTC-USD, sevenDay: true}
   - {id: eth, name: "Ethereum (ETH)", assetClass: kripto, costProfile: kripto, currency: USD, source: yahoo, symbol: ETH-USD, sevenDay: true}
+  # --- Petrol (vadeli kontratlar; WTI Nisan 2020'de negatife düştüğü için o gün veri dışı kalır) ---
+  - {id: brent, name: "Brent ham petrol (vadeli, USD)", assetClass: petrol, costProfile: petrol, currency: USD, source: yahoo, symbol: BZ=F}
+  - {id: wti, name: "WTI ham petrol (vadeli, USD)", assetClass: petrol, costProfile: petrol, currency: USD, source: yahoo, symbol: CL=F}
   # --- Döviz (TL karşılığı) ---
   - {id: usdtry, name: "ABD Doları / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: TRY=X, usdFx: true}
   - {id: eurtry, name: "Euro / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: EURTRY=X}
@@ -43,6 +46,7 @@ typeLabels:
   tahvil_etf: {label: "ABD Devlet Tahvili", hint: "ABD Hazine tahvili fonu (orta veya uzun vade)"}
   kripto: {label: "Kripto Para", hint: "Bitcoin veya Ethereum"}
   doviz: {label: "Döviz", hint: "Dolar, euro veya sterlin (TL karşısında)"}
+  petrol: {label: "Petrol", hint: "Brent veya WTI ham petrol (vadeli)"}
 
 market:
   # USD varlıkları TL'ye çevirmek için kur. EVDS anahtarın olursa:
