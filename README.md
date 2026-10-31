@@ -2,7 +2,7 @@
 
 (Çalışma adı: Kör Portföy. Repo, Vercel projesi ve iç kimlikler bu adla kaldı.)
 
-Günde bir kez oynanan, 8-bit görünümlü eğitim amaçlı yatırım oyunu. Herkes aynı gün aynı senaryoyu oynar. Varlıkların kimliği ve dönem oyun sonunda açıklanır. Yatırım tavsiyesi içermez.
+8-bit görünümlü, eğitim amaçlı yatırım oyunu. Her oyun havuzdan rastgele bir geçmiş dönem açar; kurgusal başkan açıklamaları fiyatları değiştirir. Varlıkların tam kimliği ve dönem oyun sonunda açıklanır. Tek başına ya da odada arkadaşlarla oynanır. Yatırım tavsiyesi içermez.
 
 ```
 pipeline/   Python: veri çekme, takvim hizalama, senaryo havuzu (çevrimdışı)
@@ -64,7 +64,14 @@ npm test
 npm run build
 ```
 
-Test için iki URL parametresi var: `?tarih=2026-11-05` başka bir günün oyununu açar, `?senaryo=S-0042` belirli bir senaryoyu açar. Oyun kayıtları localStorage'da `kp:v1:*` anahtarlarında tutulur.
+Adresler:
+
+- `/`: ana menü
+- `?oyun=S-0042.<tohum>`: belirli bir normal oyun (senaryo + başkan açıklamaları tohumu)
+- `?mp`: multiplayer girişi
+- `?oda=ABCD`: multiplayer davet linki
+
+Oyun kayıtları localStorage'da `kp:v4:*` anahtarlarında tutulur.
 
 Komisyon, slippage ve skor parametreleri `app/src/config/costs.json` dosyasında.
 
@@ -77,7 +84,7 @@ Q    = S − 5 · MaksDüşüş
 Skor = kırp(100 + 25 · (Q_oyuncu − Q_benchmark), 0, 250)
 ```
 
-Benchmark, ilk gün %25'er alınıp hiç dokunulmayan portföydür. Benchmark'ı birebir kopyalayan oyuncu 100 alır.
+Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmayan portföydür. Benchmark'ı birebir kopyalayan oyuncu 100 alır.
 
 ## Varlık türleri
 
@@ -89,7 +96,7 @@ Her senaryoda her türden birer varlık bulunur: 6 varlık, kripto verisinin olm
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
 - Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
-- Seçim gün numarasına bağlıdır, aynı gün herkes aynı açıklamaları görür.
+- Seçim oyunun tohumuna bağlıdır; aynı oyunu (aynı tohumu) oynayan herkes aynı açıklamaları görür.
 - Açıklamalar hem oyuncunun hem benchmark'ın fiyatlarını etkiler.
 - Sonuç ekranında her varlık için oyundaki ve gerçek tarihsel getiri yan yana gösterilir.
 
@@ -103,28 +110,29 @@ Her açıklamanın altında kurgusal kurumlardan 3 yorum çıkar. Gerçek kuruml
 
 ## Oyun modları
 
-- **Günün oyunu:** Herkes aynı gün aynı senaryoyu ve aynı açıklamaları oynar. Seri ve istatistikler bundan sayılır.
-- **Serbest oyun (sınırsız):** Havuzdan rastgele senaryo ve rastgele başkan açıklamalarıyla açılır (`?serbest=S-0042.<tohum>`). İstediğin kadar oynanır; günlük seriye sayılmaz.
-- **Düello:** Aşağıda anlatılıyor.
-- **Oda modu (gerçek zamanlı, henüz bağlı değil):**
-  - Oda yönetimi mantığı hazır ve testli: `app/server/rooms.ts`, `app/src/multiplayer/protocol.ts`.
-  - Vercel uzun süreli WebSocket sunucusu çalıştıramadığı için şimdilik arayüze bağlanmadı.
-  - Devamı için iki yol var: ayrı bir Node sunucusu ya da gerçek zamanlı bir servis (ör. Supabase Realtime).
+Oynama sınırı yok.
+
+- **Normal oyun:** Her başlatışta havuzdan rastgele bir senaryo ve rastgele başkan açıklamaları gelir. Yarım kalan oyuna menüdeki "DEVAM ET" ile dönülür. Menüde oynanan oyun sayısı, ortalama ve en iyi skor görünür.
+- **Multiplayer:** Aşağıda anlatılıyor.
+
+## Multiplayer (oda)
+
+- **Oda kurma:** Biri **ODA KUR** der ve 4 harfli bir kod ile davet linki (`?oda=ABCD`) alır. Diğerleri kodla katılır, en fazla 8 kişi.
+- **Başlatma:** Oda sahibi tur süresini seçer (60/90/120/180 sn) ve en az 2 kişiyle başlatır. Senaryo ve açıklama tohumu rastgele seçilir; herkes aynısını görür.
+- **Turlar:** Kararlar tur bitene kadar gizlidir. Herkes gönderince ya da süre dolunca tur kapanır; göndermeyen "değiştirmeden devam" sayılır. Süreye animasyon ve haber okuma da dahildir.
+- **Sıralama:** Her turdan sonra portföy değerine göre canlı sıralama, sonda risk ayarlı skora göre final sıralaması gösterilir. Oda sahibi aynı odada yeni oyun başlatabilir.
+
+### Nasıl çalışır
+
+Sunucu yok. Bağlantı tarayıcıdan tarayıcıya kurulur (WebRTC, `peerjs`).
+
+- **Eşleştirme:** Oyuncuların birbirini bulması için PeerJS'in ücretsiz bulut sunucusu (0.peerjs.com) kullanılır. Oyun verisi doğrudan tarayıcılar arasında akar.
+- **Oda yönetimi:** Oda yöneticisi (`app/src/multiplayer/rooms.ts`) oda sahibinin sekmesinde çalışır. Sekme kapanırsa oda kapanır; misafirler birkaç saniye içinde "Oda sahibi oyundan ayrıldı" mesajı görür.
+- **Skorlar:** Oda yalnızca hedef ağırlıkları iletir. Her oyuncunun değeri ve skoru, kararlarından motorla her cihazda yeniden hesaplanır (`app/src/multiplayer/standings.ts`).
+- **Ağ kısıtı:** TURN sunucusu olmadığı için bazı kurumsal veya mobil ağlarda bağlantı kurulamayabilir.
 
 ## Yayın (Vercel)
 
 - **Proje ayarları:** Vercel projesinin kök dizini `app/`, framework Vite, derleme `npm run build`, çıktı `dist`.
 - **Otomatik yayın:** GitHub'a her push'ta otomatik yayınlanır.
 - **Veri koşulları:** Oyundaki fiyat verisi Yahoo Finance'ten gelir ve Yahoo yalnızca kişisel kullanıma izin verir. Herkese açık yayın bu koşullarla çelişir; bu risk proje sahibince kabul edildi. Ayrıntılar `docs/DATA_SOURCES.md` içinde.
-
-## Çok oyunculu: linkle düello
-
-Oyun sonunda "DÜELLO LİNKİ" oluşturulur (`?duello=<kod>`). Sunucu gerekmez.
-
-- **Linkin içeriği:** tarih, senaryo, oyuncu adı ve her turdaki hedef ağırlıklar.
-- **Arkadaşın oyunu:** aynı senaryoyu aynı açıklamalarla oynar.
-- **Rakibin skoru:** kararlarından motorla yeniden hesaplanır, linkle elle değiştirilemez.
-- **Sonunda:** VS paneli, tur tur karşılaştırma, rakibin kararları ve rövanş linki gösterilir.
-- **İstatistikler:** Düello oyunları günlük seri ve istatistiklere sayılmaz.
-
-Serbest oyundan oluşturulan düello linki tohumu da taşır, böylece arkadaşın aynı açıklamaları görür.

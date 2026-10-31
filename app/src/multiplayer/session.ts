@@ -47,12 +47,25 @@ export class HostCore {
     this.dispatch(this.rm.tick());
   }
 
-  /** Odayı kapatır: herkese haber verir ve bağlantıları keser. */
+  /** Bağlı herkese kalp atışı gönderir (oda sahibinin sekmesi aniden kapanırsa misafirler fark etsin diye). */
+  ping() {
+    for (const link of this.links.values()) {
+      try {
+        link.send({ t: "ping" });
+      } catch {
+        /* kapanınca drop edilir */
+      }
+    }
+  }
+
+  /**
+   * Odayı kapatır: herkese "closed" gönderir. Bağlantılar burada kesilmez; mesajın
+   * karşıya ulaşması için çağıran taraf kısa bir süre sonra bağlantıları kapatır.
+   */
   close() {
     for (const link of this.links.values()) {
       try {
         link.send({ t: "closed" });
-        link.close();
       } catch {
         /* zaten kopmuş */
       }

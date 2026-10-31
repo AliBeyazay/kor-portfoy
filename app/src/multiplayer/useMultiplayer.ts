@@ -15,6 +15,13 @@ import { HostCore } from "./session";
 const PEER_PREFIX = "baskan-dedi-ki-v1-";
 const RETRY_MS = 3000;
 const MAX_RETRIES = 10;
+/** Oda sahibinin kimliği eşleştirme sunucusunda artık yoksa (sekme kapandı) bu kadar denemeden sonra vazgeç. */
+const MAX_HOST_GONE_RETRIES = 2;
+/** "closed" mesajının karşıya ulaşması için bağlantıları kapatmadan önce beklenen süre. */
+const CLOSE_FLUSH_MS = 700;
+/** Oda sahibi bu aralıkla kalp atışı gönderir; misafir bu kadar süre ses alamazsa bağlantıyı koptu sayar. */
+const PING_EVERY_MS = 3000;
+const SILENCE_LIMIT_MS = 8000;
 
 export type MpStatus = "idle" | "connecting" | "connected" | "reconnecting" | "closed" | "failed";
 
@@ -89,6 +96,7 @@ export function useMultiplayer() {
         setState((s) => ({ ...s, status: "closed", error: "Oda sahibi odayı kapattı." }));
         break;
       case "left":
+      case "ping":
         break;
     }
   }, []);
@@ -125,7 +133,11 @@ export function useMultiplayer() {
         const core = new HostCore((m) => onServerMsg(m, code));
         hostRef.current = core;
         core.fromLocal({ t: "create", name, code, playerId: savedPlayerId(code) });
-        tickRef.current = window.setInterval(() => core.tick(), 1000);
+        let n = 0;
+        tickRef.current = window.setInterval(() => {
+          core.tick();
+          if (++n % Math.round(PING_EVERY_MS / 1000) === 0) core.ping();
+        }, 1000);
       });
       let seq = 0;
       peer.on("connection", (conn) => {
@@ -158,18 +170,34 @@ export function useMultiplayer() {
       peerRef.current = peer;
       let everConnected = false;
       let retries = 0;
+      let hostGone = 0;
+      let lastHeard = Date.now();
+      let open = false;
+
+      const scheduleRetry = () => {
+        if (retryRef.current) window.clearTimeout(retryRef.current);
+        retryRef.current = window.setTimeout(connect, RETRY_MS);
+      };
 
       const connect = () => {
+        if (closingRef.current) return;
         const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: "json" });
         connRef.current = conn;
         conn.on("open", () => {
           everConnected = true;
+          open = true;
           retries = 0;
+          hostGone = 0;
+          lastHeard = Date.now();
           const msg: ClientMsg = { t: "join", code, name, playerId: savedPlayerId(code) };
           conn.send(msg);
         });
-        conn.on("data", (d) => onServerMsg(d as ServerMsg, code));
+        conn.on("data", (d) => {
+          lastHeard = Date.now();
+          onServerMsg(d as ServerMsg, code);
+        });
         conn.on("close", () => {
+          if (connRef.current === conn) open = false;
           if (closingRef.current || connRef.current !== conn) return;
           if (retries >= MAX_RETRIES) {
             setState((s) => ({ ...s, status: "failed", error: "Oda sahibiyle bağlantı koptu." }));
@@ -177,16 +205,36 @@ export function useMultiplayer() {
           }
           retries++;
           setState((s) => ({ ...s, status: "reconnecting" }));
-          retryRef.current = window.setTimeout(connect, RETRY_MS);
+          scheduleRetry();
         });
       };
+
+      // Oda sahibinden uzun süre ses gelmezse (sekmesi aniden kapandıysa) bağlantıyı koptu say
+      tickRef.current = window.setInterval(() => {
+        if (open && !closingRef.current && Date.now() - lastHeard > SILENCE_LIMIT_MS) {
+          open = false;
+          connRef.current?.close();
+        }
+      }, 1000);
 
       peer.on("open", connect);
       peer.on("disconnected", () => {
         if (!closingRef.current && !peer.destroyed) peer.reconnect();
       });
       peer.on("error", (err: { type: string }) => {
-        if (err.type === "peer-unavailable" && everConnected && retries < MAX_RETRIES) return; // close yeniden dener
+        if (closingRef.current) return;
+        if (err.type === "peer-unavailable" && everConnected) {
+          // Oda sahibinin kimliği artık yok: sekmesi kapanmış olabilir. Kısa bir denemeden sonra odayı kapalı say.
+          if (++hostGone > MAX_HOST_GONE_RETRIES) {
+            closingRef.current = true;
+            if (retryRef.current) window.clearTimeout(retryRef.current);
+            setState((s) => ({ ...s, status: "closed", error: "Oda sahibi oyundan ayrıldı." }));
+          } else {
+            setState((s) => ({ ...s, status: "reconnecting" }));
+            scheduleRetry();
+          }
+          return;
+        }
         setState((s) => ({ ...s, status: "failed", error: errorText(err.type) }));
       });
     },
@@ -204,17 +252,33 @@ export function useMultiplayer() {
   );
   const submit = useCallback((round: number, targets: MpTargets) => send({ t: "submit", round, targets }), [send]);
 
-  const leave = useCallback(() => {
+  /**
+   * Odadan çık (oda sahibiyse odayı kapat). Mesajların karşıya ulaşması için bağlantılar
+   * kısa bir süre açık tutulur; dönen söz bu süre dolunca tamamlanır.
+   */
+  const leave = useCallback((): Promise<void> => {
     closingRef.current = true;
-    if (!hostRef.current) {
+    if (tickRef.current) window.clearInterval(tickRef.current);
+    if (retryRef.current) window.clearTimeout(retryRef.current);
+    tickRef.current = null;
+    retryRef.current = null;
+    if (hostRef.current) {
+      hostRef.current.close();
+      hostRef.current = null;
+    } else {
       try {
         connRef.current?.send({ t: "leave" } satisfies ClientMsg);
       } catch {
         /* yok say */
       }
     }
-    teardown();
     setState(INITIAL);
+    return new Promise((resolve) =>
+      window.setTimeout(() => {
+        teardown();
+        resolve();
+      }, CLOSE_FLUSH_MS),
+    );
   }, [teardown]);
 
   const clearError = useCallback(() => setState((s) => ({ ...s, error: null })), []);

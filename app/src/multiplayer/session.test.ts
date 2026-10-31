@@ -71,6 +71,15 @@ describe("oda sahibi çekirdeği", () => {
     expect(inbox.r1[inbox.r1.length - 1]).toEqual({ t: "closed" });
   });
 
+  it("kalp atışını yalnızca uzak oyunculara gönderir", () => {
+    const { core, inbox } = setup();
+    core.fromLocal({ t: "create", name: "Ev", code: "ABCD" });
+    core.ping();
+    expect(inbox.r1[inbox.r1.length - 1]).toEqual({ t: "ping" });
+    expect(inbox.r2[inbox.r2.length - 1]).toEqual({ t: "ping" });
+    expect(inbox.host.some((m) => m.t === "ping")).toBe(false);
+  });
+
   it("süre dolunca tick turu kapatır", () => {
     const { core, last, advance } = setup();
     core.fromLocal({ t: "create", name: "Ev", code: "ABCD" });

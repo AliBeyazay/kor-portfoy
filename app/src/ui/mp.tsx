@@ -170,7 +170,7 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
       ) : (
         <p className="center blink">Oda sahibinin başlatması bekleniyor...</p>
       )}
-      <button className="btn secondary" onClick={() => (mp.leave(), onMenu())}>
+      <button className="btn secondary" onClick={() => void mp.leave().then(onMenu)}>
         {isHost ? "ODAYI KAPAT" : "ODADAN ÇIK"}
       </button>
       {mp.error && <p className="center down">{mp.error}</p>}
@@ -190,8 +190,7 @@ function MpBar({ mp, remaining, onMenu }: { mp: Mp; remaining: number | null; on
   const leave = () => {
     const q = isHost ? "Odayı kapatırsan oyun herkes için biter. Emin misin?" : "Odadan çıkmak istediğine emin misin?";
     if (window.confirm(q)) {
-      mp.leave();
-      onMenu();
+      void mp.leave().then(onMenu);
     }
   };
   return (
@@ -385,7 +384,7 @@ function MpGameInner({
           ) : (
             <p className="center small muted">Oda sahibi yeni oyun başlatırsa otomatik katılırsın.</p>
           )}
-          <button className="btn secondary" onClick={() => (mp.leave(), onMenu())}>
+          <button className="btn secondary" onClick={() => void mp.leave().then(onMenu)}>
             {isHost ? "ODAYI KAPAT" : "ODADAN ÇIK"}
           </button>
         </>

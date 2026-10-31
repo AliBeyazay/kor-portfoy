@@ -53,7 +53,9 @@ export type ServerMsg =
   | { t: "error"; message: string }
   | { t: "left" }
   /** Oda sahibi odayı kapattı. */
-  | { t: "closed" };
+  | { t: "closed" }
+  /** Kalp atışı: oda sahibi hâlâ burada. */
+  | { t: "ping" };
 
 export function sanitizePlayerName(name: unknown): string {
   if (typeof name !== "string") return "";
