@@ -1,0 +1,10 @@
+node_modules/
+.vercel/
+.claude/
+.env*
+app/dist/
+pipeline/raw/
+pipeline/manual/
+__pycache__/
+.pytest_cache/
+*.pyc

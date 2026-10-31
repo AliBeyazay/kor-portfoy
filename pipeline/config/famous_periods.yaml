@@ -1,0 +1,8 @@
+# Grafikten kolayca tanınabilecek dönemler. Bu dönemlerle kesişen senaryolar
+# meta.easyToRecognize = true olarak işaretlenir ve günlük sırada seyrek yerleştirilir.
+- {start: "2020-02-20", end: "2020-04-30", label: "COVID-19 çöküşü (Mart 2020)"}
+- {start: "2018-08-01", end: "2018-09-14", label: "TL kur şoku (Ağustos 2018)"}
+- {start: "2021-11-01", end: "2021-12-31", label: "TL değer kaybı ve KKM (Kasım–Aralık 2021)"}
+- {start: "2023-02-06", end: "2023-02-28", label: "Kahramanmaraş depremleri ve BIST işlem arası (Şubat 2023)"}
+- {start: "2025-03-19", end: "2025-04-15", label: "BIST sert düşüşü (Mart 2025)"}
+- {start: "2022-11-01", end: "2022-11-30", label: "FTX çöküşü (Kasım 2022)"}

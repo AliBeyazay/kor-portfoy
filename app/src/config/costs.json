@@ -1,0 +1,22 @@
+{
+  "initialCash": 100000,
+  "minTradeFraction": 0.001,
+  "costs": {
+    "bist_hisse": { "commission": 0.001, "slippage": 0.0005 },
+    "abd_hisse_etf": { "commission": 0.001, "slippage": 0.0005 },
+    "tahvil_etf": { "commission": 0.001, "slippage": 0.0005 },
+    "altin": { "commission": 0.005, "slippage": 0.001 },
+    "doviz": { "commission": 0.005, "slippage": 0.0005 },
+    "kripto": { "commission": 0.001, "slippage": 0.001 }
+  },
+  "score": {
+    "sigmaMin": 0.002,
+    "kappa": 5,
+    "scale": 25,
+    "base": 100,
+    "min": 0,
+    "max": 250
+  },
+  "roundSquareThreshold": 0.005,
+  "launchDate": "2026-11-01"
+}

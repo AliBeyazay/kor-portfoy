@@ -1,0 +1,46 @@
+# Dönem notlarında kullanılan olaylar. Senaryonun 120 günlük penceresine düşen
+# olaylar nota eklenir. TCMB faiz kararları buraya yazılmaz; nota veriden otomatik eklenir.
+# İnceleme durumu: Claude tarafından yazıldı, kullanıcı tarafından henüz kontrol edilmedi.
+- {date: "2010-05-02", text: "Yunanistan için ilk kurtarma paketi üzerinde anlaşıldı; Euro bölgesi borç krizi derinleşiyordu."}
+- {date: "2011-08-05", text: "S&P, ABD'nin kredi notunu AAA'dan AA+'ya düşürdü; küresel hisse piyasalarında sert satış yaşandı."}
+- {date: "2012-07-26", text: "ECB Başkanı Draghi euroyu korumak için \"ne gerekiyorsa yapacağız\" dedi; Euro bölgesi gerginliği yatıştı."}
+- {date: "2013-05-22", text: "Fed Başkanı Bernanke varlık alımlarının azaltılabileceğinin sinyalini verdi (\"taper tantrum\"); gelişmekte olan piyasalardan çıkış başladı."}
+- {date: "2013-05-31", text: "Gezi Parkı protestoları büyüdü; BIST 3 Haziran'da sert düştü."}
+- {date: "2013-12-17", text: "17-25 Aralık soruşturmaları başladı; Türk varlıklarında siyasi belirsizlik arttı."}
+- {date: "2015-06-07", text: "Türkiye genel seçiminde tek parti çoğunluğu kayboldu; koalisyon belirsizliği başladı."}
+- {date: "2015-08-11", text: "Çin yuanı devalüe etti; ağustos sonunda küresel piyasalarda sert satış yaşandı."}
+- {date: "2015-11-01", text: "Tekrarlanan genel seçimde tek parti çoğunluğu geri geldi."}
+- {date: "2015-12-16", text: "Fed 2006'dan bu yana ilk kez faiz artırdı."}
+- {date: "2016-06-23", text: "Birleşik Krallık AB'den ayrılma yönünde oy verdi (Brexit referandumu)."}
+- {date: "2016-07-15", text: "Türkiye'de darbe girişimi oldu; TL ve BIST sert değer kaybetti."}
+- {date: "2016-09-23", text: "Moody's Türkiye'nin kredi notunu yatırım yapılabilir seviyenin altına indirdi."}
+- {date: "2016-11-08", text: "ABD başkanlık seçimini Donald Trump kazandı; dolar ve ABD faizleri yükseldi."}
+- {date: "2017-04-16", text: "Türkiye'de anayasa değişikliği referandumu yapıldı."}
+- {date: "2017-12-17", text: "Bitcoin yaklaşık 20 bin dolarla o döneme kadarki zirvesini gördü; ardından uzun bir düşüş başladı."}
+- {date: "2018-02-05", text: "ABD hisselerinde ani oynaklık şoku yaşandı; VIX endeksi sıçradı."}
+- {date: "2018-03-22", text: "ABD Çin'e yönelik gümrük tarifelerini açıkladı; ticaret savaşı endişesi başladı."}
+- {date: "2018-06-24", text: "Türkiye'de cumhurbaşkanlığı ve milletvekili seçimleri yapıldı."}
+- {date: "2018-08-10", text: "ABD'nin Türkiye'ye yönelik çelik ve alüminyum tarifelerini artırmasıyla TL sert değer kaybetti (rahip Brunson krizi)."}
+- {date: "2018-12-24", text: "ABD hisseleri, Fed'in faiz artırımları ve ticaret savaşı endişeleriyle aralık ayında sert düştü."}
+- {date: "2019-07-06", text: "TCMB Başkanı Murat Çetinkaya görevden alındı."}
+- {date: "2019-10-09", text: "Barış Pınarı Harekâtı başladı; ABD yaptırım tehditleri piyasaları baskıladı."}
+- {date: "2020-03-11", text: "DSÖ COVID-19'u pandemi ilan etti; küresel piyasalar çöktü."}
+- {date: "2020-03-15", text: "Fed faizi sıfıra indirdi ve büyük çaplı varlık alımı açıkladı."}
+- {date: "2020-11-07", text: "TCMB Başkanı Murat Uysal görevden alındı, yerine Naci Ağbal atandı; ertesi gün Hazine ve Maliye Bakanı Berat Albayrak istifa etti."}
+- {date: "2020-11-09", text: "Pfizer/BioNTech aşısının etkinlik sonuçları açıklandı; riskli varlıklar yükseldi."}
+- {date: "2021-03-20", text: "TCMB Başkanı Naci Ağbal, faiz artırımından iki gün sonra görevden alındı; 22 Mart'ta TL ve BIST sert düştü."}
+- {date: "2021-12-20", text: "Kur korumalı mevduat (KKM) açıklandı; rekor seviyedeki dolar/TL sert geriledi."}
+- {date: "2022-02-24", text: "Rusya Ukrayna'yı işgal etti; emtia fiyatları yükseldi."}
+- {date: "2022-03-16", text: "Fed faiz artırım döngüsüne başladı."}
+- {date: "2022-05-09", text: "TerraUSD/LUNA çöktü; kripto piyasasında sert satış yaşandı."}
+- {date: "2022-11-11", text: "Kripto borsası FTX iflas başvurusunda bulundu."}
+- {date: "2023-02-06", text: "Kahramanmaraş merkezli depremler oldu; BIST 8 Şubat'ta işlemleri durdurdu ve 15 Şubat'ta yeniden açtı."}
+- {date: "2023-03-10", text: "ABD'de Silicon Valley Bank çöktü; bankacılık hisselerinde panik yaşandı."}
+- {date: "2023-05-28", text: "Cumhurbaşkanlığı seçiminin ikinci turu yapıldı; ardından ekonomi yönetimi değişti."}
+- {date: "2024-01-10", text: "ABD'de spot Bitcoin ETF'leri onaylandı."}
+- {date: "2024-03-31", text: "Türkiye'de yerel seçimler yapıldı."}
+- {date: "2024-08-05", text: "Yen carry-trade pozisyonlarının çözülmesiyle küresel piyasalarda sert satış yaşandı."}
+- {date: "2024-11-05", text: "ABD başkanlık seçimini Donald Trump kazandı."}
+- {date: "2025-03-19", text: "İBB Başkanı Ekrem İmamoğlu gözaltına alındı; TL ve BIST sert satış gördü."}
+- {date: "2025-04-02", text: "ABD geniş kapsamlı gümrük tarifeleri açıkladı; küresel hisse piyasalarında sert satış başladı."}
+- {date: "2025-04-09", text: "ABD tarifelerin bir kısmını erteledi; hisse piyasaları sert yükseldi."}

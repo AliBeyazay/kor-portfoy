@@ -1,0 +1,56 @@
+# Varlık evreni. Her seri bir kaynak adaptörü + sembolle tanımlanır.
+# Kaynağı değiştirmek için sadece `source` / `symbol` alanlarını değiştir.
+#
+# assetClass: tahmin bonusundaki 5 sınıf (hisse, altin, tahvil, kripto, doviz)
+# costProfile: app/src/config/costs.json içindeki anahtar
+# currency: serinin kote edildiği para birimi (TRY veya USD)
+
+assets:
+  # --- Hisse: BIST ---
+  - {id: xu100, name: "BIST 100 Endeksi", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: XU100.IS}
+  - {id: thyao, name: "Türk Hava Yolları (THYAO)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: THYAO.IS}
+  - {id: garan, name: "Garanti BBVA (GARAN)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: GARAN.IS}
+  - {id: asels, name: "Aselsan (ASELS)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: ASELS.IS}
+  - {id: bimas, name: "BİM (BIMAS)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: BIMAS.IS}
+  - {id: kchol, name: "Koç Holding (KCHOL)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: KCHOL.IS}
+  - {id: eregl, name: "Ereğli Demir Çelik (EREGL)", assetClass: hisse, costProfile: bist_hisse, currency: TRY, source: yahoo, symbol: EREGL.IS}
+  # --- Hisse: ABD ---
+  - {id: spy, name: "SPDR S&P 500 ETF (SPY)", assetClass: hisse, costProfile: abd_hisse_etf, currency: USD, source: yahoo, symbol: SPY}
+  - {id: qqq, name: "Invesco QQQ (Nasdaq-100 ETF)", assetClass: hisse, costProfile: abd_hisse_etf, currency: USD, source: yahoo, symbol: QQQ}
+  - {id: aapl, name: "Apple (AAPL)", assetClass: hisse, costProfile: abd_hisse_etf, currency: USD, source: yahoo, symbol: AAPL}
+  - {id: msft, name: "Microsoft (MSFT)", assetClass: hisse, costProfile: abd_hisse_etf, currency: USD, source: yahoo, symbol: MSFT}
+  - {id: jpm, name: "JPMorgan Chase (JPM)", assetClass: hisse, costProfile: abd_hisse_etf, currency: USD, source: yahoo, symbol: JPM}
+  # --- Altın ---
+  - {id: xau, name: "Ons altın (COMEX vadeli, USD)", assetClass: altin, costProfile: altin, currency: USD, source: yahoo, symbol: GC=F}
+  - {id: gram_altin, name: "Gram altın (ons × USD/TRY'den türetilmiş)", assetClass: altin, costProfile: altin, currency: TRY, derived: gram_altin}
+  # --- Tahvil (ABD Hazine ETF'leri; TL tahvil endeksi ücretsiz bulunamadı) ---
+  - {id: ief, name: "iShares 7-10 Yıl ABD Hazine Tahvili ETF (IEF)", assetClass: tahvil, costProfile: tahvil_etf, currency: USD, source: yahoo, symbol: IEF, usdBond: true}
+  - {id: tlt, name: "iShares 20+ Yıl ABD Hazine Tahvili ETF (TLT)", assetClass: tahvil, costProfile: tahvil_etf, currency: USD, source: yahoo, symbol: TLT, usdBond: true}
+  # --- Kripto ---
+  - {id: btc, name: "Bitcoin (BTC)", assetClass: kripto, costProfile: kripto, currency: USD, source: yahoo, symbol: BTC-USD, sevenDay: true}
+  - {id: eth, name: "Ethereum (ETH)", assetClass: kripto, costProfile: kripto, currency: USD, source: yahoo, symbol: ETH-USD, sevenDay: true}
+  # --- Döviz (TL karşılığı) ---
+  - {id: usdtry, name: "ABD Doları / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: TRY=X, usdFx: true}
+  - {id: eurtry, name: "Euro / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: EURTRY=X}
+  - {id: gbptry, name: "İngiliz Sterlini / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: GBPTRY=X}
+
+# Oyun sırasında oyuncuya gösterilen tür etiketi (maliyet profiline göre).
+# Tam kimlik (isim/sembol) ve tarih yine oyun sonuna kadar gizli kalır.
+typeLabels:
+  bist_hisse: {label: "Borsa İstanbul", hint: "BIST hissesi veya BIST endeksi"}
+  abd_hisse_etf: {label: "ABD Borsası", hint: "ABD hissesi veya endeks fonu (ETF)"}
+  altin: {label: "Altın", hint: "Ons veya gram altın"}
+  tahvil_etf: {label: "ABD Devlet Tahvili", hint: "ABD Hazine tahvili fonu (orta veya uzun vade)"}
+  kripto: {label: "Kripto Para", hint: "Bitcoin veya Ethereum"}
+  doviz: {label: "Döviz", hint: "Dolar, euro veya sterlin (TL karşısında)"}
+
+market:
+  # USD varlıkları TL'ye çevirmek için kur. EVDS anahtarın olursa:
+  #   usdtry: {source: evds, symbol: TP.DK.USD.A.YTL}   (seri kodu doğrulanmadı)
+  usdtry: {source: yahoo, symbol: TRY=X}
+  # Nakit getirisi: TCMB politika faizi (1 hafta repo, 20.05.2010'dan itibaren), yıllık %
+  policy_rate: {source: tcmb_policy, symbol: 1hafta_repo}
+
+# Doğrulamadan kullanılmayan kaynak ayarları
+evds:
+  api_key_env: EVDS_API_KEY

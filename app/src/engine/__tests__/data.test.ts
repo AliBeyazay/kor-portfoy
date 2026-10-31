@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import data from "../../data/scenarios.json";
+import { applyShocks, generateShocks, marketComments } from "../events";
+import { benchmarkValues, newGame, playRound } from "../game";
+import { tlPrices } from "../portfolio";
+import { computeScore } from "../score";
+import type { ScenarioFile, Targets } from "../types";
+import { CFG } from "./fixtures";
+
+const file = data as unknown as ScenarioFile;
+
+/** Senaryo kimliğinden türetilmiş deterministik "oyuncu" (gerçek veride duman testi). */
+function plan(seed: number, n: number): Targets[] {
+  let x = seed;
+  const next = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+  return Array.from({ length: 6 }, () => {
+    const w = Array.from({ length: n + 1 }, next);
+    const sum = w.reduce((a, b) => a + b, 0);
+    const pct = w.slice(0, n).map((v) => Math.floor((v / sum) * 100));
+    return next() < 0.2 ? pct.map(() => null) : pct;
+  });
+}
+
+describe("gerçek senaryo havuzu", () => {
+  it("şema temel kuralları", () => {
+    expect(file.schemaVersion).toBe(1);
+    expect(file.scenarios.length).toBeGreaterThanOrEqual(60);
+    expect([...file.order].sort()).toEqual(file.scenarios.map((s) => s.id).sort());
+    for (const s of file.scenarios) {
+      expect(s.assets.length).toBeGreaterThanOrEqual(5);
+      expect(s.assets.length).toBeLessThanOrEqual(6);
+      expect(new Set(s.assets.map((a) => a.costProfile)).size).toBe(s.assets.length);
+      s.assets.forEach((a, i) => {
+        expect(a.assetClass).toBe(s.reveal.assets[i].assetClass);
+        expect(a.label.length).toBeGreaterThan(0);
+      });
+      expect(s.cashGrowth).toHaveLength(s.rounds * s.roundDays);
+      for (const a of s.assets) expect(CFG.costs[a.costProfile]).toBeDefined();
+      for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
+    }
+  });
+
+  it("her senaryo başkan şoklarıyla baştan sona oynanabilir; benchmark kopyası 100 alır", () => {
+    file.scenarios.forEach((real, k) => {
+      const n = real.assets.length;
+      const shocks = generateShocks(real, `#${k + 1}`);
+      const s = applyShocks(real, shocks);
+      for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
+      for (const sh of shocks) expect(marketComments(s, sh, `#${k + 1}`).length).toBeGreaterThan(0);
+      const bench = benchmarkValues(s, CFG);
+      let st = newGame(s, CFG);
+      for (const t of plan(k + 1, n)) st = playRound(st, s, CFG, t, bench);
+      const r = computeScore(st.values, bench, s.cashGrowth, CFG.score);
+      expect(Number.isFinite(r.rawScore)).toBe(true);
+      expect(st.portfolio.cash).toBeGreaterThanOrEqual(0);
+
+      const hold: Targets = s.assets.map(() => null);
+      const equal: Targets = s.assets.map(() => 100 / n);
+      let copy = newGame(s, CFG);
+      for (const t of [equal, hold, hold, hold, hold, hold]) copy = playRound(copy, s, CFG, t, bench);
+      expect(computeScore(copy.values, bench, s.cashGrowth, CFG.score).score).toBe(100);
+    });
+  });
+});

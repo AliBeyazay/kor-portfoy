@@ -1,0 +1,30 @@
+# Senaryo havuzu üretim ayarları. Aynı ham veri + aynı seed => birebir aynı havuz.
+seed: 20261031
+calendarStart: "2009-01-01"
+
+historyDays: 90        # oyun başında gösterilen geçmiş
+rounds: 6
+roundDays: 5           # playDays = rounds * roundDays = 30
+# Her senaryoda her türden (maliyet profili) en fazla bir varlık; o pencerede verisi
+# olan tüm türler kullanılır. Kripto verisi 2014 sonunda başladığından eski dönemlerde 5 varlık olur.
+types: [bist_hisse, abd_hisse_etf, altin, tahvil_etf, kripto, doviz]
+minAssets: 5
+
+poolSize: 80
+candidates: 900        # önce bu kadar geçerli aday üretilir, sonra kotalarla seçilir
+regimeQuota:           # toplam poolSize olmalı
+  kriz: 28
+  karisik: 24
+  sakin: 28
+minStartGap: 20        # iki senaryonun başlangıcı arasında en az bu kadar iş günü
+maxFamous: 8           # "kolay tanınır" işaretli en fazla senaryo sayısı
+
+calendarFill:
+  maxConsecutive: 7    # art arda en fazla bu kadar gün ileri doldurma (bayram tatilleri için)
+  maxFraction: 0.10    # pencerede doldurulmuş gün oranı üst sınırı (varlık başına)
+
+# Senaryoda USD bazlı tahvil ETF'i varsa döviz sınıfından USD/TRY seçme
+# (ikisi TL bazında neredeyse aynı hareket eder).
+avoidUsdFxWithUsdBond: true
+
+famousOverlapDays: 5   # oyun penceresi ünlü dönemle en az bu kadar gün kesişirse işaretle
