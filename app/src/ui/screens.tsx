@@ -19,6 +19,7 @@ import {
   type ScoreResult,
   type Shock,
   type Targets,
+  type WorldHeadline,
 } from "../engine";
 import { PriceChart, SLOT_COLORS, ValueChart } from "./charts";
 import { Scene, SCENES } from "./scenes";
@@ -60,12 +61,14 @@ function NewsStrip({ shock }: { shock?: Shock }) {
 export function NewsScreen({
   shock,
   comments,
+  news,
   rounds,
   header,
   onDone,
 }: {
   shock: Shock;
   comments: MarketComment[];
+  news: WorldHeadline[];
   rounds: number;
   header?: ReactNode;
   onDone: () => void;
@@ -98,15 +101,21 @@ export function NewsScreen({
       <p className="small muted center" style={{ margin: 0, fontSize: 14 }}>
         Kurgusal parodi · gerçek beyan değildir · {shock.afterRound}/{rounds - 1}
       </p>
-      <div className="panel grow">
-        <h2 className="h2">PİYASA YORUMLARI</h2>
+      <div className="panel grow news-panel">
+        <h2 className="h2">PİYASA YORUMU</h2>
         {comments.map((c, i) => (
           <div key={i} className={`comment c ${c.contrarian ? "contra" : ""}`}>
             <span className="firm">{c.firm}:</span>"{c.text}"
           </div>
         ))}
-        <p className="small muted" style={{ margin: 0, fontSize: 14 }}>
-          Kurumlar ve yorumlar hayalidir; yorumcular yanılabilir.
+        <h2 className="h2 world-title">DÜNYA GÜNDEMİ</h2>
+        {news.map((h) => (
+          <div key={h.text} className="headline">
+            <span className="region">{h.region}</span> {h.text}
+          </div>
+        ))}
+        <p className="small muted news-note">
+          Kurum, yorum ve haberler kurgusal; fiyatı etkilemez.
         </p>
       </div>
       <p className="small center" style={{ margin: 0 }}>
@@ -812,7 +821,6 @@ export function ResultScreen({
                     return (
                       <div key={j} className="small">
                         {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {c.firm}
-                        {c.contrarian ? " (ters görüş)" : ""}
                       </div>
                     );
                   })}

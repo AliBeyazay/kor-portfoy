@@ -290,7 +290,7 @@ function MpGameInner({
 }) {
   const room = mp.room!;
   const g = room.game!;
-  const { scenario, shocks, comments, bench, shockAfter } = useGameSetup(real, g.seed, cfg);
+  const { scenario, shocks, comments, news, bench, shockAfter } = useGameSetup(real, g.seed, cfg);
   const completed = g.round;
   const myHist = g.history[me] ?? [];
   // Sonradan bağlanan (yeniden yükleyen) oyuncu geçmiş turları tekrar izlemez
@@ -313,7 +313,7 @@ function MpGameInner({
     };
     if (step === "news") {
       const sh = shockAfter(r)!;
-      return <NewsScreen header={header} shock={sh} comments={comments[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={next} />;
+      return <NewsScreen header={header} shock={sh} comments={comments[shocks.indexOf(sh)]} news={news[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={next} />;
     }
     return (
       <PlaybackScreen
