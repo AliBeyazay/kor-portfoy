@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   currentWeights,
   decisionIndex,
@@ -40,15 +40,17 @@ import {
   useCountUp,
   useEnterKey,
 } from "./pixel";
+import { useInstall } from "./install";
 
 export const PARODY_NOTE = "Kurgusal parodi açıklama · gerçek bir beyan değildir";
 
-/** Son açıklamayı hatırlatan şerit. */
+/** Son açıklamayı hatırlatan tek satırlık şerit; dokununca tamamı açılır. */
 function NewsStrip({ shock }: { shock?: Shock }) {
+  const [open, setOpen] = useState(false);
   if (!shock) return null;
   return (
-    <div className="news-strip">
-      <b>SON AÇIKLAMA</b> · Başkan Trump: "{shock.text}"
+    <div className={`news-strip one ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={shock.text}>
+      <b>SON AÇIKLAMA</b> · Başkan: "{shock.text}"
     </div>
   );
 }
@@ -86,35 +88,30 @@ export function NewsScreen({
   return (
     <div className="screen">
       {header}
-      <div className="breaking">● SON DAKİKA ●</div>
-      <div className="center h2">BAŞKAN TRUMP KONUŞUYOR</div>
-      <div className="podium-stage">
-        <Sprite className={talking ? "" : "sprite"} map={open ? PRESIDENT_OPEN : PRESIDENT_CLOSED} palette={PRESIDENT_PAL} scale={9} />
+      <div className="breaking slim">● SON DAKİKA ●</div>
+      <div className="news-head">
+        <Sprite className={talking ? "" : "sprite"} map={open ? PRESIDENT_OPEN : PRESIDENT_CLOSED} palette={PRESIDENT_PAL} scale={5} />
+        <div className="speech">
+          <Typewriter text={`"${shock.text}"`} speed={35} />
+        </div>
       </div>
-      <div className="speech">
-        <Typewriter text={`"${shock.text}"`} speed={35} />
-      </div>
-      <p className="small muted center">{PARODY_NOTE}</p>
-      <div className="panel">
+      <p className="small muted center" style={{ margin: 0, fontSize: 14 }}>
+        Kurgusal parodi · gerçek beyan değildir · {shock.afterRound}/{rounds - 1}
+      </p>
+      <div className="panel grow">
         <h2 className="h2">PİYASA YORUMLARI</h2>
         {comments.map((c, i) => (
-          <div key={i} className={`comment ${c.contrarian ? "contra" : ""}`}>
+          <div key={i} className={`comment c ${c.contrarian ? "contra" : ""}`}>
             <span className="firm">{c.firm}:</span>"{c.text}"
           </div>
         ))}
-        <p className="small muted" style={{ marginBottom: 0 }}>
-          Kurumlar ve yorumlar hayalidir. Yorumcular yanılabilir; kime güveneceğine sen karar ver.
+        <p className="small muted" style={{ margin: 0, fontSize: 14 }}>
+          Kurumlar ve yorumlar hayalidir; yorumcular yanılabilir.
         </p>
       </div>
-      <div className="panel dark">
-        <p style={{ margin: 0 }}>
-          Piyasalar bu açıklamaya <b>tur {shock.afterRound + 1}</b> boyunca tepki verecek. Tepki her zaman beklendiği gibi olmayabilir.
-          Dağılımını gözden geçir!
-        </p>
-        <p className="small muted" style={{ marginBottom: 0 }}>
-          Açıklama {shock.afterRound}/{rounds - 1}
-        </p>
-      </div>
+      <p className="small center" style={{ margin: 0 }}>
+        Piyasanın tepkisi: <b style={{ color: "var(--yellow)" }}>TUR {shock.afterRound + 1}</b> · dağılımını gözden geçir!
+      </p>
       <button className="btn red" onClick={onDone}>
         ▶ DAĞILIMA GEÇ
         <span className="key">ENTER</span>
@@ -157,18 +154,27 @@ export function MenuScreen(props: {
   onResume: () => void;
   onMultiplayer: () => void;
 }) {
-  const [howTo, setHowTo] = useState(false);
-  useEnterKey(howTo ? () => setHowTo(false) : props.canResume ? props.onResume : props.onNew);
+  const [overlay, setOverlay] = useState<null | "howTo" | "install">(null);
+  const install = useInstall();
+  const close = () => setOverlay(null);
+  useEnterKey(overlay ? close : props.canResume ? props.onResume : props.onNew);
+  const onInstall = async () => {
+    if (install.canPrompt) {
+      await install.prompt();
+    } else {
+      setOverlay("install");
+    }
+  };
   return (
-    <div className="screen" style={{ paddingTop: 28 }}>
+    <div className="screen">
       <SceneBackdrop />
-      <div className="scene-content">
+      <div className="scene-content menu-title" style={{ gap: 6, marginTop: "2dvh" }}>
         <img
-          className="logo-mark"
+          className="logo-mark c"
           src={`${import.meta.env.BASE_URL}logo.svg`}
           alt="Başkan Dedi Ki logosu: kürsüde konuşan parodi başkan karikatürü"
-          width={112}
-          height={112}
+          width={104}
+          height={104}
         />
         <h1 className="title-xl">
           BAŞKAN
@@ -176,47 +182,37 @@ export function MenuScreen(props: {
           DEDİ Kİ
         </h1>
         <div className="title-sub">PİYASA OYUNU</div>
-        <div style={{ height: "6vh", minHeight: 30 }} />
-        {howTo ? (
-          <div className="panel">
-            <h2 className="h2">NASIL OYNANIR</h2>
-            <ul className="menu">
-              <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
-              <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
-              <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
-              <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
-              <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir.</li>
-              <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
-              <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
-              <li>Multiplayer'da biri oda kurar, diğerleri 4 harfli kodla katılır. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
-            </ul>
-            <button className="btn secondary" onClick={() => setHowTo(false)} style={{ marginTop: 12 }}>
-              TAMAM
+      </div>
+      <div style={{ flex: "1 1 0", minHeight: 8, maxHeight: "8dvh" }} />
+      <div className="scene-content" style={{ gap: 6 }}>
+        <div className="panel" style={{ paddingBottom: 4 }}>
+          {props.canResume && (
+            <button className="btn" onClick={props.onResume}>
+              ▶ DEVAM ET
             </button>
-          </div>
-        ) : (
-          <div className="panel">
-            {props.canResume && (
-              <button className="btn" onClick={props.onResume}>
-                ▶ DEVAM ET
-              </button>
-            )}
-            <button className={`btn ${props.canResume ? "secondary" : ""}`} onClick={props.onNew}>
-              ▶ NORMAL OYUN
-            </button>
-            <button className="btn red" onClick={props.onMultiplayer}>
-              ⚔ MULTİPLAYER
-            </button>
-            <button className="btn secondary" onClick={() => setHowTo(true)}>
+          )}
+          <button className={`btn ${props.canResume ? "secondary" : ""}`} onClick={props.onNew}>
+            ▶ NORMAL OYUN
+          </button>
+          <button className="btn red" onClick={props.onMultiplayer}>
+            ⚔ MULTİPLAYER
+          </button>
+          <div className="btn-row actions">
+            <button className="btn secondary" onClick={() => setOverlay("howTo")}>
               NASIL OYNANIR
             </button>
-            <div className="center small muted">
-              Oyun: {props.stats.played}
-              {props.stats.played > 0 && ` · Ortalama: ${Math.round(props.stats.avg)} · En iyi: ${props.stats.best}`}
-            </div>
+            {!install.installed && (
+              <button className="btn secondary" onClick={() => void onInstall()}>
+                📲 TELEFONA YÜKLE
+              </button>
+            )}
           </div>
-        )}
-        <div className="center blink" style={{ fontSize: 22 }}>
+          <div className="center small muted" style={{ marginBottom: 4 }}>
+            Oyun: {props.stats.played}
+            {props.stats.played > 0 && ` · Ortalama: ${Math.round(props.stats.avg)} · En iyi: ${props.stats.best}`}
+          </div>
+        </div>
+        <div className="center blink short-hide" style={{ fontSize: 20 }}>
           ENTER'A BAS / DOKUN
         </div>
       </div>
@@ -230,6 +226,58 @@ export function MenuScreen(props: {
       <div className="scene-content">
         <Disclaimer />
       </div>
+      {overlay === "howTo" && (
+        <div className="overlay" onClick={close}>
+          <div className="panel grow" onClick={(e) => e.stopPropagation()}>
+            <h2 className="h2">NASIL OYNANIR</h2>
+            <ul className="menu small">
+              <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
+              <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
+              <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
+              <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
+              <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir.</li>
+              <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
+              <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
+              <li>Multiplayer'da biri oda kurar, diğerleri 4 harfli kodla katılır. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
+            </ul>
+            <button className="btn secondary" onClick={close} style={{ marginTop: 10 }}>
+              TAMAM
+            </button>
+          </div>
+        </div>
+      )}
+      {overlay === "install" && (
+        <div className="overlay" onClick={close} style={{ justifyContent: "center" }}>
+          <div className="panel" onClick={(e) => e.stopPropagation()}>
+            <h2 className="h2">📲 TELEFONA YÜKLE</h2>
+            {install.ios ? (
+              <ol className="small" style={{ paddingLeft: 22, margin: "8px 0" }}>
+                <li>Bu sayfayı Safari'de aç.</li>
+                <li>
+                  Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok ⬆) dokun.
+                </li>
+                <li>
+                  <b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>.
+                </li>
+              </ol>
+            ) : (
+              <ol className="small" style={{ paddingLeft: 22, margin: "8px 0" }}>
+                <li>Tarayıcının menüsünü aç (sağ üstteki ⋮).</li>
+                <li>
+                  <b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>'yi seç.
+                </li>
+                <li>Oyun ana ekranında simge olarak görünür ve tam ekran açılır.</li>
+              </ol>
+            )}
+            <p className="small muted" style={{ marginTop: 0 }}>
+              Yükleme ücretsizdir, mağaza gerekmez. Normal oyun internetsiz de çalışır; multiplayer için internet gerekir.
+            </p>
+            <button className="btn secondary" onClick={close}>
+              TAMAM
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -310,114 +358,120 @@ export function AllocateScreen({
   const changed = targets.some((t, i) => t !== null && (first || Math.abs(t - cur[i]) >= 0.5));
   const submit = () => onSubmit(targets);
   useEnterKey(submit);
+  /** Kaydırıcısı ve açıklaması açık olan varlık (grafikte de vurgulanır). */
+  const [sel, setSel] = useState<number | null>(null);
 
   return (
     <div className="screen">
       {header}
-      <div className="btn-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+      <div className="topbar">
         <h2 className="h2">
           TUR {state.round + 1}/{s.rounds}
         </h2>
         <div>
           <span className="muted small">PORTFÖY </span>
-          <span style={{ fontSize: 24 }}>{trTl(value)}</span>
+          <span className="val">{trTl(value)}</span>
         </div>
       </div>
 
       <NewsStrip shock={lastShock} />
 
-      <div className="panel dark" style={{ padding: "10px 8px" }}>
+      <div className="panel dark chart-box fill">
         <PriceChart
+          compact
           series={indexed}
           labels={s.assets.map((a) => a.label)}
+          classes={s.assets.map((a) => a.assetClass)}
           t0={s.historyDays - 1}
           upto={d}
           total={s.assets[0].close.length}
           roundDays={s.roundDays}
           rounds={s.rounds}
+          focus={sel}
+          onFocus={setSel}
         />
       </div>
 
-      <div className="panel">
-        <h2 className="h2" style={{ marginBottom: 4 }}>
-          DAĞILIM
-        </h2>
-        {s.assets.map((a, i) => {
-          const held = targets[i] === null;
-          const w = effective[i];
-          const chg5 = indexed[i][d] / indexed[i][Math.max(0, d - s.roundDays)] - 1;
-          return (
-            <div className="alloc-row" key={a.slot}>
-              <div className="alloc-name">
-                <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
-                <ClassIcon assetClass={a.assetClass} />
-                <span>
-                  {a.slot} · {a.label}
+      <div className="panel tight">
+        <div className="alist">
+          {s.assets.map((a, i) => {
+            const held = targets[i] === null;
+            const w = effective[i];
+            const chg5 = indexed[i][d] / indexed[i][Math.max(0, d - s.roundDays)] - 1;
+            const open = sel === i;
+            return (
+              <div className={`arow ${open ? "sel" : ""}`} key={a.slot} onClick={() => setSel(open ? null : i)}>
+                <span className="ico">
+                  <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
+                  <ClassIcon assetClass={a.assetClass} scale={2} />
                 </span>
-                {held && !first && (
-                  <span className="chip" style={{ fontSize: 15, padding: "2px 6px" }}>
-                    DOKUNMA
-                  </span>
-                )}
-              </div>
-              <div className="stepper">
-                <button aria-label={`${a.label} azalt`} onClick={() => set(i, (held ? Math.round(w) : w) - 5)}>
-                  −
-                </button>
-                <span className="val">%{trNumber(w, held ? 1 : 0)}</span>
-                <button aria-label={`${a.label} artır`} onClick={() => set(i, (held ? Math.round(w) : w) + 5)}>
-                  +
-                </button>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={Math.round(w)}
-                aria-label={`${a.label} ağırlığı`}
-                onChange={(e) => set(i, Number(e.target.value))}
-              />
-              <div className="alloc-meta">
-                <span>{a.hint}</span>
-              </div>
-              <div className="alloc-meta">
-                <span>
-                  son 5 gün <span className={chg5 >= 0 ? "up" : "down"}>{trSignedPct(chg5)}</span>
+                <span className="lbl">{a.label}</span>
+                <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title="son 5 gün">
+                  {trSignedPct(chg5)}
                 </span>
-                {!first && (
-                  <span>
-                    şu an %{trNumber(cur[i], 1)}
-                    {!held && (
-                      <button className="chip" style={{ marginLeft: 8, fontSize: 15, padding: "2px 6px" }} onClick={() => setTargets((t) => t.map((x, k) => (k === i ? null : x)))}>
+                <div className="stepper" onClick={(e) => e.stopPropagation()}>
+                  <button aria-label={`${a.label} azalt`} onClick={() => set(i, (held ? Math.round(w) : w) - 5)}>
+                    −
+                  </button>
+                  <span className={`val ${held && !first ? "held" : ""}`}>%{trNumber(w, held ? 1 : 0)}</span>
+                  <button aria-label={`${a.label} artır`} onClick={() => set(i, (held ? Math.round(w) : w) + 5)}>
+                    +
+                  </button>
+                </div>
+                {open && (
+                  <div className="arow-extra" onClick={(e) => e.stopPropagation()}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={Math.round(w)}
+                        aria-label={`${a.label} ağırlığı`}
+                        onChange={(e) => set(i, Number(e.target.value))}
+                        style={{ width: "100%" }}
+                      />
+                      <div className="hint" title={a.hint}>
+                        {!first && `şu an %${trNumber(cur[i], 1)} · `}
+                        {a.hint}
+                      </div>
+                    </div>
+                    {!first && !held && (
+                      <button className="chip" onClick={() => setTargets((t) => t.map((x, k) => (k === i ? null : x)))}>
                         GERİ AL
                       </button>
                     )}
-                  </span>
+                  </div>
                 )}
               </div>
-            </div>
-          );
-        })}
-        <div style={{ margin: "12px 0 6px" }} className="bar" aria-hidden>
+            );
+          })}
+        </div>
+        <div className="bar thin" aria-hidden>
           {effective.map((w, i) => (
             <div key={i} style={{ width: `${w}%`, background: SLOT_COLORS[i] }} />
           ))}
           <div style={{ width: `${cash}%`, background: "#d8dcf8" }} />
         </div>
-        <div className="stat-grid">
-          <span className="k">Nakit (faiz kazanır)</span>
-          <span className="v">%{trNumber(cash, 1)}</span>
-          <span className="k">Tahmini işlem maliyeti</span>
-          <span className="v">{trTl(estimate)}</span>
+        {sel === null && (
+          <div className="muted center" style={{ fontSize: 14, marginTop: 4 }}>
+            Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu
+          </div>
+        )}
+        <div className="foot-line">
+          <span>
+            Nakit (faizli) <b>%{trNumber(cash, 1)}</b>
+          </span>
+          <span>
+            Maliyet <b>{trTl(estimate)}</b>
+          </span>
         </div>
       </div>
 
       <button className="btn" onClick={submit}>
         ▶ {first ? "BAŞLA" : changed ? "ONAYLA" : "DEĞİŞTİRMEDEN DEVAM"}
-        <span className="key">ENTER</span>
+        <span className="key short-hide">ENTER</span>
       </button>
-      <Disclaimer />
     </div>
   );
 }
@@ -427,7 +481,6 @@ export function AllocateScreen({
 export function PlaybackScreen({
   scenario,
   state,
-  bench,
   cfg,
   animate,
   lastShock,
@@ -439,7 +492,6 @@ export function PlaybackScreen({
   scenario: Scenario;
   /** Turu oynanmış durum. */
   state: GameState;
-  bench: number[];
   cfg: GameConfig;
   animate: boolean;
   lastShock?: Shock;
@@ -475,72 +527,72 @@ export function PlaybackScreen({
   return (
     <div className="screen">
       {header}
-      <div className="btn-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
+      <div className="topbar">
         <h2 className="h2">
           TUR {state.round}/{s.rounds}
         </h2>
-        <div className="day-counter">
+        <div className="day-counter" style={{ fontSize: 28 }}>
           GÜN {day}/{s.roundDays}
         </div>
       </div>
 
       <NewsStrip shock={lastShock} />
 
-      <div className="panel dark" style={{ padding: "10px 8px" }}>
+      <div className="panel dark chart-box fill">
         <PriceChart
+          compact
           series={indexed}
           labels={s.assets.map((a) => a.label)}
+          classes={s.assets.map((a) => a.assetClass)}
           t0={s.historyDays - 1}
           upto={decisionIndex(s, roundIdx) + day}
           total={s.assets[0].close.length}
           roundDays={s.roundDays}
           rounds={s.rounds}
-          height={200}
         />
       </div>
 
-      <div className="panel">
-        <div className="btn-row" style={{ alignItems: "center" }}>
-          <div className="sprite-stage" style={{ flex: "0 0 104px" }}>
-            {mood === "bull" && <Sprite className="sprite" map={BULL} palette={BULL_PAL} />}
-            {mood === "bear" && <Sprite className="sprite" map={BEAR} palette={BEAR_PAL} />}
-            {mood === "owl" && <Sprite className="sprite" map={OWL} palette={OWL_PAL} />}
+      <div className="panel tight">
+        <div className="statusbar">
+          <div className="sprite-stage">
+            {mood === "bull" && <Sprite className="sprite" map={BULL} palette={BULL_PAL} scale={3} />}
+            {mood === "bear" && <Sprite className="sprite" map={BEAR} palette={BEAR_PAL} scale={3} />}
+            {mood === "owl" && <Sprite className="sprite" map={OWL} palette={OWL_PAL} scale={3} />}
           </div>
           <div style={{ flex: 1 }}>
             <div className="muted small">PORTFÖY DEĞERİ</div>
             <div className="big-value">{trTl(v)}</div>
-            <div className={dayChg > 0 ? "up" : dayChg < 0 ? "down" : "muted"}>
+            <div className={`small ${dayChg > 0 ? "up" : dayChg < 0 ? "down" : "muted"}`}>
               {day === 0 ? "işlemler yapıldı" : `bugün ${trSignedPct(dayChg, 2)}`} {mood === "bull" ? "· BOĞA!" : mood === "bear" ? "· AYI!" : ""}
             </div>
           </div>
+          {done && <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>}
         </div>
+        {done && (
+          <div className="round-strip" style={{ marginTop: 6 }}>
+            <span className="muted">
+              bu tur sen
+              <b className={rec.valueEnd >= rec.valueStart ? "up" : "down"}>{trSignedPct(rec.valueEnd / rec.valueStart - 1, 2)}</b>
+            </span>
+            <span className="muted">
+              benchmark
+              <b style={{ color: "var(--text)" }}>{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</b>
+            </span>
+            <span className="muted">
+              maliyet
+              <b style={{ color: "var(--text)" }}>{trTl(rec.cost)}</b>
+            </span>
+          </div>
+        )}
       </div>
 
+      {done && extra && <div className="grow" style={{ flex: "0 1 auto" }}>{extra}</div>}
+
       {done ? (
-        <>
-          <div className="panel">
-            <h2 className="h2">
-              TUR SONUCU <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>
-            </h2>
-            <div className="stat-grid">
-              <span className="k">Senin turun</span>
-              <span className={`v ${rec.valueEnd >= rec.valueStart ? "up" : "down"}`}>{trSignedPct(rec.valueEnd / rec.valueStart - 1, 2)}</span>
-              <span className="k">Benchmark</span>
-              <span className="v">{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</span>
-              <span className="k">Bu tur işlem maliyeti</span>
-              <span className="v">{trTl(rec.cost)}</span>
-            </div>
-            <div style={{ marginTop: 8 }}>
-              <ValueChart values={state.values} bench={bench.slice(0, state.values.length)} total={s.rounds * s.roundDays} height={140} />
-            </div>
-            <div className="small muted center">sarı = sen · kesikli = benchmark</div>
-          </div>
-          {extra}
-          <button className="btn" onClick={onDone}>
-            ▶ {doneLabel ?? (state.finished ? "SONUÇ" : "SONRAKİ TUR")}
-            <span className="key">ENTER</span>
-          </button>
-        </>
+        <button className="btn" onClick={onDone}>
+          ▶ {doneLabel ?? (state.finished ? "SONUÇ" : "SONRAKİ TUR")}
+          <span className="key short-hide">ENTER</span>
+        </button>
       ) : (
         <button className="btn secondary" onClick={skip}>
           ▶▶ HIZLI GEÇ
@@ -606,154 +658,205 @@ export function ResultScreen({
   };
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const r = result;
+  const tabs: { id: ResultTab; label: string }[] = [
+    ...(extra ? [{ id: "sira" as const, label: "SIRA" }] : []),
+    { id: "karne", label: "KARNE" },
+    { id: "perde", label: "PERDE" },
+    { id: "baskan", label: "BAŞKAN" },
+    { id: "not", label: "NOT" },
+    { id: "paylas", label: "PAYLAŞ" },
+  ];
+  const [tab, setTab] = useState<ResultTab>(extra ? "sira" : "karne");
+  const [shockPage, setShockPage] = useState(0);
+  const sources = [...new Set(s.reveal.assets.map((a) => a.source))];
 
   return (
     <div className="screen">
-      <div className="title-sub" style={{ marginTop: 8 }}>
-        OYUN BİTTİ
-      </div>
-      <div className="score-num">{shown}</div>
-      <div className="center">
-        {r.score > 100 ? "Benchmark'ı yendin!" : r.score === 100 ? "Benchmark ile başa baş." : "Benchmark önde bitirdi."}
-      </div>
-      <div className="center square">{state.rounds.map((x) => roundSquare(x, cfg.roundSquareThreshold)).join("")}</div>
-
-      {extra}
-
-      <div className="panel">
-        <h2 className="h2">KARNE</h2>
-        <div className="stat-grid">
-          <span className="k">Senin getirin (TL)</span>
-          <span className={`v ${r.player.totalReturn >= 0 ? "up" : "down"}`}>{trSignedPct(r.player.totalReturn)}</span>
-          <span className="k">Benchmark getirisi</span>
-          <span className="v">{trSignedPct(r.bench.totalReturn)}</span>
-          <span className="k">Sadece nakit olsaydı</span>
-          <span className="v">{trSignedPct(r.cashReturn)}</span>
-          <span className="k">Maks. düşüş (sen / bm)</span>
-          <span className="v">
-            {trPct(r.player.mdd)} / {trPct(r.bench.mdd)}
-          </span>
-          <span className="k">Sharpe benzeri (sen / bm)</span>
-          <span className="v">
-            {trNumber(r.player.sharpe, 2)} / {trNumber(r.bench.sharpe, 2)}
-          </span>
-          <span className="k">Ödenen işlem maliyeti</span>
-          <span className="v">{trTl(state.totalCost)}</span>
-        </div>
-        <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} height={150} />
-        <div className="small muted center">sarı = sen · kesikli = benchmark</div>
-        <details className="small" style={{ marginTop: 8 }}>
-          <summary>Skor nasıl hesaplandı?</summary>
-          <p>
-            Her günün getirisinden o günün nakit getirisini çıkardık (TL faizini nötrlemek için). Bunun ortalamasını oynaklığa böldük
-            (Sharpe benzeri oran) ve maksimum düşüş × {cfg.score.kappa} kadar ceza düştük. Aynı hesabı eşit ağırlıklı, hiç dokunulmayan
-            benchmark için yaptık. Skor = 100 + {cfg.score.scale} × (senin değerin − benchmark'ın değeri).
-          </p>
-        </details>
-      </div>
-
-      <div className="panel">
-        <h2 className="h2">PERDE ARKASI</h2>
-        <p style={{ marginTop: 6 }}>
-          {trDate(s.reveal.startDate)} – {trDate(s.reveal.endDate)}
-          <br />
-          <span className="muted small">oyun {trDate(s.reveal.playStartDate)} tarihinde başladı</span>
-        </p>
-        {s.meta.easyToRecognize && <p className="small" style={{ color: "var(--orange)" }}>★ Kolay tanınan dönem: {s.meta.famousPeriods.join(", ")}</p>}
-        {s.reveal.assets.map((a, i) => (
-          <div className="reveal-asset" key={a.slot}>
-            <div className="alloc-name">
-              <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
-              <ClassIcon assetClass={a.assetClass} />
-              <span>
-                {a.slot}: {a.name}
-              </span>
-            </div>
-            <div className="small">
-              {s.assets[i].label} · oyunda {trSignedPct(indexed[i][last] / indexed[i][t0] - 1)} · gerçekte{" "}
-              {trSignedPct(realIndexed[i][last] / realIndexed[i][t0] - 1)} (TL)
-            </div>
-            <div className="small muted">Kaynak: {a.source}</div>
+      <div className="score-head">
+        <div className="score-num">{shown}</div>
+        <div className="verdict">
+          <div className="title-sub" style={{ fontSize: 18, textAlign: "left" }}>
+            OYUN BİTTİ
           </div>
-        ))}
-      </div>
-
-      <div className="panel">
-        <h2 className="h2">BAŞKANIN ETKİSİ</h2>
-        <p className="small muted" style={{ marginTop: 4 }}>
-          {PARODY_NOTE}. Fiyatlara oyun için eklendi; "gerçekte" değerleri tarihsel veridir.
-        </p>
-        {shocks.map((sh, k) => (
-          <div className="reveal-asset" key={sh.afterRound}>
-            <div>
-              Tur {sh.afterRound} sonrası: "{sh.text}"
-            </div>
-            {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>Piyasa beklenenin tersine tepki verdi!</div>}
-            <div className="small">
-              {sh.realized.every((r) => r === 0)
-                ? "Piyasa umursamadı."
-                : sh.realized
-                    .map((r, i) => ({ r, label: s.assets[i].label }))
-                    .filter((x) => x.r !== 0)
-                    .map((x) => (
-                      <span key={x.label} className={x.r > 0 ? "up" : "down"} style={{ marginRight: 10 }}>
-                        {x.label} {trSignedPct(x.r)}
-                      </span>
-                    ))}
-            </div>
-            {comments[k]?.map((c, j) => {
-              const right = commentWasRight(c, sh);
-              return (
-                <div key={j} className="small" style={{ paddingLeft: 10 }}>
-                  {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {c.firm}
-                  {c.contrarian ? " (ters görüş)" : ""}
-                </div>
-              );
-            })}
+          {r.score > 100 ? "Benchmark'ı yendin!" : r.score === 100 ? "Benchmark ile başa baş." : "Benchmark önde bitirdi."}
+          <div className="square" style={{ fontSize: 18 }}>
+            {state.rounds.map((x) => roundSquare(x, cfg.roundSquareThreshold)).join("")}
           </div>
-        ))}
-        {(() => {
-          const judged = shocks.flatMap((sh, k) => (comments[k] ?? []).map((c) => commentWasRight(c, sh))).filter((x) => x !== null);
-          const ok = judged.filter(Boolean).length;
-          return judged.length ? (
-            <p className="small" style={{ marginBottom: 0 }}>
-              Yorumcu karnesi: {judged.length} yorumdan {ok} tanesi haklı çıktı.
-            </p>
-          ) : null;
-        })()}
-      </div>
-
-      <div className="panel">
-        <h2 className="h2">DÖNEM NOTU</h2>
-        <Typewriter text={s.reveal.note} />
-        {!s.reveal.noteReviewed && <p className="small muted">Bu not otomatik üretildi ve henüz elle kontrol edilmedi.</p>}
-      </div>
-
-      <div className="panel">
-        <h2 className="h2">PAYLAŞ</h2>
-        <div className="share-box" style={{ margin: "8px 0 12px" }}>
-          {share}
         </div>
-        <div className="btn-row">
-          <button className="btn" onClick={copy}>
-            {copied === "ok" ? "KOPYALANDI ✔" : "KOPYALA"}
+      </div>
+
+      <div className="tabs" role="tablist">
+        {tabs.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`chip ${tab === t.id ? "on" : ""}`} onClick={() => setTab(t.id)}>
+            {t.label}
           </button>
-          {canShare && (
-            <button className="btn secondary" onClick={nativeShare}>
-              PAYLAŞ
-            </button>
-          )}
-        </div>
-        {copied === "fail" && <p className="small down">Panoya erişilemedi; metni seçip elle kopyalayabilirsin.</p>}
+        ))}
       </div>
 
-      <div className="panel dark">{actions}</div>
+      <div className="panel grow">
+        {tab === "sira" && <div className="tab-body">{extra}</div>}
 
-      <p className="disclaimer">
-        Veri: Yahoo Finance (kişisel prototip), TCMB (politika faizi). Döviz kurları ve fiyatlar günlük kapanıştır; farklı piyasaların
-        kapanış saatleri farklıdır.
+        {tab === "karne" && (
+          <div className="tab-body fill-chart">
+            <div className="stat-grid small">
+              <span className="k">Senin getirin (TL)</span>
+              <span className={`v ${r.player.totalReturn >= 0 ? "up" : "down"}`}>{trSignedPct(r.player.totalReturn)}</span>
+              <span className="k">Benchmark getirisi</span>
+              <span className="v">{trSignedPct(r.bench.totalReturn)}</span>
+              <span className="k">Sadece nakit olsaydı</span>
+              <span className="v">{trSignedPct(r.cashReturn)}</span>
+              <span className="k">Maks. düşüş (sen / bm)</span>
+              <span className="v">
+                {trPct(r.player.mdd)} / {trPct(r.bench.mdd)}
+              </span>
+              <span className="k">Sharpe benzeri (sen / bm)</span>
+              <span className="v">
+                {trNumber(r.player.sharpe, 2)} / {trNumber(r.bench.sharpe, 2)}
+              </span>
+              <span className="k">Ödenen işlem maliyeti</span>
+              <span className="v">{trTl(state.totalCost)}</span>
+            </div>
+            <div style={{ flex: "1 1 0", minHeight: 90 }}>
+              <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} height="100%" />
+            </div>
+            <div className="small muted center" style={{ fontSize: 14 }}>
+              sarı = sen · kesikli = benchmark
+            </div>
+            <details className="small" style={{ fontSize: 15 }}>
+              <summary>Skor nasıl hesaplandı?</summary>
+              Günlük getiriden o günün nakit getirisini çıkardık, ortalamasını oynaklığa böldük (Sharpe benzeri) ve maksimum düşüş ×{" "}
+              {cfg.score.kappa} ceza düştük. Aynısını eşit ağırlıklı, hiç dokunulmayan benchmark için yaptık. Skor = 100 +{" "}
+              {cfg.score.scale} × (sen − benchmark).
+            </details>
+          </div>
+        )}
+
+        {tab === "perde" && (
+          <div className="tab-body">
+            <div>
+              {trDate(s.reveal.startDate)} – {trDate(s.reveal.endDate)}
+              <div className="muted small" style={{ fontSize: 15 }}>
+                oyun {trDate(s.reveal.playStartDate)} tarihinde başladı
+                {s.meta.easyToRecognize && <span style={{ color: "var(--orange)" }}> · ★ {s.meta.famousPeriods.join(", ")}</span>}
+              </div>
+            </div>
+            <div className="reveal-table">
+              <span />
+              <span className="muted">VARLIK</span>
+              <span className="muted">OYUNDA</span>
+              <span className="muted">GERÇEKTE</span>
+              {s.reveal.assets.map((a, i) => {
+                const game = indexed[i][last] / indexed[i][t0] - 1;
+                const real = realIndexed[i][last] / realIndexed[i][t0] - 1;
+                return (
+                  <Fragment key={a.slot}>
+                    <span className="ico">
+                      <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
+                      <ClassIcon assetClass={a.assetClass} scale={2} />
+                    </span>
+                    <span className="name" title={a.name}>
+                      {a.name}
+                    </span>
+                    <span className={game >= 0 ? "up" : "down"}>{trSignedPct(game)}</span>
+                    <span className={real >= 0 ? "up" : "down"}>{trSignedPct(real)}</span>
+                  </Fragment>
+                );
+              })}
+            </div>
+            <div className="muted" style={{ fontSize: 13 }}>
+              Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: {sources.join(", ")}; politika faizi TCMB. Fiyatlar günlük
+              kapanıştır; piyasaların kapanış saatleri farklıdır.
+            </div>
+          </div>
+        )}
+
+        {tab === "baskan" &&
+          (() => {
+            const k = Math.min(shockPage, shocks.length - 1);
+            const sh = shocks[k];
+            const judged = shocks.flatMap((x, j) => (comments[j] ?? []).map((c) => commentWasRight(c, x))).filter((x) => x !== null);
+            const ok = judged.filter(Boolean).length;
+            if (!sh) return <p className="small muted">Bu oyunda açıklama yoktu.</p>;
+            return (
+              <div className="tab-body">
+                <div className="pager">
+                  <button className="chip" disabled={k === 0} onClick={() => setShockPage(k - 1)} aria-label="önceki açıklama">
+                    ◀
+                  </button>
+                  <span className="small">
+                    Tur {sh.afterRound} sonrası · {k + 1}/{shocks.length}
+                  </span>
+                  <button className="chip" disabled={k === shocks.length - 1} onClick={() => setShockPage(k + 1)} aria-label="sonraki açıklama">
+                    ▶
+                  </button>
+                </div>
+                <div className="speech" style={{ margin: "4px 4px 6px", fontSize: 19, minHeight: 0, padding: "6px 10px" }}>
+                  "{sh.text}"
+                </div>
+                {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>Piyasa beklenenin tersine tepki verdi!</div>}
+                <div className="small" style={{ display: "flex", flexWrap: "wrap", columnGap: 10 }}>
+                  {sh.realized.every((x) => x === 0)
+                    ? "Piyasa umursamadı."
+                    : sh.realized
+                        .map((x, i) => ({ x, label: s.assets[i].label }))
+                        .filter((y) => y.x !== 0)
+                        .map((y) => (
+                          <span key={y.label} className={y.x > 0 ? "up" : "down"} style={{ whiteSpace: "nowrap" }}>
+                            {y.label} {trSignedPct(y.x)}
+                          </span>
+                        ))}
+                </div>
+                <div>
+                  {comments[k]?.map((c, j) => {
+                    const right = commentWasRight(c, sh);
+                    return (
+                      <div key={j} className="small">
+                        {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {c.firm}
+                        {c.contrarian ? " (ters görüş)" : ""}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="muted" style={{ fontSize: 14 }}>
+                  {judged.length > 0 && `Yorumcu karnesi: ${judged.length} yorumdan ${ok} tanesi haklı çıktı. `}
+                  {PARODY_NOTE}. Etkiler oyun için eklendi; "gerçekte" değerleri tarihsel veridir.
+                </div>
+              </div>
+            );
+          })()}
+
+        {tab === "not" && (
+          <div className="tab-body">
+            <h2 className="h2">DÖNEM NOTU</h2>
+            <Typewriter text={s.reveal.note} />
+            {!s.reveal.noteReviewed && <p className="small muted">Bu not otomatik üretildi ve henüz elle kontrol edilmedi.</p>}
+          </div>
+        )}
+
+        {tab === "paylas" && (
+          <div className="tab-body">
+            <div className="share-box">{share}</div>
+            <div className="btn-row">
+              <button className="btn" onClick={copy}>
+                {copied === "ok" ? "KOPYALANDI ✔" : "KOPYALA"}
+              </button>
+              {canShare && (
+                <button className="btn secondary" onClick={nativeShare}>
+                  PAYLAŞ
+                </button>
+              )}
+            </div>
+            {copied === "fail" && <p className="small down">Panoya erişilemedi; metni seçip elle kopyalayabilirsin.</p>}
+          </div>
+        )}
+      </div>
+
+      <div className="btn-row actions">{actions}</div>
+      <p className="disclaimer" style={{ margin: 0, padding: 0, fontSize: 14 }}>
+        Eğitim oyunudur, yatırım tavsiyesi içermez. Geçmiş performans geleceğin göstergesi değildir.
       </p>
-      <Disclaimer />
     </div>
   );
 }
+
+type ResultTab = "sira" | "karne" | "perde" | "baskan" | "not" | "paylas";

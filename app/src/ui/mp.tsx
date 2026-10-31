@@ -44,11 +44,13 @@ export function MpEntry({ mp, initialCode, onMenu }: { mp: Mp; initialCode: stri
   const input = { background: "#000", border: 0, boxShadow: "0 0 0 3px var(--frame)", padding: "6px 10px", width: "100%", fontSize: 24 };
   return (
     <div className="screen">
-      <div className="title-sub" style={{ marginTop: 12 }}>
+      <div className="title-sub" style={{ marginTop: 6 }}>
         ⚔ MULTİPLAYER
       </div>
-      <p className="center small">Aynı piyasa, aynı başkan açıklamaları, süreli turlar. En yüksek risk ayarlı skor kazanır.</p>
-      <div className="panel">
+      <p className="center small" style={{ margin: 0 }}>
+        Aynı piyasa, aynı başkan açıklamaları, süreli turlar. En yüksek risk ayarlı skor kazanır.
+      </p>
+      <div className="panel tight">
         <label className="small">
           Adın
           <input
@@ -63,32 +65,38 @@ export function MpEntry({ mp, initialCode, onMenu }: { mp: Mp; initialCode: stri
           />
         </label>
       </div>
-      <div className="panel">
+      <div className="panel tight">
         <h2 className="h2">ODA KUR</h2>
-        <p className="small">Arkadaşlarına 4 harfli oda kodunu veya davet linkini gönder. Oyun boyunca bu sekmeyi açık tut.</p>
+        <p className="small" style={{ margin: "2px 0 6px" }}>
+          Kodu veya linki arkadaşlarına gönder; oyun boyunca bu sekmeyi açık tut.
+        </p>
         <button className="btn" disabled={!validName || busy} onClick={create}>
           ▶ ODA KUR
         </button>
       </div>
-      <div className="panel">
+      <div className="panel tight">
         <h2 className="h2">ODAYA KATIL</h2>
-        <input
-          value={code}
-          maxLength={4}
-          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-          placeholder="KOD"
-          style={{ ...input, textAlign: "center", letterSpacing: 8, fontSize: 34, margin: "6px 0 12px" }}
-        />
-        <button className="btn secondary" disabled={!validName || !validCode || busy} onClick={join}>
-          ▶ KATIL
-        </button>
+        <div className="btn-row" style={{ alignItems: "center", marginTop: 6 }}>
+          <input
+            value={code}
+            maxLength={4}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
+            placeholder="KOD"
+            aria-label="Oda kodu"
+            style={{ ...input, textAlign: "center", letterSpacing: 8, fontSize: 30, flex: 1, marginBottom: 6 }}
+          />
+          <button className="btn secondary" style={{ flex: 1 }} disabled={!validName || !validCode || busy} onClick={join}>
+            ▶ KATIL
+          </button>
+        </div>
       </div>
-      {busy && <p className="center blink">BAĞLANIYOR...</p>}
-      {mp.error && <p className="center down">{mp.error}</p>}
+      {busy && <p className="center blink" style={{ margin: 0 }}>BAĞLANIYOR...</p>}
+      {mp.error && <p className="center down" style={{ margin: 0 }}>{mp.error}</p>}
+      <div style={{ flex: 1 }} />
       <button className="btn secondary" onClick={onMenu}>
         MENÜ
       </button>
-      <p className="disclaimer">
+      <p className="disclaimer" style={{ margin: 0 }}>
         Bağlantı tarayıcıdan tarayıcıya kurulur (PeerJS). Bazı kurumsal veya mobil ağlarda bağlantı kurulamayabilir.
       </p>
     </div>
@@ -122,17 +130,25 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
 
   return (
     <div className="screen">
-      <div className="title-sub" style={{ marginTop: 12 }}>
-        ODA KODU
+      <div className="score-head">
+        <div className="title-sub" style={{ fontSize: 18 }}>
+          ODA
+          <br />
+          KODU
+        </div>
+        <div className="score-num" style={{ letterSpacing: 10, fontSize: 56 }}>
+          {room.code}
+        </div>
       </div>
-      <div className="score-num" style={{ letterSpacing: 10 }}>{room.code}</div>
-      <div className="panel">
-        <div className="share-box small" style={{ wordBreak: "break-all" }}>{inviteLink(room.code)}</div>
-        <button className="btn" onClick={copy} style={{ marginTop: 12 }}>
+      <div className="panel tight">
+        <div className="share-box small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 15 }}>
+          {inviteLink(room.code)}
+        </div>
+        <button className="btn" onClick={copy} style={{ marginTop: 8 }}>
           {copied ? "DAVET KOPYALANDI ✔" : "DAVET LİNKİNİ KOPYALA"}
         </button>
       </div>
-      <div className="panel">
+      <div className="panel tight grow" style={{ flex: "0 1 auto" }}>
         <h2 className="h2">
           OYUNCULAR {room.players.length}/{MAX_PLAYERS}
         </h2>
@@ -146,18 +162,23 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
           </div>
         ))}
       </div>
-      {room.phase === "finished" && <p className="center small muted">Önceki oyun bitti. Oda sahibi yeni oyunu başlatabilir.</p>}
+      {room.phase === "finished" && <p className="center small muted" style={{ margin: 0 }}>Önceki oyun bitti. Oda sahibi yeni oyunu başlatabilir.</p>}
+      <div style={{ flex: 1 }} />
       {isHost ? (
-        <div className="panel">
-          <h2 className="h2">TUR SÜRESİ</h2>
-          <div className="btn-row" style={{ flexWrap: "wrap", gap: 8, margin: "8px 0 12px" }}>
+        <div className="panel tight">
+          <div className="btn-row" style={{ flexWrap: "wrap", gap: 8, alignItems: "center", margin: "2px 0 6px" }}>
+            <h2 className="h2" style={{ fontSize: 18 }}>
+              TUR SÜRESİ
+            </h2>
             {ROUND_SECONDS_OPTIONS.map((s) => (
-              <button key={s} className={`chip ${secs === s ? "on" : ""}`} onClick={() => setSecs(s)}>
+              <button key={s} className={`chip ${secs === s ? "on" : ""}`} style={{ fontSize: 16, padding: "3px 6px" }} onClick={() => setSecs(s)}>
                 {s} sn
               </button>
             ))}
           </div>
-          <p className="small muted" style={{ marginTop: 0 }}>Süreye haber okuma ve animasyon da dahil. Süresinde karar vermeyen "değiştirmeden devam" sayılır.</p>
+          <p className="small muted" style={{ margin: "0 0 6px", fontSize: 14 }}>
+            Süreye haber okuma ve animasyon dahil. Süresinde karar vermeyen "değiştirmeden devam" sayılır.
+          </p>
           <button className="btn red" disabled={!canStart} onClick={start}>
             ▶ OYUNU BAŞLAT
           </button>
@@ -211,11 +232,13 @@ function MpBar({ mp, remaining, onMenu }: { mp: Mp; remaining: number | null; on
 
 /* =========================== SIRALAMA =========================== */
 
-function Leaderboard({ rows, myId, title, final }: { rows: Standing[]; myId: string; title: string; final?: boolean }) {
+function Leaderboard({ rows, myId, title, final, plain }: { rows: Standing[]; myId: string; title: string; final?: boolean; plain?: boolean }) {
   return (
-    <div className="panel">
-      <h2 className="h2">{title}</h2>
-      <div className="stat-grid" style={{ gridTemplateColumns: "auto 1fr auto auto", marginTop: 6 }}>
+    <div className={plain ? "" : "panel tight"}>
+      <h2 className="h2" style={{ fontSize: 18 }}>
+        {title}
+      </h2>
+      <div className="stat-grid small" style={{ gridTemplateColumns: "auto 1fr auto auto", marginTop: 4 }}>
         {rows.map((r, i) => (
           <Row key={r.id} rank={i + 1} r={r} me={r.id === myId} final={final} />
         ))}
@@ -298,7 +321,6 @@ function MpGameInner({
         header={header}
         scenario={scenario}
         state={st}
-        bench={bench}
         cfg={cfg}
         animate
         lastShock={shockAfter(r - 1)}
@@ -329,12 +351,14 @@ function MpGameInner({
     return (
       <div className="screen">
         {header}
-        <div className="panel center">
-          <div className="sprite-stage">
-            <Sprite className="sprite" map={OWL} palette={OWL_PAL} />
+        <div className="panel center grow" style={{ flex: "0 1 auto" }}>
+          <div className="sprite-stage" style={{ height: 64 }}>
+            <Sprite className="sprite" map={OWL} palette={OWL_PAL} scale={4} />
           </div>
           <h2 className="h2">KARARIN GÖNDERİLDİ</h2>
-          <p>Diğer oyuncular bekleniyor. Kararlar tur bitince açıklanır.</p>
+          <p className="small" style={{ margin: "4px 0 8px" }}>
+            Diğer oyuncular bekleniyor. Kararlar tur bitince açıklanır.
+          </p>
           {players.map((p) => (
             <div key={p.id} className="btn-row" style={{ justifyContent: "space-between" }}>
               <span>
@@ -345,7 +369,11 @@ function MpGameInner({
             </div>
           ))}
         </div>
-        {completed > 0 && <Leaderboard rows={tableAt(completed)} myId={me} title={`SIRALAMA · TUR ${completed}`} />}
+        {completed > 0 && (
+          <div className="grow">
+            <Leaderboard rows={tableAt(completed)} myId={me} title={`SIRALAMA · TUR ${completed}`} />
+          </div>
+        )}
       </div>
     );
   }
@@ -368,19 +396,16 @@ function MpGameInner({
       share={`${shareText({ result, rounds: st.rounds, threshold: cfg.roundSquareThreshold })}\nMultiplayer: ${rank}./${finalTable.length}`}
       extra={
         <>
-          <div className="breaking" style={{ animation: "none", background: rank === 1 ? "#1f8a3a" : "var(--red)" }}>
+          <div className="breaking slim" style={{ animation: "none", background: rank === 1 ? "#1f8a3a" : "var(--red)" }}>
             {rank === 1 ? "👑 KAZANDIN!" : `${finalTable[0].name.toLocaleUpperCase("tr-TR")} KAZANDI · SEN ${rank}.`}
           </div>
-          <Leaderboard rows={finalTable} myId={me} title="FİNAL SIRALAMASI (SKOR)" final />
+          <Leaderboard rows={finalTable} myId={me} title="FİNAL SIRALAMASI (SKOR)" final plain />
+          {!isHost && <p className="center small muted">Oda sahibi yeni oyun başlatırsa otomatik katılırsın.</p>}
         </>
       }
       actions={
         <>
-          {isHost ? (
-            <MpLobbyAgain mp={mp} file={file} />
-          ) : (
-            <p className="center small muted">Oda sahibi yeni oyun başlatırsa otomatik katılırsın.</p>
-          )}
+          {isHost && <MpLobbyAgain mp={mp} file={file} />}
           <button className="btn secondary" onClick={() => void mp.leave().then(onMenu)}>
             {isHost ? "ODAYI KAPAT" : "ODADAN ÇIK"}
           </button>
@@ -397,7 +422,7 @@ function MpLobbyAgain({ mp, file }: { mp: Mp; file: ScenarioFile }) {
   const again = () => mp.start(startOptions(file, room.game?.roundSeconds ?? 90));
   return (
     <button className="btn red" disabled={online < 2} onClick={again}>
-      ▶ AYNI ODADA YENİ OYUN
+      ▶ YENİ OYUN (AYNI ODA)
     </button>
   );
 }

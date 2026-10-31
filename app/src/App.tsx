@@ -178,7 +178,6 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           key={p.state.round}
           scenario={scenario}
           state={p.state}
-          bench={bench}
           cfg={cfg}
           animate={animate && p.phase === "playback"}
           lastShock={shockAfter(p.state.round - 1)}
@@ -217,7 +216,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
                 ▶ YENİ OYUN
               </button>
               <button className="btn red" onClick={() => go("?mp")}>
-                ⚔ MULTİPLAYER
+                ⚔ MULTİ
               </button>
               <button className="btn secondary" onClick={() => go("")}>
                 MENÜ

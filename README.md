@@ -113,8 +113,9 @@ Her açıklamanın altında kurgusal kurumlardan 3 yorum çıkar. Gerçek kuruml
 Oynama sınırı yok.
 
 - **Normal oyun:** Her başlatışta havuzdan rastgele bir senaryo ve rastgele başkan açıklamaları gelir. Yarım kalan oyuna menüdeki "DEVAM ET" ile dönülür. Menüde oynanan oyun sayısı, ortalama ve en iyi skor görünür.
-- **Tekrarı azaltma** (`app/src/engine/variety.ts`): Tarayıcı, son oynanan 60 senaryoyu ve son görülen 30 açıklamayı hatırlar. Yeni oyunda bu senaryolar atlanır. Çok sayıda tohum denenir ve son görülen açıklamalarla en az çakışan tohum seçilir. Multiplayer'da oda sahibinin geçmişi kullanılır.
+- **Tekrarı azaltma** (`app/src/engine/variety.ts`): Tarayıcı, son oynanan 60 senaryoyu ve son görülen 21 açıklamayı hatırlar. Yeni oyunda bu senaryolar atlanır. Çok sayıda tohum denenir ve son görülen açıklamalarla en az çakışan tohum seçilir. Multiplayer'da oda sahibinin geçmişi kullanılır.
 - **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı, Kapalıçarşı, petrol tankeri. Sıra her oyunda tohumdan karıştırılır; 8 turun her birinde farklı sahne çıkar.
+- **Multiplayer:** Aşağıda anlatılıyor.
 
 ## Oyun uzunluğu
 
@@ -123,7 +124,28 @@ Bir oyun 8 tur sürer, her tur 5 işlem günüdür; toplam 40 işlem günü, yak
 ## Logo
 
 8-bit, 32×32 piksel parodi başkan karikatürü. Kaynak `app/src/ui/logoArt.ts`, üretim komutu `npm run logo`. Komut `public/logo.svg` ve `public/favicon.svg` dosyalarını yazar; bu dosyaların kaynakla güncel olup olmadığını bir test kontrol eder. Gerçek bir kişinin karikatürü olduğu için logo yalnızca ücretsiz, parodi amaçlı bu oyun için uygundur. Ticari bir ürüne dönüşürse değiştirilmesi önerilir.
-- **Multiplayer:** Aşağıda anlatılıyor.
+
+Aynı komut telefona yükleme için gereken PNG ikonları da üretir: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (Android'in yuvarlak/kare kırpması için kenarsız ve boşluklu) ve `apple-touch-icon.png` (iPhone).
+
+## Telefona yükleme (PWA)
+
+Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
+
+- Menüdeki **📲 TELEFONA YÜKLE** düğmesi Android'de (Chrome, Edge, Samsung Internet) tarayıcının yükleme penceresini açar. Tarayıcı bu pencereyi henüz sunmuyorsa veya iPhone'daysa adım adım talimat gösterilir (iPhone: Safari → Paylaş → Ana Ekrana Ekle). Oyun zaten yüklü açıldıysa düğme gizlenir.
+- `app/public/manifest.webmanifest` uygulama adını, ikonları ve tam ekran (standalone, dikey) açılışı tanımlar.
+- `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
+
+## Tek ekran düzeni
+
+Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür yüksekliğe (`100dvh`) sığar; fazla yer kalan kısım (genelde grafik) esner.
+
+- **Dağılım:** Her varlık tek satır: tür ikonu, ad, son 5 günlük değişim, −/%/+ düğmeleri. Satıra dokununca kaydırıcı ve varlık açıklaması açılır, grafikte o varlığın çizgisi vurgulanır. Grafik lejantı yalnızca tür ikonlarından oluşur.
+- **Oynatma:** Grafik, portföy değeri ve tur sonucu (sen, benchmark, maliyet) tek ekranda. Multiplayer'da altına tur sıralaması eklenir.
+- **Son dakika:** Başkan ve konuşma balonu yan yana, altında piyasa yorumları.
+- **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, PERDE (gerçek varlıklar ve tarihler), BAŞKAN (açıklamalar ◀ ▶ ile tek tek), NOT, PAYLAŞ. Yeni oyun ve menü düğmeleri hep altta durur.
+- **Nasıl oynanır** ve **yükleme talimatı** menünün üstünde pencere olarak açılır.
+- Kısa ekranlarda (yükseklik ≤ 640 px) yazılar ve düğmeler küçülür. Çok küçük ekranlarda veya yatay telefonda bir bölüm sığmazsa ekranın tamamı değil, yalnızca o bölüm kendi içinde kayar.
+- 375×667 (iPhone SE/8) ve 360×600 (tarayıcı çubukları açıkken küçük Android) boyutlarında 7 varlıklı senaryo ve multiplayer ekranlarıyla denendi.
 
 ## Multiplayer (oda)
 
