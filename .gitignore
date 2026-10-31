@@ -8,3 +8,5 @@ pipeline/manual/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+.vercel

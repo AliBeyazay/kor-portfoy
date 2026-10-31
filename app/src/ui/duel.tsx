@@ -101,7 +101,7 @@ export function DuelCreate({
     const code = encodeDuel({ date, scenarioId: scenario.id, name: name || "Rakip", targets: state.rounds.map((r) => r.targets), seed });
     return `${window.location.origin}${window.location.pathname}?duello=${code}`;
   }, [date, scenario.id, name, state.rounds, seed]);
-  const text = `Kör Portföy düellosu! Aynı piyasada beni yenebilir misin?\n${link}`;
+  const text = `Başkan Dedi Ki düellosu! Aynı piyasada beni yenebilir misin?\n${link}`;
 
   const copy = async () => {
     try {

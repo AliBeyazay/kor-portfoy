@@ -165,9 +165,9 @@ export function TitleScreen(props: {
       <SceneBackdrop />
       <div className="scene-content">
         <h1 className="title-xl">
-          KÖR
+          BAŞKAN
           <br />
-          PORTFÖY
+          DEDİ Kİ
         </h1>
         <div className="title-sub">PİYASA OYUNU</div>
         <div style={{ height: "18vh", minHeight: 90 }} />
@@ -234,7 +234,7 @@ export function TitleScreen(props: {
       <div className="ticker scene-content" aria-hidden>
         <span>
           BORSA İSTANBUL ▲ ??? · ALTIN ▼ ??? · KRİPTO ▲ ??? · DÖVİZ ▼ ??? · DEVLET TAHVİLİ ▲ ??? · TARİHLER GİZLİ · FİYATLAR 100'E NORMALİZE ·
-          KOMİSYON VAR · NAKİT FAİZ KAZANIR · KÖR PORTFÖY #{props.number}
+          KOMİSYON VAR · NAKİT FAİZ KAZANIR · BAŞKAN DEDİ Kİ #{props.number}
         </span>
       </div>
       <div className="scene-content">

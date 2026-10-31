@@ -1,4 +1,6 @@
-# Kör Portföy
+# Başkan Dedi Ki
+
+(Çalışma adı: Kör Portföy. Repo, Vercel projesi ve iç kimlikler bu adla kaldı.)
 
 Günde bir kez oynanan, 8-bit görünümlü eğitim amaçlı yatırım oyunu. Herkes aynı gün aynı senaryoyu oynar. Varlıkların kimliği ve dönem oyun sonunda açıklanır. Yatırım tavsiyesi içermez.
 

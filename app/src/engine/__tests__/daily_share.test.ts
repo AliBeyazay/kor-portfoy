@@ -65,7 +65,7 @@ describe("biçimler ve paylaşım", () => {
       threshold: 0.005,
     });
     expect(text).toBe(
-      "Kör Portföy #12 — Skor 132 (benchmark 100)\n" +
+      "Başkan Dedi Ki #12 — Skor 132 (benchmark 100)\n" +
         "Getiri +%8,4 · Benchmark +%3,1 · Maks. düşüş −%4,2\n" +
         "Turlar: 🟩🟥",
     );
