@@ -344,6 +344,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .news-head .speech::before { top: auto; bottom: 14px; left: -14px; margin: 0; border-width: 8px 14px 8px 0; border-color: transparent #000 transparent transparent; }
 .comment.c { margin: 5px 0; font-size: 17px; line-height: 1.1; }
 .comment.c .firm { font-size: 15px; }
+.world-title { margin-top: 8px; color: var(--cyan, #3fd0ff); }
+.headline { border-left: 4px solid #3fd0ff; padding: 1px 0 1px 10px; margin: 4px 0; font-size: 17px; line-height: 1.1; }
+.headline .region { color: #3fd0ff; font-size: 14px; letter-spacing: 1px; }
+.news-note { margin: 4px 0 0; font-size: 14px; }
 
 /* Sonuç */
 .score-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -383,6 +387,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .topbar .val { font-size: 19px; }
   .news-head .speech { font-size: 18px; padding: 6px 8px; }
   .comment.c { margin: 3px 0; font-size: 16px; }
+  .headline { margin: 2px 0; font-size: 16px; }
+  .world-title { margin-top: 2px; }
+  .news-panel .h2 { font-size: 19px; }
+  .news-note { margin-top: 2px; font-size: 12px; }
   .reveal-table { font-size: 16px; gap: 2px 6px; }
 }
 

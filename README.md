@@ -102,11 +102,21 @@ Son tur hariç her turun (7 tur) sonunda "SON DAKİKA" ekranında parodi bir Ba�
 
 ### Piyasa yorumları
 
-Her açıklamanın altında kurgusal kurumlardan 3 yorum çıkar. Gerçek kurumlara söz atfedilmez.
+Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurumlara söz atfedilmez.
 
-- 2 yorum beklenen etkiyi söyler, 1 yorum ters görüştür.
-- Piyasa ters tepki verirse beklenti yorumları yanılır, ters görüş haklı çıkar.
-- Sonuç ekranındaki yorumcu karnesi kimin haklı çıktığını gösterir.
+- Yorum, açıklamadan en çok etkilenecek varlık için beklenen yönü söyler.
+- Piyasa ters tepki verirse yorum yanılır.
+- Sonuç ekranındaki yorumcu karnesi kaç yorumun haklı çıktığını gösterir.
+
+### Dünya gündemi
+
+Yorumun altında farklı bölgelerden 3 kurgusal ekonomi manşeti çıkar: Japonya ve Avrupa merkez bankaları, Çin ekonomisi, enerji, gelişen piyasalar gibi.
+
+- Manşetler gösterge niteliğindedir ve fiyatları etkiler. Ana etki Başkan'ın açıklamasıdır; her manşetin etkisi en fazla birkaç puandır (açıklamalar %25'e kadar çıkar).
+- Haber etkisi açıklamayla aynı tura, aynı 5 güne yayılır. Haberlerin %10'u beklenenin tersine fiyatlanır (açıklamalarda bu oran %15).
+- Sonuç ekranının BAŞKAN sekmesinde her tur için Başkan'ın ve haberlerin etkisi ayrı satırlarda gösterilir.
+- Bir oyunda aynı manşet iki kez çıkmaz. Aynı oyunu oynayan herkes aynı manşetleri görür.
+- Havuz: `app/src/engine/worldNews.ts`.
 
 ## Oyun modları
 
@@ -141,7 +151,7 @@ Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür 
 
 - **Dağılım:** Her varlık tek satır: tür ikonu, ad, son 5 günlük değişim, −/%/+ düğmeleri. Satıra dokununca kaydırıcı ve varlık açıklaması açılır, grafikte o varlığın çizgisi vurgulanır. Grafik lejantı yalnızca tür ikonlarından oluşur.
 - **Oynatma:** Grafik, portföy değeri ve tur sonucu (sen, benchmark, maliyet) tek ekranda. Multiplayer'da altına tur sıralaması eklenir.
-- **Son dakika:** Başkan ve konuşma balonu yan yana, altında piyasa yorumları.
+- **Son dakika:** Başkan ve konuşma balonu yan yana, altında piyasa yorumu ve dünya gündemi.
 - **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, PERDE (gerçek varlıklar ve tarihler), BAŞKAN (açıklamalar ◀ ▶ ile tek tek), NOT, PAYLAŞ. Yeni oyun ve menü düğmeleri hep altta durur.
 - **Nasıl oynanır** ve **yükleme talimatı** menünün üstünde pencere olarak açılır.
 - Kısa ekranlarda (yükseklik ≤ 640 px) yazılar ve düğmeler küçülür. Çok küçük ekranlarda veya yatay telefonda bir bölüm sığmazsa ekranın tamamı değil, yalnızca o bölüm kendi içinde kayar.

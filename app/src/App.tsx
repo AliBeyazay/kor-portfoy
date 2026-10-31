@@ -111,7 +111,7 @@ function freshProgress(s: Scenario): Progress {
 }
 
 function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; seed: string; realScenario: Scenario; onNew: () => void }) {
-  const { scenario, shocks, comments, bench, shockAfter } = useGameSetup(realScenario, seed, cfg);
+  const { scenario, shocks, comments, news, bench, shockAfter } = useGameSetup(realScenario, seed, cfg);
   const scenes = useMemo(() => sceneOrder(seed), [seed]);
   const [animate, setAnimate] = useState(false);
   const [p, setP] = useState<Progress>(() => {
@@ -192,7 +192,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
     case "news": {
       const sh = shockAfter(p.state.round);
       body = sh ? (
-        <NewsScreen shock={sh} comments={comments[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={() => go2("card")} />
+        <NewsScreen shock={sh} comments={comments[shocks.indexOf(sh)]} news={news[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={() => go2("card")} />
       ) : (
         <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} scene={scenes[p.state.round % scenes.length]} onDone={() => go2("allocate")} />
       );
@@ -205,6 +205,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           realScenario={realScenario}
           shocks={shocks}
           comments={comments}
+          news={news}
           state={p.state}
           bench={bench}
           result={result}

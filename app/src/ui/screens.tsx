@@ -19,6 +19,8 @@ import {
   type ScoreResult,
   type Shock,
   type Targets,
+  type NewsItem,
+  type WorldHeadline,
 } from "../engine";
 import { PriceChart, SLOT_COLORS, ValueChart } from "./charts";
 import { Scene, SCENES } from "./scenes";
@@ -60,12 +62,14 @@ function NewsStrip({ shock }: { shock?: Shock }) {
 export function NewsScreen({
   shock,
   comments,
+  news,
   rounds,
   header,
   onDone,
 }: {
   shock: Shock;
   comments: MarketComment[];
+  news: WorldHeadline[];
   rounds: number;
   header?: ReactNode;
   onDone: () => void;
@@ -98,15 +102,21 @@ export function NewsScreen({
       <p className="small muted center" style={{ margin: 0, fontSize: 14 }}>
         Kurgusal parodi · gerçek beyan değildir · {shock.afterRound}/{rounds - 1}
       </p>
-      <div className="panel grow">
-        <h2 className="h2">PİYASA YORUMLARI</h2>
+      <div className="panel grow news-panel">
+        <h2 className="h2">PİYASA YORUMU</h2>
         {comments.map((c, i) => (
           <div key={i} className={`comment c ${c.contrarian ? "contra" : ""}`}>
             <span className="firm">{c.firm}:</span>"{c.text}"
           </div>
         ))}
-        <p className="small muted" style={{ margin: 0, fontSize: 14 }}>
-          Kurumlar ve yorumlar hayalidir; yorumcular yanılabilir.
+        <h2 className="h2 world-title">DÜNYA GÜNDEMİ</h2>
+        {news.map((h) => (
+          <div key={h.text} className="headline">
+            <span className="region">{h.region}</span> {h.text}
+          </div>
+        ))}
+        <p className="small muted news-note">
+          Kurum ve haberler kurgusal; haberler de fiyatı etkiler.
         </p>
       </div>
       <p className="small center" style={{ margin: 0 }}>
@@ -604,11 +614,29 @@ export function PlaybackScreen({
 
 /* =========================== SONUÇ =========================== */
 
+/** Bir açıklamanın veya haberlerin varlık başına gerçekleşen etkisi, tek satırda sarılarak. */
+function EffectRow({ title, values, labels, empty }: { title: string; values: number[]; labels: string[]; empty: string }) {
+  const shown = values.map((x, i) => ({ x, label: labels[i] })).filter((y) => Math.abs(y.x) >= 0.0005);
+  return (
+    <div className="small" style={{ display: "flex", flexWrap: "wrap", columnGap: 10 }}>
+      <span className="muted">{title}:</span>
+      {shown.length === 0
+        ? empty
+        : shown.map((y) => (
+            <span key={y.label} className={y.x > 0 ? "up" : "down"} style={{ whiteSpace: "nowrap" }}>
+              {y.label} {trSignedPct(y.x)}
+            </span>
+          ))}
+    </div>
+  );
+}
+
 export function ResultScreen({
   scenario,
   realScenario,
   shocks,
   comments,
+  news,
   extra,
   actions,
   state,
@@ -623,6 +651,7 @@ export function ResultScreen({
   realScenario: Scenario;
   shocks: Shock[];
   comments: MarketComment[][];
+  news: NewsItem[][];
   /** Skorun hemen altında gösterilir (ör. multiplayer sıralaması). */
   extra?: ReactNode;
   /** Sayfa sonundaki düğmeler (yeni oyun, menü). */
@@ -794,32 +823,26 @@ export function ResultScreen({
                   "{sh.text}"
                 </div>
                 {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>Piyasa beklenenin tersine tepki verdi!</div>}
-                <div className="small" style={{ display: "flex", flexWrap: "wrap", columnGap: 10 }}>
-                  {sh.realized.every((x) => x === 0)
-                    ? "Piyasa umursamadı."
-                    : sh.realized
-                        .map((x, i) => ({ x, label: s.assets[i].label }))
-                        .filter((y) => y.x !== 0)
-                        .map((y) => (
-                          <span key={y.label} className={y.x > 0 ? "up" : "down"} style={{ whiteSpace: "nowrap" }}>
-                            {y.label} {trSignedPct(y.x)}
-                          </span>
-                        ))}
-                </div>
+                <EffectRow title="Başkan" values={sh.realized} labels={s.assets.map((a) => a.label)} empty="Piyasa umursamadı." />
+                <EffectRow
+                  title="Haberler"
+                  values={s.assets.map((_, i) => (news[k] ?? []).reduce((sum, n) => sum + n.realized[i], 0))}
+                  labels={s.assets.map((a) => a.label)}
+                  empty="Etkisi olmadı."
+                />
                 <div>
                   {comments[k]?.map((c, j) => {
                     const right = commentWasRight(c, sh);
                     return (
                       <div key={j} className="small">
                         {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {c.firm}
-                        {c.contrarian ? " (ters görüş)" : ""}
                       </div>
                     );
                   })}
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
                   {judged.length > 0 && `Yorumcu karnesi: ${judged.length} yorumdan ${ok} tanesi haklı çıktı. `}
-                  {PARODY_NOTE}. Etkiler oyun için eklendi; "gerçekte" değerleri tarihsel veridir.
+                  Açıklamalar parodi, haberler kurgu; etkileri oyun için eklendi.
                 </div>
               </div>
             );

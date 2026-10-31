@@ -3,6 +3,7 @@ import data from "../../data/scenarios.json";
 import { applyShocks, generateShocks, marketComments } from "../events";
 import { benchmarkValues, newGame, playRound } from "../game";
 import { tlPrices } from "../portfolio";
+import { newsShocks, worldNews } from "../worldNews";
 import { computeScore } from "../score";
 import type { ScenarioFile, Targets } from "../types";
 import { CFG } from "./fixtures";
@@ -46,7 +47,7 @@ describe("gerçek senaryo havuzu", () => {
     file.scenarios.forEach((real, k) => {
       const n = real.assets.length;
       const shocks = generateShocks(real, `#${k + 1}`);
-      const s = applyShocks(real, shocks);
+      const s = applyShocks(real, [...shocks, ...newsShocks(shocks, worldNews(real, shocks, `#${k + 1}`))]);
       for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
       for (const sh of shocks) expect(marketComments(s, sh, `#${k + 1}`).length).toBeGreaterThan(0);
       const bench = benchmarkValues(s, CFG);

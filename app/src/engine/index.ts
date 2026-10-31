@@ -5,6 +5,7 @@ export * from "./score";
 export * from "./share";
 export * from "./format";
 export * from "./events";
+export * from "./worldNews";
 export * from "./replay";
 export * from "./variety";
 export { cyrb53 } from "./rng";
