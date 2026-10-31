@@ -59,7 +59,7 @@ export const LOGO_PALETTE: Record<string, string> = {
 };
 
 /** Arka plandaki mum çubukları: [x, gövdeÜst, gövdeBoy, fitilÜst, fitilBoy, renk] */
-const CANDLES: [number, number, number, number, number, string][] = [
+export const CANDLES: [number, number, number, number, number, string][] = [
   [1, 14, 6, 11, 12, "#e8303a"],
   [3, 10, 6, 7, 11, "#4be36b"],
   [5, 6, 5, 4, 9, "#4be36b"],
@@ -67,6 +67,42 @@ const CANDLES: [number, number, number, number, number, string][] = [
   [28, 12, 6, 9, 11, "#e8303a"],
   [30, 16, 5, 13, 9, "#e8303a"],
 ];
+
+export const LOGO_BG = "#12123a";
+export const LOGO_BORDER = "#ffd23f";
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/**
+ * Logoyu 32×32 RGB piksel ızgarası olarak üretir (PNG ikonlar için).
+ * `border` false ise kenarlık çizilmez (maskelenebilir ikonda arka plan kesintisiz olsun diye).
+ */
+export function buildLogoPixels(border = true): [number, number, number][][] {
+  const bg = hexToRgb(LOGO_BG);
+  const grid = Array.from({ length: LOGO_SIZE }, () => Array.from({ length: LOGO_SIZE }, () => [...bg] as [number, number, number]));
+  const blend = (c: [number, number, number], a: number): [number, number, number] =>
+    [0, 1, 2].map((i) => Math.round(c[i] * a + bg[i] * (1 - a))) as [number, number, number];
+  for (const [x, by, bh, wy, wh, c] of CANDLES) {
+    for (let y = wy; y < wy + wh; y++) grid[y][x] = blend(hexToRgb(c), 0.55);
+    for (let y = by; y < by + bh; y++) grid[y][x] = hexToRgb(c);
+  }
+  if (border) {
+    const b = hexToRgb(LOGO_BORDER);
+    for (let i = 0; i < LOGO_SIZE; i++) {
+      grid[0][i] = grid[LOGO_SIZE - 1][i] = grid[i][0] = grid[i][LOGO_SIZE - 1] = b;
+    }
+  }
+  LOGO_MAP.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const c = LOGO_PALETTE[row[x]];
+      if (c) grid[y][x] = hexToRgb(c);
+    }
+  });
+  return grid;
+}
 
 /** Logoyu bağımsız bir SVG metni olarak üretir (favicon ve menü için). */
 export function buildLogoSvg(): string {
