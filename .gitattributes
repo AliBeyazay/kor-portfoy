@@ -1,0 +1,2 @@
+# Üretilen logo dosyaları kaynakla birebir karşılaştırılır; satır sonu dönüştürülmesin
+*.svg text eol=lf
