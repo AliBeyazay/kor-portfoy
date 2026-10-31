@@ -11,7 +11,6 @@ export function roundSquare(r: RoundRecord, threshold: number): string {
 }
 
 export interface ShareInput {
-  gameNumber: number;
   result: ScoreResult;
   rounds: RoundRecord[];
   threshold: number;
@@ -19,7 +18,7 @@ export interface ShareInput {
 
 export function shareText(i: ShareInput): string {
   const lines = [
-    `Başkan Dedi Ki ${i.gameNumber > 0 ? `#${i.gameNumber}` : "Serbest Oyun"} — Skor ${i.result.score} (benchmark 100)`,
+    `Başkan Dedi Ki — Skor ${i.result.score} (benchmark 100)`,
     `Getiri ${trSignedPct(i.result.player.totalReturn)} · Benchmark ${trSignedPct(i.result.bench.totalReturn)} · Maks. düşüş ${trSignedPct(-i.result.player.mdd)}`,
     `Turlar: ${i.rounds.map((r) => roundSquare(r, i.threshold)).join("")}`,
   ];

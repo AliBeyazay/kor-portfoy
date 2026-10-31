@@ -58,11 +58,13 @@ export function NewsScreen({
   shock,
   comments,
   rounds,
+  header,
   onDone,
 }: {
   shock: Shock;
   comments: MarketComment[];
   rounds: number;
+  header?: ReactNode;
   onDone: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -82,6 +84,7 @@ export function NewsScreen({
   useEnterKey(onDone);
   return (
     <div className="screen">
+      {header}
       <div className="breaking">● SON DAKİKA ●</div>
       <div className="center h2">BAŞKAN TRUMP KONUŞUYOR</div>
       <div className="podium-stage">
@@ -146,20 +149,15 @@ function SceneBackdrop() {
 
 /* =========================== BAŞLIK =========================== */
 
-export function TitleScreen(props: {
-  number: number;
-  finished: boolean;
-  inProgress: boolean;
-  played: number;
-  streak: number;
-  duelFrom?: string;
-  mode: "daily" | "free" | "duel";
-  onStart: () => void;
-  onFree: () => void;
+export function MenuScreen(props: {
+  canResume: boolean;
+  stats: { played: number; avg: number; best: number };
+  onNew: () => void;
+  onResume: () => void;
+  onMultiplayer: () => void;
 }) {
   const [howTo, setHowTo] = useState(false);
-  useEnterKey(howTo ? () => setHowTo(false) : props.onStart);
-  const action = props.finished ? "SONUCU GÖR" : props.inProgress ? "DEVAM ET" : "BAŞLA";
+  useEnterKey(howTo ? () => setHowTo(false) : props.canResume ? props.onResume : props.onNew);
   return (
     <div className="screen" style={{ paddingTop: 28 }}>
       <SceneBackdrop />
@@ -182,6 +180,7 @@ export function TitleScreen(props: {
               <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir.</li>
               <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
               <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
+              <li>Multiplayer'da biri oda kurar, diğerleri 4 harfli kodla katılır. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
             </ul>
             <button className="btn secondary" onClick={() => setHowTo(false)} style={{ marginTop: 12 }}>
               TAMAM
@@ -189,40 +188,23 @@ export function TitleScreen(props: {
           </div>
         ) : (
           <div className="panel">
-            {props.duelFrom ? (
-              <div className="center" style={{ marginBottom: 10 }}>
-                <div className="h2" style={{ color: "var(--pink)" }}>⚔ DÜELLO DAVETİ</div>
-                <div>
-                  {props.duelFrom} seni {props.number ? `oyun #${props.number}` : "bir serbest oyun"} için düelloya çağırdı. Skoru oyun sonunda
-                  görünecek.
-                </div>
-              </div>
-            ) : props.mode === "free" ? (
-              <div className="center" style={{ marginBottom: 10 }}>
-                <div className="h2">SERBEST OYUN</div>
-                <div className="small">Rastgele bir dönem, rastgele başkan açıklamaları.</div>
-              </div>
-            ) : (
-              <div className="center h2" style={{ marginBottom: 10 }}>
-                BUGÜNÜN OYUNU #{props.number}
-              </div>
+            {props.canResume && (
+              <button className="btn" onClick={props.onResume}>
+                ▶ DEVAM ET
+              </button>
             )}
-            <button className="btn" onClick={props.onStart}>
-              ▶ {action}
+            <button className={`btn ${props.canResume ? "secondary" : ""}`} onClick={props.onNew}>
+              ▶ NORMAL OYUN
             </button>
-            <button className="btn secondary" onClick={props.onFree}>
-              🎲 {props.mode === "free" ? "BAŞKA SERBEST OYUN" : "SERBEST OYUN (SINIRSIZ)"}
+            <button className="btn red" onClick={props.onMultiplayer}>
+              ⚔ MULTİPLAYER
             </button>
-            {props.mode !== "daily" && (
-              <a className="btn secondary" href={window.location.pathname} style={{ textAlign: "center", textDecoration: "none" }}>
-                GÜNÜN OYUNU
-              </a>
-            )}
             <button className="btn secondary" onClick={() => setHowTo(true)}>
               NASIL OYNANIR
             </button>
             <div className="center small muted">
-              Günlük oyun: {props.played} · Seri: {props.streak} gün
+              Oyun: {props.stats.played}
+              {props.stats.played > 0 && ` · Ortalama: ${Math.round(props.stats.avg)} · En iyi: ${props.stats.best}`}
             </div>
           </div>
         )}
@@ -234,7 +216,7 @@ export function TitleScreen(props: {
       <div className="ticker scene-content" aria-hidden>
         <span>
           BORSA İSTANBUL ▲ ??? · ALTIN ▼ ??? · KRİPTO ▲ ??? · DÖVİZ ▼ ??? · DEVLET TAHVİLİ ▲ ??? · TARİHLER GİZLİ · FİYATLAR 100'E NORMALİZE ·
-          KOMİSYON VAR · NAKİT FAİZ KAZANIR · BAŞKAN DEDİ Kİ #{props.number}
+          KOMİSYON VAR · NAKİT FAİZ KAZANIR · BAŞKAN DEDİ Kİ
         </span>
       </div>
       <div className="scene-content">
@@ -277,12 +259,15 @@ export function AllocateScreen({
   state,
   cfg,
   lastShock,
+  header,
   onSubmit,
 }: {
   scenario: Scenario;
   state: GameState;
   cfg: GameConfig;
   lastShock?: Shock;
+  /** Ekranın en üstünde gösterilir (ör. multiplayer süre şeridi). */
+  header?: ReactNode;
   onSubmit: (t: Targets) => void;
 }) {
   const s = scenario;
@@ -319,6 +304,7 @@ export function AllocateScreen({
 
   return (
     <div className="screen">
+      {header}
       <div className="btn-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
         <h2 className="h2">
           TUR {state.round + 1}/{s.rounds}
@@ -436,6 +422,9 @@ export function PlaybackScreen({
   cfg,
   animate,
   lastShock,
+  header,
+  extra,
+  doneLabel,
   onDone,
 }: {
   scenario: Scenario;
@@ -445,6 +434,10 @@ export function PlaybackScreen({
   cfg: GameConfig;
   animate: boolean;
   lastShock?: Shock;
+  header?: ReactNode;
+  /** Tur sonucu panelinin altında (ör. oda sıralaması). */
+  extra?: ReactNode;
+  doneLabel?: string;
   onDone: () => void;
 }) {
   const s = scenario;
@@ -472,6 +465,7 @@ export function PlaybackScreen({
 
   return (
     <div className="screen">
+      {header}
       <div className="btn-row" style={{ justifyContent: "space-between", alignItems: "baseline" }}>
         <h2 className="h2">
           TUR {state.round}/{s.rounds}
@@ -532,8 +526,9 @@ export function PlaybackScreen({
             </div>
             <div className="small muted center">sarı = sen · kesikli = benchmark</div>
           </div>
+          {extra}
           <button className="btn" onClick={onDone}>
-            ▶ {state.finished ? "SONUÇ" : "SONRAKİ TUR"}
+            ▶ {doneLabel ?? (state.finished ? "SONUÇ" : "SONRAKİ TUR")}
             <span className="key">ENTER</span>
           </button>
         </>
@@ -553,15 +548,13 @@ export function ResultScreen({
   realScenario,
   shocks,
   comments,
-  duel,
+  extra,
+  actions,
   state,
   bench,
   result,
   share,
-  stats,
   cfg,
-  mode,
-  onFree,
 }: {
   /** Şoklu (oynanan) senaryo. */
   scenario: Scenario;
@@ -569,15 +562,15 @@ export function ResultScreen({
   realScenario: Scenario;
   shocks: Shock[];
   comments: MarketComment[][];
-  duel: ReactNode;
+  /** Skorun hemen altında gösterilir (ör. multiplayer sıralaması). */
+  extra?: ReactNode;
+  /** Sayfa sonundaki düğmeler (yeni oyun, menü). */
+  actions: ReactNode;
   state: GameState;
   bench: number[];
   result: ScoreResult;
   share: string;
-  stats: { played: number; streak: number; avg: number };
   cfg: GameConfig;
-  mode: "daily" | "free" | "duel";
-  onFree: () => void;
 }) {
   const s = scenario;
   const shown = Math.round(useCountUp(result.score));
@@ -616,7 +609,7 @@ export function ResultScreen({
       </div>
       <div className="center square">{state.rounds.map((x) => roundSquare(x, cfg.roundSquareThreshold)).join("")}</div>
 
-      {duel}
+      {extra}
 
       <div className="panel">
         <h2 className="h2">KARNE</h2>
@@ -745,28 +738,7 @@ export function ResultScreen({
         {copied === "fail" && <p className="small down">Panoya erişilemedi; metni seçip elle kopyalayabilirsin.</p>}
       </div>
 
-      <div className="panel dark">
-        <div className="stat-grid">
-          <span className="k">Günlük oyun</span>
-          <span className="v">{stats.played}</span>
-          <span className="k">Seri</span>
-          <span className="v">{stats.streak} gün</span>
-          <span className="k">Ortalama günlük skor</span>
-          <span className="v">{trNumber(stats.avg, 0)}</span>
-        </div>
-        <button className="btn" onClick={onFree} style={{ marginTop: 14 }}>
-          🎲 {mode === "free" ? "YENİ SERBEST OYUN" : "SERBEST OYUN OYNA"}
-        </button>
-        {mode !== "daily" ? (
-          <a className="btn secondary" href={window.location.pathname} style={{ textAlign: "center", textDecoration: "none" }}>
-            GÜNÜN OYUNU
-          </a>
-        ) : (
-          <p className="center small muted" style={{ marginBottom: 0 }}>
-            Yarın yeni günün oyunu; serbest oyun sınırsız.
-          </p>
-        )}
-      </div>
+      <div className="panel dark">{actions}</div>
 
       <p className="disclaimer">
         Veri: Yahoo Finance (kişisel prototip), TCMB (politika faizi). Döviz kurları ve fiyatlar günlük kapanıştır; farklı piyasaların

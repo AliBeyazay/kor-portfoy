@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { RoomView, ServerMsg } from "../src/multiplayer/protocol.ts";
-import { RoomManager, type Outgoing } from "./rooms.ts";
+import type { RoomView, ServerMsg } from "./protocol";
+import { RoomManager, type Outgoing } from "./rooms";
 
 function setup() {
   let t = 1_000_000;
@@ -93,6 +93,13 @@ describe("oda yöneticisi", () => {
     const v = rm.view(code)!;
     expect(v.game!.round).toBe(1);
     expect(v.hostId).toBe(b);
+  });
+
+  it("istenen oda kodunu kullanır, geçersizse yenisini üretir", () => {
+    const { rm } = setup();
+    expect(welcome(rm.handle("h1", { t: "create", name: "A", code: "QWER" })).code).toBe("QWER");
+    expect(welcome(rm.handle("h2", { t: "create", name: "B", code: "QWER" })).code).not.toBe("QWER");
+    expect(welcome(rm.handle("h3", { t: "create", name: "C", code: "io!!" })).code).toMatch(/^[A-HJ-NP-Z]{4}$/);
   });
 
   it("aynı isimleri ayırt eder ve 8 kişiyle sınırlar", () => {

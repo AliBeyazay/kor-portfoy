@@ -1,7 +1,7 @@
 /**
- * Oda modu mesaj protokolü. Hem istemci hem sunucu (app/server) kullanır.
- * Sunucu yalnızca kararları (hedef ağırlıkları) iletir; değer ve skorları her
- * istemci aynı motorla kendisi hesaplar.
+ * Multiplayer mesaj protokolü. Odayı kuran tarayıcı "sunucu" rolündedir (rooms.ts);
+ * diğer oyuncular ona PeerJS veri kanalıyla bağlanır. Oda yalnızca kararları (hedef
+ * ağırlıkları) iletir; değer ve skorları her oyuncu aynı motorla kendisi hesaplar.
  */
 
 export type MpTargets = (number | null)[];
@@ -10,7 +10,7 @@ export const MAX_PLAYERS = 8;
 export const ROUND_SECONDS_OPTIONS = [60, 90, 120, 180] as const;
 
 export type ClientMsg =
-  | { t: "create"; name: string; playerId?: string }
+  | { t: "create"; name: string; playerId?: string; code?: string }
   | { t: "join"; code: string; name: string; playerId?: string }
   | { t: "start"; scenarioId: string; seed: string; assetCount: number; rounds: number; roundSeconds: number }
   | { t: "submit"; round: number; targets: MpTargets }
@@ -51,7 +51,9 @@ export type ServerMsg =
   | { t: "welcome"; playerId: string; code: string }
   | { t: "state"; room: RoomView }
   | { t: "error"; message: string }
-  | { t: "left" };
+  | { t: "left" }
+  /** Oda sahibi odayı kapattı. */
+  | { t: "closed" };
 
 export function sanitizePlayerName(name: unknown): string {
   if (typeof name !== "string") return "";

@@ -1,9 +1,9 @@
 /**
  * Oda yöneticisi: ağdan bağımsız, saf durum makinesi.
- * Her çağrı gönderilecek mesajların listesini döndürür; WebSocket katmanı (index.ts)
- * bunları ilgili bağlantılara iletir. Zaman `now` ile dışarıdan verilir (test edilebilir).
+ * Odayı kuran oyuncunun tarayıcısında çalışır (bkz. session.ts). Her çağrı gönderilecek
+ * mesajların listesini döndürür; bağlantı katmanı bunları ilgili oyunculara iletir.
+ * Zaman `now` ile dışarıdan verilir (test edilebilir).
  */
-import { randomBytes, randomInt } from "node:crypto";
 import {
   isValidTargets,
   MAX_PLAYERS,
@@ -13,7 +13,27 @@ import {
   type MpTargets,
   type RoomView,
   type ServerMsg,
-} from "../src/multiplayer/protocol.ts";
+} from "./protocol";
+
+function randomInt(max: number): number {
+  const a = new Uint32Array(1);
+  globalThis.crypto.getRandomValues(a);
+  return a[0] % max;
+}
+
+function randomId(): string {
+  const bytes = new Uint8Array(9);
+  globalThis.crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function newRoomCode(): string {
+  return Array.from({ length: 4 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
+}
+
+export function isRoomCode(code: unknown): code is string {
+  return typeof code === "string" && /^[A-HJ-NP-Z]{4}$/.test(code);
+}
 
 export interface Outgoing {
   to: string[]; // bağlantı kimlikleri
@@ -67,7 +87,7 @@ export class RoomManager {
     if (!msg || typeof msg !== "object" || typeof (msg as { t?: unknown }).t !== "string") return this.err(connId, "Geçersiz mesaj");
     switch (msg.t) {
       case "create":
-        return this.create(connId, msg.name, msg.playerId);
+        return this.create(connId, msg.name, msg.playerId, msg.code);
       case "join":
         return this.join(connId, msg.code, msg.name, msg.playerId);
       case "start":
@@ -117,14 +137,13 @@ export class RoomManager {
 
   /* ------------------------------------------------------------------ */
 
-  private create(connId: string, rawName: unknown, playerId?: string): Outgoing[] {
+  private create(connId: string, rawName: unknown, playerId?: string, wantedCode?: unknown): Outgoing[] {
     const name = sanitizePlayerName(rawName);
     if (!name) return this.err(connId, "Bir isim yaz");
     if (this.rooms.size >= MAX_ROOMS) return this.err(connId, "Sunucu dolu, biraz sonra dene");
     this.detach(connId);
-    let code = "";
-    do code = Array.from({ length: 4 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
-    while (this.rooms.has(code));
+    let code = isRoomCode(wantedCode) && !this.rooms.has(wantedCode) ? wantedCode : "";
+    while (!code || this.rooms.has(code)) code = newRoomCode();
     const id = validId(playerId) ? playerId! : newId();
     const room: Room = { code, hostId: id, phase: "lobby", players: new Map(), game: null, lastActivity: this.now() };
     room.players.set(id, { id, name, connId, joinedAt: this.now() });
@@ -296,7 +315,7 @@ export class RoomManager {
 }
 
 function newId(): string {
-  return randomBytes(9).toString("base64url");
+  return randomId();
 }
 
 function validId(id: unknown): boolean {

@@ -17,6 +17,5 @@
     "min": 0,
     "max": 250
   },
-  "roundSquareThreshold": 0.005,
-  "launchDate": "2026-10-31"
+  "roundSquareThreshold": 0.005
 }

@@ -80,7 +80,6 @@ export interface GameConfig {
   costs: Record<string, CostProfile>;
   score: ScoreParams;
   roundSquareThreshold: number;
-  launchDate: string;
 }
 
 export interface Portfolio {

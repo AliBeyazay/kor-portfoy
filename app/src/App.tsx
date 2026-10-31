@@ -1,53 +1,44 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import costs from "./config/costs.json";
 import {
-  applyShocks,
-  benchmarkValues,
   computeScore,
-  cyrb53,
-  decodeDuel,
-  duelFits,
-  generateShocks,
   isValidSeed,
-  istanbulDate,
-  marketComments,
   newGame,
-  pickDaily,
   playRound,
-  replayGame,
   shareText,
-  type DuelChallenge,
   type GameConfig,
   type Scenario,
   type ScenarioFile,
   type Targets,
 } from "./engine";
-import { storage, streak, type History, type Phase, type Progress } from "./storage/local";
-import { DuelCreate, DuelVersus } from "./ui/duel";
-import { AllocateScreen, ChapterCard, NewsScreen, PlaybackScreen, ResultScreen, TitleScreen } from "./ui/screens";
+import { useMultiplayer } from "./multiplayer/useMultiplayer";
+import { historyStats, storage, type Phase, type Progress } from "./storage/local";
+import { MpEntry, MpGame, MpLobby, MpStatusScreen } from "./ui/mp";
+import { AllocateScreen, ChapterCard, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
+import { useGameSetup } from "./ui/useGameSetup";
 
 const cfg = costs as GameConfig;
 
-type Mode = "daily" | "free" | "duel";
-
 /**
- * URL parametreleri:
- *   ?serbest=S-0042.Ab12Cd34  serbest oyun (senaryo + başkan tohumu)
- *   ?duello=<kod>             düello daveti
- *   ?tarih=YYYY-MM-DD, ?senaryo=S-0042  geliştirme/test
+ * Adresler:
+ *   /                       ana menü
+ *   ?oyun=S-0042.<tohum>    normal oyun (rastgele senaryo + başkan açıklamaları tohumu)
+ *   ?mp                     multiplayer girişi
+ *   ?oda=ABCD               multiplayer davet linki
  */
-function overrides() {
+type Route = { kind: "menu" } | { kind: "game"; key: string; scenarioId: string; seed: string } | { kind: "mp"; code: string };
+
+function route(): Route {
   const q = new URLSearchParams(window.location.search);
-  const tarih = q.get("tarih");
-  const duelCode = q.get("duello");
-  const free = /^([A-Z]+-\d{1,6})\.([A-Za-z0-9]{4,24})$/.exec(q.get("serbest") ?? "");
-  return {
-    date: tarih && /^\d{4}-\d{2}-\d{2}$/.test(tarih) ? tarih : null,
-    scenarioId: q.get("senaryo"),
-    duelCode,
-    duel: duelCode ? decodeDuel(duelCode) : null,
-    free: free && isValidSeed(free[2]) ? { scenarioId: free[1], seed: free[2] } : null,
-  };
+  const game = /^([A-Z]+-\d{1,6})\.([A-Za-z0-9]{4,24})$/.exec(q.get("oyun") ?? "");
+  if (game && isValidSeed(game[2])) return { kind: "game", key: `${game[1]}.${game[2]}`, scenarioId: game[1], seed: game[2] };
+  const code = (q.get("oda") ?? "").toUpperCase();
+  if (q.has("mp") || q.has("oda")) return { kind: "mp", code: /^[A-HJ-NP-Z]{4}$/.test(code) ? code : "" };
+  return { kind: "menu" };
+}
+
+function go(search: string) {
+  window.location.assign(`${window.location.pathname}${search}`);
 }
 
 function randomSeed(): string {
@@ -57,12 +48,12 @@ function randomSeed(): string {
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
 
-/** Rastgele senaryo ve rastgele başkan açıklamalarıyla yeni serbest oyun aç. */
-function startFreeGame(file: ScenarioFile) {
+/** Rastgele senaryo ve rastgele başkan açıklamalarıyla yeni normal oyun. */
+function startNewGame(file: ScenarioFile) {
   const bytes = new Uint32Array(1);
   crypto.getRandomValues(bytes);
   const s = file.scenarios[bytes[0] % file.scenarios.length];
-  window.location.assign(`${window.location.pathname}?serbest=${s.id}.${randomSeed()}`);
+  go(`?oyun=${s.id}.${randomSeed()}`);
 }
 
 export default function App() {
@@ -77,108 +68,75 @@ export default function App() {
 
   if (error) return <Shell><p className="center down">{error}</p></Shell>;
   if (!file) return <Shell><p className="center blink" style={{ marginTop: "40vh" }}>YÜKLENİYOR...</p></Shell>;
-  return <Game file={file} />;
+  return <Router file={file} />;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="crt"><div className="screen">{children}</div></div>;
 }
 
-function Game({ file }: { file: ScenarioFile }) {
-  const ov = useMemo(overrides, []);
-  const duel = ov.duel;
-  const free = duel ? null : ov.free;
-  const mode: Mode = duel ? "duel" : free ? "free" : "daily";
-  const date = duel?.date ?? ov.date ?? istanbulDate(new Date());
-  const pick = pickDaily(file, date, cfg.launchDate);
-  const scenarioId = duel?.scenarioId ?? free?.scenarioId ?? ov.scenarioId ?? pick.scenarioId;
-  const scenario: Scenario | undefined = file.scenarios.find((s) => s.id === scenarioId);
-  const badLink = (ov.duelCode && (!duel || !scenario || !duelFits(duel, scenario))) || (free && !scenario);
-  if (badLink) {
-    return (
-      <Shell>
-        <p className="center down" style={{ marginTop: "30vh" }}>Bu link geçersiz veya bozuk.</p>
-        <a className="btn" href={window.location.pathname} style={{ textAlign: "center", textDecoration: "none" }}>BUGÜNÜN OYUNUNA GİT</a>
-      </Shell>
-    );
+function Router({ file }: { file: ScenarioFile }) {
+  const r = useMemo(route, []);
+  if (r.kind === "game") {
+    const scenario = file.scenarios.find((s) => s.id === r.scenarioId);
+    if (!scenario) {
+      return (
+        <Shell>
+          <p className="center down" style={{ marginTop: "30vh" }}>Bu oyun linki geçersiz.</p>
+          <button className="btn" onClick={() => go("")}>MENÜ</button>
+        </Shell>
+      );
+    }
+    return <NormalGame gameKey={r.key} seed={r.seed} realScenario={scenario} onNew={() => startNewGame(file)} />;
   }
-  if (!scenario) return <Shell><p className="center down">Senaryo bulunamadı.</p></Shell>;
-  // Serbest oyunda tohum linkte; günlük oyunda gün numarasından türetilir (herkes aynısını görür).
-  const freeSeed = free?.seed ?? duel?.seed;
-  const shockSeed = freeSeed ?? `#${pick.number}`;
-  const key =
-    mode === "duel" ? `${date}:duel:${cyrb53(ov.duelCode!)}` : mode === "free" ? `free:${scenario.id}.${freeSeed}` : ov.scenarioId ? `${date}:${scenario.id}` : date;
+  if (r.kind === "mp") return <Multiplayer file={file} initialCode={r.code} />;
+  return <Menu file={file} />;
+}
+
+/* =========================== MENÜ =========================== */
+
+function Menu({ file }: { file: ScenarioFile }) {
+  const current = storage.loadCurrent();
+  const canResume = !!current && !storage.loadProgress(current)?.done && storage.loadProgress(current) !== null;
   return (
-    <GameFor
-      key={key}
-      storageKey={key}
-      mode={mode}
-      date={date}
-      number={freeSeed ? 0 : pick.number}
-      shockSeed={shockSeed}
-      freeSeed={freeSeed}
-      realScenario={scenario}
-      duel={duel ?? undefined}
-      onFree={() => startFreeGame(file)}
-    />
+    <div className="crt">
+      <MenuScreen
+        canResume={canResume}
+        stats={historyStats(storage.loadHistory())}
+        onNew={() => startNewGame(file)}
+        onResume={() => current && go(`?oyun=${current}`)}
+        onMultiplayer={() => go("?mp")}
+      />
+    </div>
   );
 }
 
+/* =========================== NORMAL OYUN =========================== */
+
 function freshProgress(s: Scenario): Progress {
-  return { scenarioId: s.id, phase: "title", state: newGame(s, cfg), done: false };
+  return { scenarioId: s.id, phase: "card", state: newGame(s, cfg), done: false };
 }
 
-function GameFor({
-  storageKey,
-  mode,
-  date,
-  number,
-  shockSeed: seed,
-  freeSeed,
-  realScenario,
-  duel,
-  onFree,
-}: {
-  storageKey: string;
-  mode: Mode;
-  date: string;
-  /** Günlük oyun numarası; serbest oyunda 0. */
-  number: number;
-  shockSeed: string;
-  freeSeed?: string;
-  realScenario: Scenario;
-  duel?: DuelChallenge;
-  onFree: () => void;
-}) {
-  const shocks = useMemo(() => generateShocks(realScenario, seed), [realScenario, seed]);
-  const scenario = useMemo(() => applyShocks(realScenario, shocks), [realScenario, shocks]);
-  const comments = useMemo(() => shocks.map((sh) => marketComments(scenario, sh, seed)), [scenario, shocks, seed]);
-  const bench = useMemo(() => benchmarkValues(scenario, cfg), [scenario]);
-  const rival = useMemo(() => {
-    if (!duel) return null;
-    try {
-      const st = replayGame(scenario, cfg, duel.targets, bench);
-      return { state: st, score: computeScore(st.values, bench, scenario.cashGrowth, cfg.score).score };
-    } catch {
-      return null;
-    }
-  }, [duel, scenario, bench]);
-  const [history, setHistory] = useState<History>(() => storage.loadHistory());
+function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; seed: string; realScenario: Scenario; onNew: () => void }) {
+  const { scenario, shocks, comments, bench, shockAfter } = useGameSetup(realScenario, seed, cfg);
   const [animate, setAnimate] = useState(false);
-
-  const [saved] = useState(() => {
-    const p = storage.loadProgress(storageKey);
-    return p && p.scenarioId === scenario.id ? p : null;
+  const [p, setP] = useState<Progress>(() => {
+    const saved = storage.loadProgress(gameKey);
+    if (!saved || saved.scenarioId !== realScenario.id) return freshProgress(realScenario);
+    // Yeniden yüklemede oynatma animasyonunu tekrar etme
+    return saved.phase === "playback" ? { ...saved, phase: "roundEnd" } : saved;
   });
-  const [p, setP] = useState<Progress>(() => (saved ? { ...saved, phase: "title" } : freshProgress(scenario)));
-  const resumePhase: Phase = !saved || saved.phase === "title" ? "card" : saved.phase === "playback" ? "roundEnd" : saved.phase;
 
   useEffect(() => {
-    storage.saveProgress(storageKey, p);
-  }, [p, storageKey]);
+    storage.saveProgress(gameKey, p);
+    if (!p.done) storage.saveCurrent(gameKey);
+  }, [p, gameKey]);
 
-  const go = useCallback((phase: Phase) => setP((x) => ({ ...x, phase })), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [p.phase, p.state.round]);
 
+  const go2 = useCallback((phase: Phase) => setP((x) => ({ ...x, phase })), []);
   const result = useMemo(
     () => (p.state.finished ? computeScore(p.state.values, bench, scenario.cashGrowth, cfg.score) : null),
     [p.state, bench, scenario],
@@ -186,48 +144,21 @@ function GameFor({
 
   const finish = () => {
     if (!result) return;
-    // Düello ve serbest oyunlar günlük seriye ve istatistiklere sayılmaz
-    if (mode !== "daily") return setP((x) => ({ ...x, done: true, phase: "result" }));
-    setHistory(
-      storage.saveResult(date, {
-        number,
-        scenarioId: scenario.id,
-        score: result.score,
-        playerReturn: result.player.totalReturn,
-        benchReturn: result.bench.totalReturn,
-      }),
-    );
+    storage.saveResult(gameKey, {
+      scenarioId: scenario.id,
+      score: result.score,
+      playerReturn: result.player.totalReturn,
+      benchReturn: result.bench.totalReturn,
+      finishedAt: Date.now(),
+    });
+    storage.saveCurrent(null);
     setP((x) => ({ ...x, done: true, phase: "result" }));
   };
 
-  const entries = Object.values(history);
-  const stats = {
-    played: entries.length,
-    streak: streak(history, date),
-    avg: entries.length ? entries.reduce((a, e) => a + e.score, 0) / entries.length : 0,
-  };
-  /** Şu anki tura etki eden son açıklama (tur r'den sonra yapılan açıklama, r+1. turu etkiler). */
-  const shockFor = (completedRounds: number) => shocks.find((sh) => sh.afterRound === completedRounds);
-
   let body: JSX.Element;
   switch (p.phase) {
-    case "title":
-      body = (
-        <TitleScreen
-          number={number}
-          finished={p.done}
-          inProgress={p.state.round > 0}
-          played={stats.played}
-          streak={stats.streak}
-          duelFrom={duel?.name}
-          mode={mode}
-          onStart={() => go(p.done ? "result" : resumePhase)}
-          onFree={onFree}
-        />
-      );
-      break;
     case "card":
-      body = <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go("allocate")} />;
+      body = <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go2("allocate")} />;
       break;
     case "allocate":
       body = (
@@ -235,7 +166,7 @@ function GameFor({
           scenario={scenario}
           state={p.state}
           cfg={cfg}
-          lastShock={shockFor(p.state.round)}
+          lastShock={shockAfter(p.state.round)}
           onSubmit={(t: Targets) => {
             setAnimate(true);
             setP((x) => ({ ...x, state: playRound(x.state, scenario, cfg, t, bench), phase: "playback" }));
@@ -253,20 +184,22 @@ function GameFor({
           bench={bench}
           cfg={cfg}
           animate={animate && p.phase === "playback"}
-          lastShock={shockFor(p.state.round - 1)}
+          lastShock={shockAfter(p.state.round - 1)}
           onDone={() => {
             setAnimate(false);
             if (p.state.finished) finish();
-            else go(shockFor(p.state.round) ? "news" : "card");
+            else go2(shockAfter(p.state.round) ? "news" : "card");
           }}
         />
       );
       break;
     case "news": {
-      const sh = shockFor(p.state.round);
+      const sh = shockAfter(p.state.round);
       body = sh ? (
-        <NewsScreen shock={sh} comments={comments[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={() => go("card")} />
-      ) : <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go("allocate")} />;
+        <NewsScreen shock={sh} comments={comments[shocks.indexOf(sh)]} rounds={scenario.rounds} onDone={() => go2("card")} />
+      ) : (
+        <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} onDone={() => go2("allocate")} />
+      );
       break;
     }
     case "result":
@@ -276,22 +209,24 @@ function GameFor({
           realScenario={realScenario}
           shocks={shocks}
           comments={comments}
-          duel={
-            <>
-              {duel && rival && (
-                <DuelVersus rival={duel} rivalState={rival.state} rivalScore={rival.score} myState={p.state} myScore={result.score} scenario={scenario} />
-              )}
-              <DuelCreate date={date} scenario={scenario} state={p.state} seed={freeSeed} isRematch={!!duel} />
-            </>
-          }
           state={p.state}
           bench={bench}
           result={result}
           cfg={cfg}
-          stats={stats}
-          mode={mode}
-          onFree={onFree}
-          share={shareText({ gameNumber: number, result, rounds: p.state.rounds, threshold: cfg.roundSquareThreshold })}
+          share={shareText({ result, rounds: p.state.rounds, threshold: cfg.roundSquareThreshold })}
+          actions={
+            <>
+              <button className="btn" onClick={onNew}>
+                ▶ YENİ OYUN
+              </button>
+              <button className="btn red" onClick={() => go("?mp")}>
+                ⚔ MULTİPLAYER
+              </button>
+              <button className="btn secondary" onClick={() => go("")}>
+                MENÜ
+              </button>
+            </>
+          }
         />
       ) : (
         <p>Sonuç yok.</p>
@@ -299,9 +234,42 @@ function GameFor({
       break;
   }
 
+  return <div className="crt">{body}</div>;
+}
+
+/* =========================== MULTİPLAYER =========================== */
+
+function Multiplayer({ file, initialCode }: { file: ScenarioFile; initialCode: string }) {
+  const mp = useMultiplayer();
+  // Odadan çıkınca önce durum temizlensin (kapanış uyarısı kalksın), sonra menüye git
+  const toMenu = () => window.setTimeout(() => go(""), 0);
+
+  // Oda sahibi sekmeyi kapatırsa oda kapanır: uyar
+  useEffect(() => {
+    if (mp.role !== "host" || !mp.room) return;
+    const h = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [mp.role, mp.room]);
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [p.phase, p.state.round]);
+  }, [mp.room?.phase, mp.room?.game?.round]);
 
+  let body: JSX.Element;
+  if (mp.status === "closed") {
+    body = <MpStatusScreen title="ODA KAPANDI" text={mp.error} onMenu={toMenu} />;
+  } else if (mp.status === "failed" && mp.room) {
+    body = <MpStatusScreen title="BAĞLANTI KOPTU" text={mp.error} onRetry={() => mp.room && mp.join(mp.room.code, storage.loadName())} onMenu={toMenu} />;
+  } else if (!mp.room) {
+    body = <MpEntry mp={mp} initialCode={initialCode} onMenu={toMenu} />;
+  } else if (mp.room.phase === "lobby" || !mp.room.game) {
+    body = <MpLobby mp={mp} file={file} onMenu={toMenu} />;
+  } else {
+    body = <MpGame mp={mp} file={file} cfg={cfg} onMenu={toMenu} />;
+  }
   return <div className="crt">{body}</div>;
 }

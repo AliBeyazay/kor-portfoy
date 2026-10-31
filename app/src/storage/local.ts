@@ -4,8 +4,8 @@
  */
 import type { GameState } from "../engine";
 
-// v3: senaryo başına 5–6 varlığa geçildi; önceki sürümlerin kayıtları uyumsuz.
-const PREFIX = "kp:v3:";
+// v4: günlük oyun kalktı; oyunlar "senaryo.tohum" anahtarıyla tutulur.
+const PREFIX = "kp:v4:";
 
 function read<T>(key: string): T | null {
   try {
@@ -33,7 +33,7 @@ function remove(key: string): void {
   }
 }
 
-export type Phase = "title" | "card" | "allocate" | "playback" | "roundEnd" | "news" | "result";
+export type Phase = "card" | "allocate" | "playback" | "roundEnd" | "news" | "result";
 
 export interface Progress {
   scenarioId: string;
@@ -43,37 +43,38 @@ export interface Progress {
 }
 
 export interface HistoryEntry {
-  number: number;
   scenarioId: string;
   score: number;
   playerReturn: number;
   benchReturn: number;
+  finishedAt: number;
 }
 
 export type History = Record<string, HistoryEntry>;
 
 export const storage = {
-  loadProgress: (date: string) => read<Progress>(`progress:${date}`),
-  saveProgress: (date: string, p: Progress) => write(`progress:${date}`, p),
-  clearProgress: (date: string) => remove(`progress:${date}`),
+  loadProgress: (game: string) => read<Progress>(`progress:${game}`),
+  saveProgress: (game: string, p: Progress) => write(`progress:${game}`, p),
+  clearProgress: (game: string) => remove(`progress:${game}`),
+  /** Yarım kalan normal oyunun anahtarı ("S-0042.tohum"). */
+  loadCurrent: () => read<string>("current"),
+  saveCurrent: (game: string | null) => (game ? write("current", game) : remove("current")),
   loadHistory: () => read<History>("history") ?? {},
-  loadName: () => read<string>("name") ?? "",
-  saveName: (name: string) => write("name", name),
-  saveResult(date: string, entry: HistoryEntry): History {
+  saveResult(game: string, entry: HistoryEntry): History {
     const h = read<History>("history") ?? {};
-    h[date] = entry;
+    h[game] = entry;
     write("history", h);
     return h;
   },
+  loadName: () => read<string>("name") ?? "",
+  saveName: (name: string) => write("name", name),
 };
 
-/** Bugünden geriye kesintisiz oynanan gün sayısı. */
-export function streak(history: History, today: string): number {
-  let n = 0;
-  let d = new Date(`${today}T00:00:00Z`);
-  while (history[d.toISOString().slice(0, 10)]) {
-    n++;
-    d = new Date(d.getTime() - 86_400_000);
-  }
-  return n;
+export function historyStats(h: History) {
+  const scores = Object.values(h).map((e) => e.score);
+  return {
+    played: scores.length,
+    avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0,
+    best: scores.length ? Math.max(...scores) : 0,
+  };
 }
