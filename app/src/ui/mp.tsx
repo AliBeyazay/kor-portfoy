@@ -389,6 +389,7 @@ function MpGameInner({
       realScenario={real}
       shocks={shocks}
       comments={comments}
+      news={news}
       state={st}
       bench={bench}
       result={result}

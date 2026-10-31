@@ -205,6 +205,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           realScenario={realScenario}
           shocks={shocks}
           comments={comments}
+          news={news}
           state={p.state}
           bench={bench}
           result={result}

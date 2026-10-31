@@ -112,7 +112,9 @@ Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurum
 
 Yorumun altında farklı bölgelerden 3 kurgusal ekonomi manşeti çıkar: Japonya ve Avrupa merkez bankaları, Çin ekonomisi, enerji, gelişen piyasalar gibi.
 
-- Manşetler arka plandır, fiyatları etkilemez.
+- Manşetler gösterge niteliğindedir ve fiyatları etkiler. Ana etki Başkan'ın açıklamasıdır; her manşetin etkisi en fazla birkaç puandır (açıklamalar %25'e kadar çıkar).
+- Haber etkisi açıklamayla aynı tura, aynı 5 güne yayılır. Haberlerin %10'u beklenenin tersine fiyatlanır (açıklamalarda bu oran %15).
+- Sonuç ekranının BAŞKAN sekmesinde her tur için Başkan'ın ve haberlerin etkisi ayrı satırlarda gösterilir.
 - Bir oyunda aynı manşet iki kez çıkmaz. Aynı oyunu oynayan herkes aynı manşetleri görür.
 - Havuz: `app/src/engine/worldNews.ts`.
 
