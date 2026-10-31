@@ -14,7 +14,8 @@ export interface Recent {
   events: string[];
 }
 
-export const RECENT_LIMITS = { scenarios: 60, events: 30 };
+// Oyun başına 7 açıklama: son 3 oyunun açıklamaları hatırlanır, 50'lik havuzda yeni 7'li bulmak kolay kalır
+export const RECENT_LIMITS = { scenarios: 60, events: 21 };
 
 export function pickFreshGame(
   scenarios: Scenario[],

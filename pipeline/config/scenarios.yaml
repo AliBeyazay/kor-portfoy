@@ -1,30 +1,30 @@
-# Senaryo havuzu üretim ayarları. Aynı ham veri + aynı seed => birebir aynı havuz.
+﻿# Senaryo havuzu Ã¼retim ayarlarÄ±. AynÄ± ham veri + aynÄ± seed => birebir aynÄ± havuz.
 seed: 20261031
 calendarStart: "2009-01-01"
 
-historyDays: 90        # oyun başında gösterilen geçmiş
-rounds: 6
-roundDays: 5           # playDays = rounds * roundDays = 30
-# Her senaryoda her türden (maliyet profili) en fazla bir varlık; o pencerede verisi
-# olan tüm türler kullanılır. Kripto verisi 2014 sonunda başladığından eski dönemlerde 6 varlık olur.
+historyDays: 90        # oyun baÅŸÄ±nda gÃ¶sterilen geÃ§miÅŸ
+rounds: 8
+roundDays: 5           # playDays = rounds * roundDays = 40
+# Her senaryoda her tÃ¼rden (maliyet profili) en fazla bir varlÄ±k; o pencerede verisi
+# olan tÃ¼m tÃ¼rler kullanÄ±lÄ±r. Kripto verisi 2014 sonunda baÅŸladÄ±ÄŸÄ±ndan eski dÃ¶nemlerde 6 varlÄ±k olur.
 types: [bist_hisse, abd_hisse_etf, altin, tahvil_etf, kripto, doviz, petrol]
 minAssets: 6
 
 poolSize: 160
-candidates: 1800       # önce bu kadar geçerli aday üretilir, sonra kotalarla seçilir
-regimeQuota:           # toplam poolSize olmalı
+candidates: 1800       # Ã¶nce bu kadar geÃ§erli aday Ã¼retilir, sonra kotalarla seÃ§ilir
+regimeQuota:           # toplam poolSize olmalÄ±
   kriz: 56
   karisik: 48
   sakin: 56
-minStartGap: 12        # iki senaryonun başlangıcı arasında en az bu kadar iş günü
-maxFamous: 14          # "kolay tanınır" işaretli en fazla senaryo sayısı
+minStartGap: 12        # iki senaryonun baÅŸlangÄ±cÄ± arasÄ±nda en az bu kadar iÅŸ gÃ¼nÃ¼
+maxFamous: 14          # "kolay tanÄ±nÄ±r" iÅŸaretli en fazla senaryo sayÄ±sÄ±
 
 calendarFill:
-  maxConsecutive: 7    # art arda en fazla bu kadar gün ileri doldurma (bayram tatilleri için)
-  maxFraction: 0.10    # pencerede doldurulmuş gün oranı üst sınırı (varlık başına)
+  maxConsecutive: 7    # art arda en fazla bu kadar gÃ¼n ileri doldurma (bayram tatilleri iÃ§in)
+  maxFraction: 0.10    # pencerede doldurulmuÅŸ gÃ¼n oranÄ± Ã¼st sÄ±nÄ±rÄ± (varlÄ±k baÅŸÄ±na)
 
-# Senaryoda USD bazlı tahvil ETF'i varsa döviz sınıfından USD/TRY seçme
-# (ikisi TL bazında neredeyse aynı hareket eder).
+# Senaryoda USD bazlÄ± tahvil ETF'i varsa dÃ¶viz sÄ±nÄ±fÄ±ndan USD/TRY seÃ§me
+# (ikisi TL bazÄ±nda neredeyse aynÄ± hareket eder).
 avoidUsdFxWithUsdBond: true
 
-famousOverlapDays: 5   # oyun penceresi ünlü dönemle en az bu kadar gün kesişirse işaretle
+famousOverlapDays: 5   # oyun penceresi Ã¼nlÃ¼ dÃ¶nemle en az bu kadar gÃ¼n kesiÅŸirse iÅŸaretle

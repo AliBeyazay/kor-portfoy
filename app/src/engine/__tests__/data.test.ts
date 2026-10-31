@@ -10,10 +10,10 @@ import { CFG } from "./fixtures";
 const file = data as unknown as ScenarioFile;
 
 /** Senaryo kimliğinden türetilmiş deterministik "oyuncu" (gerçek veride duman testi). */
-function plan(seed: number, n: number): Targets[] {
+function plan(seed: number, n: number, rounds: number): Targets[] {
   let x = seed;
   const next = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
-  return Array.from({ length: 6 }, () => {
+  return Array.from({ length: rounds }, () => {
     const w = Array.from({ length: n + 1 }, next);
     const sum = w.reduce((a, b) => a + b, 0);
     const pct = w.slice(0, n).map((v) => Math.floor((v / sum) * 100));
@@ -35,6 +35,7 @@ describe("gerçek senaryo havuzu", () => {
         expect(a.assetClass).toBe(s.reveal.assets[i].assetClass);
         expect(a.label.length).toBeGreaterThan(0);
       });
+      expect(s.rounds).toBe(8);
       expect(s.cashGrowth).toHaveLength(s.rounds * s.roundDays);
       for (const a of s.assets) expect(CFG.costs[a.costProfile]).toBeDefined();
       for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
@@ -50,7 +51,7 @@ describe("gerçek senaryo havuzu", () => {
       for (const sh of shocks) expect(marketComments(s, sh, `#${k + 1}`).length).toBeGreaterThan(0);
       const bench = benchmarkValues(s, CFG);
       let st = newGame(s, CFG);
-      for (const t of plan(k + 1, n)) st = playRound(st, s, CFG, t, bench);
+      for (const t of plan(k + 1, n, s.rounds)) st = playRound(st, s, CFG, t, bench);
       const r = computeScore(st.values, bench, s.cashGrowth, CFG.score);
       expect(Number.isFinite(r.rawScore)).toBe(true);
       expect(st.portfolio.cash).toBeGreaterThanOrEqual(0);
@@ -58,7 +59,7 @@ describe("gerçek senaryo havuzu", () => {
       const hold: Targets = s.assets.map(() => null);
       const equal: Targets = s.assets.map(() => 100 / n);
       let copy = newGame(s, CFG);
-      for (const t of [equal, hold, hold, hold, hold, hold]) copy = playRound(copy, s, CFG, t, bench);
+      for (const t of [equal, ...Array(s.rounds - 1).fill(hold)]) copy = playRound(copy, s, CFG, t, bench);
       expect(computeScore(copy.values, bench, s.cashGrowth, CFG.score).score).toBe(100);
     });
   });

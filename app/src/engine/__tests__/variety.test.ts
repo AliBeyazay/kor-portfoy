@@ -41,8 +41,8 @@ describe("tekrar etmeyen yeni oyun seçimi", () => {
       total += ids.length;
       recent = rememberGame(recent, scenario.id, ids);
     }
-    // 50 açıklamadan son 30'u hatırlanıyor; 40 açıklamanın neredeyse hiçbiri tekrar etmemeli
-    expect(repeats / total).toBeLessThan(0.1);
+    // Hatırlanan son açıklamalardan neredeyse hiçbiri yeni oyunda tekrar etmemeli
+    expect(repeats / total).toBeLessThan(0.05);
   });
 
   it("geçmiş listeleri sınırlı ve en yeni başta", () => {
@@ -50,7 +50,7 @@ describe("tekrar etmeyen yeni oyun seçimi", () => {
     for (let i = 0; i < 100; i++) r = rememberGame(r, `S-${i}`, [`e${i}`, `e${i + 1}`]);
     expect(r.scenarios).toHaveLength(60);
     expect(r.scenarios[0]).toBe("S-99");
-    expect(r.events).toHaveLength(30);
+    expect(r.events).toHaveLength(21);
     expect(new Set(r.events).size).toBe(r.events.length);
   });
 });

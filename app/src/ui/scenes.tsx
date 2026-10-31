@@ -272,6 +272,94 @@ function Palace() {
   );
 }
 
+/* ---------- 7. Kapalıçarşı: kemerler, lambalar, kuyumcu vitrinleri ---------- */
+function GrandBazaar() {
+  const arches = [0, 1, 2, 3];
+  return (
+    <Frame bg="#2a1408">
+      {/* tavan kemerleri */}
+      {arches.map((i) => {
+        const x = i * 32;
+        return (
+          <g key={i}>
+            <rect x={x} y={0} width={32} height={70} fill={i % 2 ? "#5a2d14" : "#6b3818"} />
+            {Array.from({ length: 16 }, (_, k) => {
+              const hh = Math.round(Math.sqrt(256 - (k - 8) * (k - 8)) * 2);
+              return <rect key={k} x={x + k * 2} y={70 - hh} width={2} height={hh} fill={k % 4 < 2 ? "#e8d0a0" : "#c84a2a"} />;
+            })}
+            <rect x={x} y={70} width={32} height={4} fill="#3a1c0a" />
+          </g>
+        );
+      })}
+      {/* asılı lambalar */}
+      {[16, 48, 80, 112].map((x, i) => (
+        <g key={x} className="sway" style={{ transformOrigin: `${x}px 74px`, animationDelay: `${i * 0.3}s` }}>
+          <rect x={x} y={74} width={1} height={16} fill="#1a0d06" />
+          <rect x={x - 4} y={90} width={9} height={8} fill={["#e8303a", "#3fd0ff", "#4be36b", "#ffd23f"][i]} />
+          <rect x={x - 2} y={98} width={5} height={2} fill="#ffd23f" />
+        </g>
+      ))}
+      {/* dükkanlar */}
+      {[4, 68].map((x) => (
+        <g key={x}>
+          <rect x={x} y={110} width={56} height={70} fill="#3a1c0a" />
+          <rect x={x + 4} y={116} width={48} height={40} fill="#1a0d06" />
+          {Array.from({ length: 6 }, (_, k) => (
+            <g key={k}>
+              <rect x={x + 8 + (k % 3) * 15} y={122 + Math.floor(k / 3) * 16} width={10} height={4} fill="#ffd23f" />
+              <rect x={x + 9 + (k % 3) * 15} y={122 + Math.floor(k / 3) * 16} width={4} height={1} fill="#fff7c8" />
+            </g>
+          ))}
+          <rect x={x + 4} y={160} width={48} height={6} fill="#c84a2a" />
+          <g className="blink-slow" fill="#fff">
+            <rect x={x + 20} y={128} width={1} height={3} />
+            <rect x={x + 19} y={129} width={3} height={1} />
+          </g>
+        </g>
+      ))}
+      <rect y={180} width={W} height={H - 180} fill="#8a5a30" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <rect key={i} x={i * 16} y={180} width={1} height={H - 180} fill="#6b4422" />
+      ))}
+    </Frame>
+  );
+}
+
+/* ---------- 8. Açık denizde petrol tankeri ---------- */
+function Tanker() {
+  return (
+    <Frame bg="#7ec8f0">
+      <rect y={60} width={W} height={50} fill="#a8dcf8" />
+      <circle cx={100} cy={40} r={12} fill="#fff1a8" />
+      {[
+        [10, 30],
+        [50, 50],
+        [80, 20],
+      ].map(([x, y]) => (
+        <g key={x} fill="#fff" className="drift" style={{ animationDelay: `${-x / 10}s` }}>
+          <rect x={x} y={y} width={18} height={4} />
+          <rect x={x + 4} y={y - 3} width={10} height={3} />
+        </g>
+      ))}
+      <rect y={120} width={W} height={H - 120} fill="#1a4a8a" />
+      {/* tanker */}
+      <g className="sail">
+        <polygon points="14,150 118,150 110,166 22,166" fill="#2a2a2a" />
+        <rect x={20} y={150} width={92} height={3} fill="#e8303a" />
+        <rect x={86} y={130} width={20} height={20} fill="#e6e6e6" />
+        <rect x={89} y={134} width={14} height={3} fill="#1a4a8a" />
+        <rect x={98} y={120} width={4} height={10} fill="#2a2a2a" />
+        {[28, 44, 60].map((x) => (
+          <rect key={x} x={x} y={144} width={12} height={6} fill="#5a6070" />
+        ))}
+      </g>
+      {Array.from({ length: 12 }, (_, i) => (
+        <rect key={i} x={(i * 23) % W} y={124 + (i % 6) * 16} width={10} height={1} fill="#6aa8e0" className="wave-line" style={{ animationDelay: `${i * 0.2}s` }} />
+      ))}
+    </Frame>
+  );
+}
+
 export const SCENES: { name: string; Comp: () => JSX.Element }[] = [
   { name: "BORSA SALONU", Comp: TradingFloor },
   { name: "GECE, MANHATTAN", Comp: NightCity },
@@ -279,6 +367,8 @@ export const SCENES: { name: string; Comp: () => JSX.Element }[] = [
   { name: "ALTIN KASASI", Comp: GoldVault },
   { name: "KRİPTO EKRANI", Comp: CryptoRain },
   { name: "BAŞKANLIK SARAYI", Comp: Palace },
+  { name: "KAPALIÇARŞI", Comp: GrandBazaar },
+  { name: "AÇIK DENİZ, PETROL TANKERİ", Comp: Tanker },
 ];
 
 /** Oyunun tohumundan sahne sırası (her oyunda farklı, aynı oyunda sabit). */

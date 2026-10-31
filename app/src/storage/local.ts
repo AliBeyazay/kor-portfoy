@@ -4,8 +4,8 @@
  */
 import type { GameState, Recent } from "../engine";
 
-// v4: günlük oyun kalktı; oyunlar "senaryo.tohum" anahtarıyla tutulur.
-const PREFIX = "kp:v4:";
+// v5: oyunlar 8 tur; önceki 6 turluk senaryo kayıtları uyumsuz.
+const PREFIX = "kp:v5:";
 
 function read<T>(key: string): T | null {
   try {

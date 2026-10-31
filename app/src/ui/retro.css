@@ -172,6 +172,8 @@ img, svg { image-rendering: pixelated; }
 .ticker span { display: inline-block; padding-left: 100%; animation: marquee 18s steps(180) infinite; }
 @keyframes marquee { to { transform: translateX(-100%); } }
 
+.logo-mark { display: block; margin: 0 auto 6px; image-rendering: pixelated; box-shadow: 6px 6px 0 #000; animation: bob 1.4s steps(2) infinite; }
+
 /* ---------- Tur geçişi sahneleri ---------- */
 .scene-layer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .scroll-x { animation: scrollx 14s linear infinite; }
@@ -187,6 +189,13 @@ img, svg { image-rendering: pixelated; }
 @keyframes sweep { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
 .wave { animation: wave 0.8s steps(2) infinite; }
 @keyframes wave { 50% { transform: skewY(8deg); } }
+.sway { animation: sway 2s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.drift { animation: drift 20s linear infinite; }
+@keyframes drift { from { transform: translateX(-40px); } to { transform: translateX(140px); } }
+.sail { animation: bob 1.2s steps(2) infinite; }
+.wave-line { animation: wavex 1s steps(2) infinite; }
+@keyframes wavex { 50% { transform: translateX(3px); } }
 .card-title-box { background: rgba(0, 0, 0, 0.55); padding: 14px 20px 18px; box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.35); }
 .scene-name { position: absolute; left: 16px; bottom: 24px; z-index: 2; font-size: 18px; color: var(--yellow); text-shadow: 2px 2px 0 #000; }
 

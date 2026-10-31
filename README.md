@@ -79,7 +79,7 @@ Komisyon, slippage ve skor parametreleri `app/src/config/costs.json` dosyasında
 
 ```
 e_t  = r_t − c_t                        (nakde göre fazla günlük getiri)
-S    = √30 · ortalama(e) / max(std(e), 0,002)
+S    = √N · ortalama(e) / max(std(e), 0,002)   (N = 40 oyun günü: 8 tur × 5 gün)
 Q    = S − 5 · MaksDüşüş
 Skor = kırp(100 + 25 · (Q_oyuncu − Q_benchmark), 0, 250)
 ```
@@ -92,7 +92,7 @@ Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 7 varl
 
 ## Başkan açıklamaları (kurgusal)
 
-İlk 5 turun her birinin sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 50 açıklama var (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
+Son tur hariç her turun (7 tur) sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 50 açıklama var (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
 - Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
@@ -114,7 +114,15 @@ Oynama sınırı yok.
 
 - **Normal oyun:** Her başlatışta havuzdan rastgele bir senaryo ve rastgele başkan açıklamaları gelir. Yarım kalan oyuna menüdeki "DEVAM ET" ile dönülür. Menüde oynanan oyun sayısı, ortalama ve en iyi skor görünür.
 - **Tekrarı azaltma** (`app/src/engine/variety.ts`): Tarayıcı, son oynanan 60 senaryoyu ve son görülen 30 açıklamayı hatırlar. Yeni oyunda bu senaryolar atlanır. Çok sayıda tohum denenir ve son görülen açıklamalarla en az çakışan tohum seçilir. Multiplayer'da oda sahibinin geçmişi kullanılır.
-- **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı. Sıra her oyunda tohumdan karıştırılır.
+- **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı, Kapalıçarşı, petrol tankeri. Sıra her oyunda tohumdan karıştırılır; 8 turun her birinde farklı sahne çıkar.
+
+## Oyun uzunluğu
+
+Bir oyun 8 tur sürer, her tur 5 işlem günüdür; toplam 40 işlem günü, yaklaşık 2 aylık bir dönem. Bir tur yaklaşık 1 dakika sürer, yani oyun 9–10 dakikadır. Tur sayısı `pipeline/config/scenarios.yaml` dosyasındaki `rounds` ayarıyla belirlenir; değiştirince `build` ile havuz yeniden üretilmelidir.
+
+## Logo
+
+8-bit, 32×32 piksel parodi başkan karikatürü. Kaynak `app/src/ui/logoArt.ts`, üretim komutu `npm run logo`. Komut `public/logo.svg` ve `public/favicon.svg` dosyalarını yazar; bu dosyaların kaynakla güncel olup olmadığını bir test kontrol eder. Gerçek bir kişinin karikatürü olduğu için logo yalnızca ücretsiz, parodi amaçlı bu oyun için uygundur. Ticari bir ürüne dönüşürse değiştirilmesi önerilir.
 - **Multiplayer:** Aşağıda anlatılıyor.
 
 ## Multiplayer (oda)

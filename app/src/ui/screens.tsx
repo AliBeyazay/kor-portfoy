@@ -163,13 +163,20 @@ export function MenuScreen(props: {
     <div className="screen" style={{ paddingTop: 28 }}>
       <SceneBackdrop />
       <div className="scene-content">
+        <img
+          className="logo-mark"
+          src={`${import.meta.env.BASE_URL}logo.svg`}
+          alt="Başkan Dedi Ki logosu: kürsüde konuşan parodi başkan karikatürü"
+          width={112}
+          height={112}
+        />
         <h1 className="title-xl">
           BAŞKAN
           <br />
           DEDİ Kİ
         </h1>
         <div className="title-sub">PİYASA OYUNU</div>
-        <div style={{ height: "18vh", minHeight: 90 }} />
+        <div style={{ height: "6vh", minHeight: 30 }} />
         {howTo ? (
           <div className="panel">
             <h2 className="h2">NASIL OYNANIR</h2>
@@ -177,7 +184,7 @@ export function MenuScreen(props: {
               <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
               <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
               <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
-              <li>6 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
+              <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
               <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir.</li>
               <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
               <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
