@@ -39,6 +39,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Menü fiyat şeridi her gün güncellenir: önce ağdan, yoksa son kayıtlı fiyatlar
+  if (url.pathname.endsWith("/ticker.json")) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put("./ticker.json", copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match("./ticker.json")),
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then(
       (hit) =>
