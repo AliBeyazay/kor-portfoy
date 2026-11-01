@@ -1,6 +1,6 @@
 // Başkan Dedi Ki service worker: uygulamayı yüklenebilir yapar ve tek oyunculu modu çevrimdışı çalıştırır.
 // Sayfa (navigasyon) önce ağdan, yoksa önbellekten; derlenmiş dosyalar önce önbellekten gelir.
-// Başka sitelere giden istekler (PeerJS eşleştirme sunucusu) önbelleğe alınmaz.
+// Başka sitelere giden istekler (PeerJS eşleştirme sunucusu) ve version.json önbelleğe alınmaz.
 const CACHE = "bdk-v1";
 const CORE = ["./", "./manifest.webmanifest", "./logo.svg", "./favicon.svg", "./icon-192.png"];
 
@@ -23,6 +23,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Sürüm kontrolü her zaman ağdan: ulaşılamazsa uygulama "kayıtlı sürüm" uyarısı gösterir
+  if (url.pathname.endsWith("/version.json")) return;
 
   if (req.mode === "navigate") {
     event.respondWith(

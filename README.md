@@ -144,6 +144,7 @@ Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
 - Menüdeki **📲 TELEFONA YÜKLE** düğmesi Android'de (Chrome, Edge, Samsung Internet) tarayıcının yükleme penceresini açar. Tarayıcı bu pencereyi henüz sunmuyorsa veya iPhone'daysa adım adım talimat gösterilir (iPhone: Safari → Paylaş → Ana Ekrana Ekle). Oyun zaten yüklü açıldıysa düğme gizlenir.
 - `app/public/manifest.webmanifest` uygulama adını, ikonları ve tam ekran (standalone, dikey) açılışı tanımlar.
 - `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
+- **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini yazar (Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
 
 ## Tek ekran düzeni
 

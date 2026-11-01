@@ -349,6 +349,17 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .headline .region { color: #3fd0ff; font-size: 14px; letter-spacing: 1px; }
 .news-note { margin: 4px 0 0; font-size: 14px; }
 
+/* Sürüm uyarısı: ekranın altında, düzeni itmeden üstüne biner */
+.version-banner {
+  position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 50;
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px;
+  background: #000; border: 3px solid var(--orange, #ff8a1f); box-shadow: 4px 4px 0 #000;
+  font-size: 16px; line-height: 1.1;
+}
+.version-banner span { flex: 1; }
+.version-banner.update { border-color: #4be36b; }
+.version-banner .chip { flex-shrink: 0; }
+
 /* Sonuç */
 .score-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .score-head .score-num { font-size: 60px; }

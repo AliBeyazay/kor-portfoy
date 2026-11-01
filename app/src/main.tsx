@@ -5,11 +5,13 @@ import "@fontsource/vt323/400.css";
 import "./ui/retro.css";
 import App from "./App";
 import { registerServiceWorker } from "./ui/install";
+import { VersionBanner } from "./ui/version";
 
 registerServiceWorker();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
+    <VersionBanner />
   </StrictMode>,
 );
