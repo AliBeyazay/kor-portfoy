@@ -189,16 +189,16 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
   // BIST: "TR" harfleri (ABD borsasının yükselen çubuklarından ayrılsın)
   bist: {
     map: [
-      "WWWWW.WWW.",
-      "..W...W..W",
-      "..W...W..W",
-      "..W...WWW.",
-      "..W...W.W.",
-      "..W...W..W",
-      "..W...W..W",
+      "..........",
+      "..........",
+      ".TTT.RR...",
+      "..T..R.R..",
+      "..T..RR...",
+      "..T..R.R..",
+      "..T..R.R..",
       "..........",
     ],
-    palette: { W: "#f4f4f4" },
+    palette: { T: "#e8303a", R: "#e8303a" },
   },
   // Buğday başağı (tarım/gıda emtiası)
   emtia: {
