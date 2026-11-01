@@ -47,6 +47,7 @@ import {
 } from "./pixel";
 import { useInstall } from "./install";
 import { RulesList } from "./settings";
+import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
 
 export const PARODY_NOTE = "Kurgusal parodi açıklama · gerçek bir beyan değildir";
@@ -239,12 +240,7 @@ export function MenuScreen(props: {
         </div>
       </div>
       <div style={{ flex: 1 }} />
-      <div className="ticker scene-content" aria-hidden>
-        <span>
-          BORSA İSTANBUL ▲ ??? · ALTIN ▼ ??? · BRENT PETROL ▲ ??? · KRİPTO ▲ ??? · DÖVİZ ▼ ??? · DEVLET TAHVİLİ ▲ ??? · TARİHLER GİZLİ · FİYATLAR 100'E NORMALİZE ·
-          KOMİSYON VAR · NAKİT FAİZ KAZANIR · BAŞKAN DEDİ Kİ
-        </span>
-      </div>
+      <PriceTicker />
       <div className="scene-content">
         <Disclaimer />
       </div>

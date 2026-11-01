@@ -187,3 +187,25 @@ def test_build_is_deterministic(tmp_path, monkeypatch):
         doc.pop("builtAt")
         outs.append(doc)
     assert outs[0] == outs[1]
+
+
+def test_ticker_uses_last_two_closes_and_majority_date(monkeypatch):
+    from kp_pipeline import ticker
+
+    idx = pd.to_datetime(["2026-10-29", "2026-10-30"])
+    weekend = pd.to_datetime(["2026-10-31", "2026-11-01"])
+
+    def fake_raw(sid):
+        if sid == "btc":
+            return pd.Series([100.0, 110.0], index=weekend)
+        return pd.Series([50.0, 51.0], index=idx)
+
+    monkeypatch.setattr(ticker, "load_raw", fake_raw)
+    data = ticker.make_ticker()
+    assert data["asOf"] == "2026-10-30"
+    assert len(data["items"]) == len(ticker.ITEMS)
+    bist = data["items"][0]
+    assert bist["label"] == "BIST 100" and bist["value"] == 51.0
+    assert bist["change"] == pytest.approx(0.02)
+    gram = next(i for i in data["items"] if i["label"] == "GRAM ALTIN")
+    assert gram["value"] == pytest.approx(51.0 * 51.0 / 31.1034768, rel=1e-6)

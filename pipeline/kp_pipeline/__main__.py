@@ -2,6 +2,7 @@
     python -m kp_pipeline fetch [id ...]   # ham veriyi çek (ağ gerekir)
     python -m kp_pipeline audit            # ham serilerde şüpheli sıçramaları listele
     python -m kp_pipeline build            # senaryo havuzunu üret (çevrimdışı, deterministik)
+    python -m kp_pipeline ticker           # menü şeridi için son kapanışlar (app/public/ticker.json)
 """
 from __future__ import annotations
 
@@ -25,6 +26,10 @@ def main(argv: list[str]) -> int:
         from .build import build
 
         build()
+    elif cmd == "ticker":
+        from .ticker import write_ticker
+
+        write_ticker()
     else:
         print(__doc__)
         return 1

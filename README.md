@@ -150,6 +150,14 @@ Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
 - **Sürüm adı:** `app/package.json` içindeki `version` (ör. 1.6.0 → ekranda "Sürüm 1.6"). İlk yayın 1.0'dı; her yayında ikinci hane bir artırılır (1.6 → 1.7). Ayarlar panelinin altında sürüm ve güncellik durumu görünür: "✔ Güncel", "Yeni sürüm var (1.7) · YENİLE" veya "kontrol edilemedi".
 - **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini ve sürüm adını yazar (kimlik Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
 
+## Menüdeki fiyat şeridi
+
+Ana menünün altındaki kayan şerit gerçek **son kapanış** fiyatlarını ve günlük değişimi gösterir: BIST 100, S&P 500 (SPY), gram altın, dolar, euro, Brent petrol, Bitcoin, ABD tahvil (TLT), Emtia (DBA). Fiyatlar anlık değildir.
+
+- `pipeline/kp_pipeline/ticker.py` ham verinin son iki kapanışından `app/public/ticker.json` üretir (`python -m kp_pipeline ticker`).
+- `.github/workflows/ticker.yml` her iş günü 22:30 UTC'de (01:30 TSİ, ABD borsaları kapandıktan sonra) fiyatları Yahoo'dan çeker, dosyayı üretir ve değiştiyse main'e commit eder; Vercel siteyi yeniden yayınlar. GitHub → Actions → "Fiyat şeridi" → Run workflow ile elle de çalıştırılabilir.
+- Uygulama dosyayı önce ağdan ister; internet yoksa en son kayıtlı fiyatları, o da yoksa fiyatsız bir başlık gösterir.
+
 ## Ses efektleri ve oyun içi ayarlar
 
 - **Ses efektleri** (`app/src/ui/sound.ts`): Ses dosyası kullanılmaz; 8-bit efektler Web Audio ile anında üretilir (lisans gerektirmez, internetsiz çalışır). Düğme tıklaması, tur kartı, işlemler (yazar kasa), oynatmada günlük yükseliş/düşüş, tur sonucu, SON DAKİKA alarmı, Başkan'ın konuşması ve oyun sonu (kazandın/kaybettin) için ayrı efekt var. Tarayıcılar sesi ilk dokunuştan sonra açar.
