@@ -36,6 +36,8 @@ assets:
   - {id: usdtry, name: "ABD Doları / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: TRY=X, usdFx: true}
   - {id: eurtry, name: "Euro / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: EURTRY=X}
   - {id: gbptry, name: "İngiliz Sterlini / TL", assetClass: doviz, costProfile: doviz, currency: TRY, source: yahoo, symbol: GBPTRY=X}
+  # --- Emtia (tarım/gıda sepeti: buğday, mısır, soya, şeker, kahve, kakao, hayvancılık) ---
+  - {id: dba, name: "Invesco DB Agriculture Fund (DBA)", assetClass: emtia, costProfile: emtia, currency: USD, source: yahoo, symbol: DBA}
 
 # Oyun sırasında oyuncuya gösterilen tür etiketi (maliyet profiline göre).
 # Tam kimlik (isim/sembol) ve tarih yine oyun sonuna kadar gizli kalır.
@@ -47,6 +49,7 @@ typeLabels:
   kripto: {label: "Kripto Para", hint: "Bitcoin veya Ethereum"}
   doviz: {label: "Döviz", hint: "Dolar, euro veya sterlin (TL karşısında)"}
   petrol: {label: "Petrol", hint: "Brent veya WTI ham petrol (vadeli)"}
+  emtia: {label: "Emtia", hint: "Tarım/gıda sepeti: buğday, mısır, soya, şeker, kahve…"}
 
 market:
   # USD varlıkları TL'ye çevirmek için kur. EVDS anahtarın olursa:

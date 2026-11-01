@@ -6,20 +6,21 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { enterKeyGate } from "./pixel";
 import { sfx, useSoundEnabled } from "./sound";
+import { VersionLine } from "./version";
 
 /** Oyunun kuralları (ana menüdeki "Nasıl oynanır" ve ayarlar paneli kullanır). */
 export function RulesList() {
   return (
     <ul className="menu small">
-      <li>6–7 varlık var, her biri farklı türden: BIST (Borsa İstanbul), ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol.</li>
+      <li>7–8 varlık var, her biri farklı türden: BIST (Borsa İstanbul), ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol, Emtia (tarım/gıda).</li>
       <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
-      <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
+      <li>100.000 sanal TL'yi varlıklar ve nakit arasında %5'lik adımlarla dağıt.</li>
       <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
-      <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir. Ana etki budur.</li>
+      <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir. Ana etki budur; oyunda gerçek veriden önce gelir.</li>
       <li>Açıklamanın yanında kurgusal dünya ekonomi haberleri çıkar. Etkileri daha küçüktür ama yön gösterir.</li>
       <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
       <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
-      <li>Multiplayer'da biri oda kurar, diğerleri 4 harfli kodla katılır. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
+      <li>Multiplayer'da biri oda kurar, diğerleri MULTİPLAYER'a girip 4 harfli kodu yazar. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
     </ul>
   );
 }
@@ -103,6 +104,7 @@ export function GameMenu({
                 <button className="btn secondary" data-silent onClick={() => show(null)}>
                   ▶ OYUNA DÖN
                 </button>
+                <VersionLine />
               </>
             )}
             {view === "rules" && (

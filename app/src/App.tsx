@@ -117,7 +117,10 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
   const [animate, setAnimate] = useState(false);
   const [p, setP] = useState<Progress>(() => {
     const saved = storage.loadProgress(gameKey);
-    if (!saved || saved.scenarioId !== realScenario.id) return freshProgress(realScenario);
+    // Senaryo havuzu güncellenince (ör. yeni varlık türü) eski kayıt yeni senaryoya uymaz: baştan başla
+    if (!saved || saved.scenarioId !== realScenario.id || saved.state.portfolio.units.length !== realScenario.assets.length) {
+      return freshProgress(realScenario);
+    }
     // Yeniden yüklemede oynatma animasyonunu tekrar etme
     return saved.phase === "playback" ? { ...saved, phase: "roundEnd" } : saved;
   });

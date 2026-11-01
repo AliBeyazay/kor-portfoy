@@ -5,6 +5,9 @@ import {
   portfolioValue,
   rebalance,
   roundSquare,
+  snapWeight,
+  stepWeight,
+  WEIGHT_STEP,
   tlIndexed,
   tlPrices,
   trNumber,
@@ -354,10 +357,10 @@ export function AllocateScreen({
   const used = effective.reduce((a, b) => a + b, 0);
   const cash = Math.max(0, 100 - used);
 
+  // Seçilen ağırlıklar yalnızca %5'in katları olur (bkz. engine/weights.ts)
   const set = (i: number, v: number) => {
     const others = effective.reduce((a, b, k) => (k === i ? a : a + b), 0);
-    const max = Math.floor(100 - others + 1e-9);
-    setTargets((t) => t.map((x, k) => (k === i ? Math.max(0, Math.min(max, Math.round(v))) : x)));
+    setTargets((t) => t.map((x, k) => (k === i ? snapWeight(v, others) : x)));
   };
 
   const estimate = useMemo(() => {
@@ -424,11 +427,11 @@ export function AllocateScreen({
                   {trSignedPct(chg5)}
                 </span>
                 <div className="stepper" onClick={(e) => e.stopPropagation()}>
-                  <button aria-label={`${a.label} azalt`} onClick={() => set(i, (held ? Math.round(w) : w) - 5)}>
+                  <button aria-label={`${a.label} azalt`} onClick={() => set(i, stepWeight(w, -1))}>
                     −
                   </button>
                   <span className={`val ${held && !first ? "held" : ""}`}>%{trNumber(w, held ? 1 : 0)}</span>
-                  <button aria-label={`${a.label} artır`} onClick={() => set(i, (held ? Math.round(w) : w) + 5)}>
+                  <button aria-label={`${a.label} artır`} onClick={() => set(i, stepWeight(w, 1))}>
                     +
                   </button>
                 </div>
@@ -439,8 +442,8 @@ export function AllocateScreen({
                         type="range"
                         min={0}
                         max={100}
-                        step={1}
-                        value={Math.round(w)}
+                        step={WEIGHT_STEP}
+                        value={Math.round(w / WEIGHT_STEP) * WEIGHT_STEP}
                         aria-label={`${a.label} ağırlığı`}
                         onChange={(e) => set(i, Number(e.target.value))}
                         style={{ width: "100%" }}
@@ -864,7 +867,7 @@ export function ResultScreen({
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
                   {judged.length > 0 && `Yorumcu karnesi: ${judged.length} yorumdan ${ok} tanesi haklı çıktı. `}
-                  Açıklamalar parodi, haberler kurgu; etkileri oyun için eklendi.
+                  Açıklamalar parodi, haberler kurgu; oyun içi etkileri gerçek veriden önceliklidir.
                 </div>
               </div>
             );

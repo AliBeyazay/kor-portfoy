@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyShocks, commentWasRight, DAY_WEIGHTS, EVENTS, FIRMS, generateShocks, marketComments, type Shock } from "../events";
+import { applyShocks, commentWasRight, DAY_WEIGHTS, EVENTS, FIRMS, generateShocks, marketComments, MIN_SHARE, REAL_DAMPING, type Shock } from "../events";
 import { benchmarkValues, newGame, playRound } from "../game";
 import { computeScore } from "../score";
 import type { Targets } from "../types";
@@ -25,7 +25,7 @@ describe("başkan açıklamaları", () => {
   it("en az 45 benzersiz açıklama; her biri için yorum üretilir", () => {
     expect(EVENTS.length).toBeGreaterThanOrEqual(45);
     expect(new Set(EVENTS.map((e) => e.id)).size).toBe(EVENTS.length);
-    const keys = new Set(["bist_hisse", "abd_hisse_etf", "altin", "tahvil_etf", "kripto", "doviz", "petrol"]);
+    const keys = new Set(["bist_hisse", "abd_hisse_etf", "altin", "tahvil_etf", "kripto", "doviz", "petrol", "emtia"]);
     for (const ev of EVENTS) {
       Object.keys(ev.effects).forEach((k) => expect(keys.has(k)).toBe(true));
       const sh: Shock = { afterRound: 1, eventId: ev.id, text: ev.text, realized: s.assets.map(() => 0), reversed: false };
@@ -92,10 +92,12 @@ describe("piyasa yorumları", () => {
   });
 });
 
-describe("applyShocks", () => {
+describe("applyShocks: oyun içi tutarlılık", () => {
+  // Varlık 0 TL, varlık 1 USD (kur hareketi dahil); gerçek veri iki yönde de gidebilir
   const shock: Shock = { afterRound: 2, eventId: "t", text: "t", realized: [-0.1, 0.2, 0, 0], reversed: false };
   const out = applyShocks(s, [shock]);
   const announced = s.historyDays - 1 + 2 * s.roundDays;
+  const tl = (sc: typeof s, i: number, idx: number) => sc.assets[i].close[idx] * (sc.assets[i].currency === "USD" ? sc.fx.USDTRY[idx] : 1);
 
   it("açıklama gününe kadar fiyatlar değişmez (ileriye bakma yok)", () => {
     for (let i = 0; i <= announced; i++) {
@@ -104,13 +106,32 @@ describe("applyShocks", () => {
     }
   });
 
-  it("tur sonunda toplam şok tam olarak gerçekleşir ve kalıcıdır", () => {
-    for (const idx of [announced + 5, announced + 10, s.assets[0].close.length - 1]) {
-      expect(out.assets[0].close[idx] / s.assets[0].close[idx]).toBeCloseTo(0.9, 12);
-      expect(out.assets[1].close[idx] / s.assets[1].close[idx]).toBeCloseTo(1.2, 12);
+  it("tur, açıklamanın yönünde ve planın en az %60'ı kadar TL hareketiyle biter", () => {
+    [-0.1, 0.2].forEach((R, i) => {
+      const E = Math.log(1 + R);
+      const got = Math.log(tl(out, i, announced + 5) / tl(out, i, announced));
+      expect(Math.sign(got)).toBe(Math.sign(E));
+      expect(Math.abs(got)).toBeGreaterThanOrEqual(MIN_SHARE * Math.abs(E) - 1e-12);
+      // gerçek hareket kısıldı: plandan en fazla REAL_DAMPING × gerçek tur hareketi kadar sapar
+      const real = Math.log(tl(s, i, announced + 5) / tl(s, i, announced));
+      expect(Math.abs(got - E)).toBeLessThanOrEqual(REAL_DAMPING * Math.abs(real) + 1e-12);
+    });
+  });
+
+  it("gerçek veri tersine giderse bile yön korunur", () => {
+    // Gerçekte %30 yükselen varlık için "düşecek" açıklaması
+    const up = makeScenario({ drift: [0.06, 0, 0, 0], usd: [false, false, false, false] });
+    const res = applyShocks(up, [{ afterRound: 2, eventId: "t", text: "t", realized: [-0.05, 0, 0, 0], reversed: false }]);
+    const got = Math.log(res.assets[0].close[announced + 5] / res.assets[0].close[announced]);
+    expect(got).toBeLessThanOrEqual(MIN_SHARE * Math.log(0.95) + 1e-12);
+  });
+
+  it("turdan sonra gerçek günlük hareketler aynen devam eder", () => {
+    for (let idx = announced + 6; idx < s.assets[0].close.length; idx++) {
+      for (const i of [0, 1]) {
+        expect(Math.log(out.assets[i].close[idx] / out.assets[i].close[idx - 1])).toBeCloseTo(Math.log(s.assets[i].close[idx] / s.assets[i].close[idx - 1]), 12);
+      }
     }
-    // ilk gün etkinin %40'ı (log ölçeğinde)
-    expect(Math.log(out.assets[0].close[announced + 1] / s.assets[0].close[announced + 1])).toBeCloseTo(Math.log(0.9) * 0.4, 12);
   });
 
   it("sıfır şoklu varlığa ve girdiye dokunmaz", () => {

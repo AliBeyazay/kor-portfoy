@@ -32,28 +32,88 @@ function inviteLink(code: string) {
 
 /* =========================== GİRİŞ =========================== */
 
-export function MpEntry({ mp, initialCode, onMenu }: { mp: Mp; initialCode: string; onMenu: () => void }) {
-  const [name, setName] = useState(() => storage.loadName());
-  const [code, setCode] = useState(initialCode);
-  const validName = sanitizePlayerName(name).length > 0;
-  const validCode = /^[A-HJ-NP-Z]{4}$/.test(code);
-  const create = () => validName && mp.create(sanitizePlayerName(name));
-  const join = () => validName && validCode && mp.join(code, sanitizePlayerName(name));
-  useEnterKey(initialCode ? join : create);
+/** Ad girilmemişse kullanılacak ad; bir kez üretilip saklanır. */
+function defaultName() {
+  const saved = sanitizePlayerName(storage.loadName());
+  if (saved) return saved;
+  const name = `Oyuncu ${10 + Math.floor(Math.random() * 90)}`;
+  storage.saveName(name);
+  return name;
+}
 
+export function MpEntry({ mp, initialCode, onMenu }: { mp: Mp; initialCode: string; onMenu: () => void }) {
+  const [name, setName] = useState(defaultName);
+  const [code, setCode] = useState(initialCode);
+  const [badLetter, setBadLetter] = useState(false);
+  const playerName = () => sanitizePlayerName(name) || defaultName();
+  const validCode = /^[A-HJ-NP-Z]{4}$/.test(code);
   const busy = mp.status === "connecting";
+  const create = () => !busy && mp.create(playerName());
+  const join = () => !busy && validCode && mp.join(code, playerName());
+  useEnterKey(validCode ? join : create);
+
+  // 4 geçerli harf yazılınca kendiliğinden katıl (aynı kodu hata sonrası tekrar denemez)
+  const [tried, setTried] = useState("");
+  useEffect(() => {
+    if (!validCode || busy || tried === code) return;
+    setTried(code);
+    mp.join(code, playerName());
+  }, [code, validCode, busy, tried]); // eslint-disable-line react-hooks/exhaustive-deps -- yalnızca kod değişince
+
   const input = { background: "#000", border: 0, boxShadow: "0 0 0 3px var(--frame)", padding: "6px 10px", width: "100%", fontSize: 24 };
   return (
     <div className="screen">
       <div className="title-sub" style={{ marginTop: 6 }}>
         ⚔ MULTİPLAYER
       </div>
-      <p className="center small" style={{ margin: 0 }}>
-        Aynı piyasa, aynı başkan açıklamaları, süreli turlar. En yüksek risk ayarlı skor kazanır.
-      </p>
+      <div className="panel tight">
+        <h2 className="h2">ODAYA KATIL</h2>
+        <p className="small" style={{ margin: "2px 0 6px" }}>
+          Arkadaşının ekranındaki 4 harfli kodu yaz, oyuna otomatik girersin.
+        </p>
+        <input
+          value={code}
+          maxLength={4}
+          autoFocus={!initialCode}
+          autoCapitalize="characters"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          inputMode="text"
+          onChange={(e) => {
+            const raw = e.target.value.toLocaleUpperCase("tr").replace(/İ/g, "I");
+            setBadLetter(/[IO]/.test(raw));
+            setCode(raw.replace(/[^A-HJ-NP-Z]/g, "").slice(0, 4));
+          }}
+          placeholder="KOD"
+          aria-label="Oda kodu"
+          style={{ ...input, textAlign: "center", letterSpacing: 12, fontSize: 40 }}
+        />
+        {badLetter && (
+          <p className="small" style={{ margin: "6px 0 0", color: "var(--orange)" }}>
+            Oda kodlarında I ve O harfi yok; kodu tekrar kontrol et.
+          </p>
+        )}
+        {validCode && !busy && mp.error && (
+          <button className="btn secondary" onClick={join} style={{ marginTop: 8 }}>
+            ▶ TEKRAR DENE
+          </button>
+        )}
+      </div>
+      {busy && <p className="center blink" style={{ margin: 0 }}>BAĞLANIYOR...</p>}
+      {mp.error && <p className="center down" style={{ margin: 0 }}>{mp.error}</p>}
+      <div className="panel tight">
+        <h2 className="h2">ODA KUR</h2>
+        <p className="small" style={{ margin: "2px 0 6px" }}>
+          Sana bir kod verilir; arkadaşların bu kodu yazarak katılır. Oyun boyunca bu sekmeyi açık tut.
+        </p>
+        <button className="btn" disabled={busy} onClick={create}>
+          ▶ ODA KUR
+        </button>
+      </div>
       <div className="panel tight">
         <label className="small">
-          Adın
+          Adın <span className="muted">(isteğe bağlı)</span>
           <input
             value={name}
             maxLength={16}
@@ -62,37 +122,10 @@ export function MpEntry({ mp, initialCode, onMenu }: { mp: Mp; initialCode: stri
               storage.saveName(sanitizePlayerName(e.target.value));
             }}
             placeholder="Oyuncu"
-            style={input}
+            style={{ ...input, fontSize: 20, padding: "4px 10px" }}
           />
         </label>
       </div>
-      <div className="panel tight">
-        <h2 className="h2">ODA KUR</h2>
-        <p className="small" style={{ margin: "2px 0 6px" }}>
-          Kodu veya linki arkadaşlarına gönder; oyun boyunca bu sekmeyi açık tut.
-        </p>
-        <button className="btn" disabled={!validName || busy} onClick={create}>
-          ▶ ODA KUR
-        </button>
-      </div>
-      <div className="panel tight">
-        <h2 className="h2">ODAYA KATIL</h2>
-        <div className="btn-row" style={{ alignItems: "center", marginTop: 6 }}>
-          <input
-            value={code}
-            maxLength={4}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ""))}
-            placeholder="KOD"
-            aria-label="Oda kodu"
-            style={{ ...input, textAlign: "center", letterSpacing: 8, fontSize: 30, flex: 1, marginBottom: 6 }}
-          />
-          <button className="btn secondary" style={{ flex: 1 }} disabled={!validName || !validCode || busy} onClick={join}>
-            ▶ KATIL
-          </button>
-        </div>
-      </div>
-      {busy && <p className="center blink" style={{ margin: 0 }}>BAĞLANIYOR...</p>}
-      {mp.error && <p className="center down" style={{ margin: 0 }}>{mp.error}</p>}
       <div style={{ flex: 1 }} />
       <button className="btn secondary" onClick={onMenu}>
         MENÜ
@@ -120,12 +153,14 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
   };
   useEnterKey(isHost ? start : null);
 
-  const copy = async () => {
+  const share = async () => {
+    const text = `Başkan Dedi Ki odama gel! MULTİPLAYER'a gir, kodu yaz: ${room.code}\n${inviteLink(room.code)}`;
     try {
-      await navigator.clipboard.writeText(`Başkan Dedi Ki odama gel! Kod: ${room.code}\n${inviteLink(room.code)}`);
+      if (typeof navigator.share === "function") await navigator.share({ text });
+      else await navigator.clipboard.writeText(text);
       setCopied(true);
     } catch {
-      setCopied(false);
+      /* kullanıcı iptal etti */
     }
   };
 
@@ -142,11 +177,11 @@ export function MpLobby({ mp, file, onMenu }: { mp: Mp; file: ScenarioFile; onMe
         </div>
       </div>
       <div className="panel tight">
-        <div className="share-box small" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontSize: 15 }}>
-          {inviteLink(room.code)}
-        </div>
-        <button className="btn" onClick={copy} style={{ marginTop: 8 }}>
-          {copied ? "DAVET KOPYALANDI ✔" : "DAVET LİNKİNİ KOPYALA"}
+        <p className="small center" style={{ margin: "0 0 6px" }}>
+          Arkadaşın <b>MULTİPLAYER</b>'a girip bu kodu yazsın, odaya otomatik gelir.
+        </p>
+        <button className="btn secondary" onClick={() => void share()}>
+          {copied ? "KOD PAYLAŞILDI ✔" : "KODU PAYLAŞ"}
         </button>
       </div>
       <div className="panel tight grow" style={{ flex: "0 1 auto" }}>

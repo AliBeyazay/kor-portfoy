@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "../../data/scenarios.json";
-import { applyShocks, generateShocks, marketComments } from "../events";
+import { applyShocks, generateShocks, marketComments, MIN_EFFECT, MIN_SHARE } from "../events";
 import { benchmarkValues, newGame, playRound } from "../game";
 import { tlPrices } from "../portfolio";
 import { newsShocks, worldNews } from "../worldNews";
@@ -28,9 +28,10 @@ describe("gerçek senaryo havuzu", () => {
     expect(file.scenarios.length).toBeGreaterThanOrEqual(150);
     expect([...file.order].sort()).toEqual(file.scenarios.map((s) => s.id).sort());
     for (const s of file.scenarios) {
-      expect(s.assets.length).toBeGreaterThanOrEqual(6);
-      expect(s.assets.length).toBeLessThanOrEqual(7);
+      expect(s.assets.length).toBeGreaterThanOrEqual(7);
+      expect(s.assets.length).toBeLessThanOrEqual(8);
       expect(s.assets.some((a) => a.assetClass === "petrol")).toBe(true);
+      expect(s.assets.some((a) => a.assetClass === "emtia" && a.label === "Emtia")).toBe(true);
       expect(new Set(s.assets.map((a) => a.costProfile)).size).toBe(s.assets.length);
       s.assets.forEach((a, i) => {
         expect(a.assetClass).toBe(s.reveal.assets[i].assetClass);
@@ -63,5 +64,29 @@ describe("gerçek senaryo havuzu", () => {
       for (const t of [equal, ...Array(s.rounds - 1).fill(hold)]) copy = playRound(copy, s, CFG, t, bench);
       expect(computeScore(copy.values, bench, s.cashGrowth, CFG.score).score).toBe(100);
     });
+  });
+
+  it("oyun içi tutarlılık: her açıklama turunda etkilenen varlık açıklama + haber yönünde gider (TL)", () => {
+    let checked = 0;
+    file.scenarios.forEach((real, k) => {
+      for (const seed of [`a${k}`, `b${k}`, `c${k}`]) {
+        const shocks = generateShocks(real, seed);
+        const news = worldNews(real, shocks, seed);
+        const s = applyShocks(real, [...shocks, ...newsShocks(shocks, news)]);
+        const tl = tlPrices(s);
+        shocks.forEach((sh, j) => {
+          const start = s.historyDays - 1 + sh.afterRound * s.roundDays;
+          s.assets.forEach((_, i) => {
+            const E = Math.log(1 + sh.realized[i]) + news[j].reduce((sum, h) => sum + Math.log(1 + h.realized[i]), 0);
+            if (Math.abs(E) < MIN_EFFECT) return;
+            const got = Math.log(tl[i][start + s.roundDays] / tl[i][start]);
+            expect(Math.sign(got)).toBe(Math.sign(E));
+            expect(Math.abs(got)).toBeGreaterThanOrEqual(MIN_SHARE * Math.abs(E) - 1e-9);
+            checked++;
+          });
+        });
+      }
+    });
+    expect(checked).toBeGreaterThan(1000);
   });
 });

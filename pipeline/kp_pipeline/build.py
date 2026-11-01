@@ -18,7 +18,7 @@ from .generate import Candidate, Panel, cash_growth, daily_order, label_regimes,
 from .notes import make_note
 
 TROY_OUNCE_GRAMS = 31.1034768
-SLOTS = "ABCDEFG"
+SLOTS = "ABCDEFGH"
 SCHEMA_VERSION = 1
 
 

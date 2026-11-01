@@ -11,7 +11,7 @@ import { cyrb53, mulberry32 } from "./rng";
 import type { Scenario } from "./types";
 import type { EffectKey, Shock } from "./events";
 
-export type NewsRegion = "JAPONYA" | "AVRUPA" | "ÇİN" | "İNGİLTERE" | "ENERJİ" | "GELİŞEN PİYASALAR" | "KÜRESEL";
+export type NewsRegion = "JAPONYA" | "AVRUPA" | "ÇİN" | "İNGİLTERE" | "ENERJİ" | "GIDA" | "GELİŞEN PİYASALAR" | "KÜRESEL";
 
 export interface WorldHeadline {
   region: NewsRegion;
@@ -35,11 +35,11 @@ export const WORLD_NEWS: WorldHeadline[] = [
   { region: "AVRUPA", text: "AB, Çin'den gelen elektrikli araçlara ek gümrük vergisi getirdi.", effects: { bist_hisse: 0.01, abd_hisse_etf: -0.01 } },
   { region: "AVRUPA", text: "Soğuk hava uyarısıyla Avrupa'da doğalgaz fiyatları yükseldi.", effects: { petrol: 0.02, bist_hisse: -0.01, doviz: 0.01 } },
   { region: "AVRUPA", text: "Fransa'da bütçe krizi büyüdü; Fransız tahvil faizleri yükseldi.", effects: { tahvil_etf: 0.01, altin: 0.01, bist_hisse: -0.01 } },
-  { region: "AVRUPA", text: "AB ile Mercosur arasındaki ticaret anlaşması onaylandı.", effects: { abd_hisse_etf: 0.01, petrol: 0.01 } },
+  { region: "AVRUPA", text: "AB ile Mercosur arasındaki ticaret anlaşması onaylandı.", effects: { abd_hisse_etf: 0.01, petrol: 0.01, emtia: -0.01 } },
   { region: "ÇİN", text: "Çin Merkez Bankası zorunlu karşılık oranını düşürdü.", effects: { petrol: 0.02, kripto: 0.02, bist_hisse: 0.01, abd_hisse_etf: 0.01 } },
-  { region: "ÇİN", text: "Çin'de büyüme beklentinin altında kaldı; emtia fiyatları geriledi.", effects: { petrol: -0.03, altin: -0.01, bist_hisse: -0.01 } },
+  { region: "ÇİN", text: "Çin'de büyüme beklentinin altında kaldı; emtia fiyatları geriledi.", effects: { petrol: -0.03, altin: -0.01, bist_hisse: -0.01, emtia: -0.02 } },
   { region: "ÇİN", text: "Pekin, emlak sektörü için yeni bir destek paketi açıkladı.", effects: { petrol: 0.02, bist_hisse: 0.01, abd_hisse_etf: 0.01 } },
-  { region: "ÇİN", text: "Çin'in ihracatı beklenmedik biçimde arttı.", effects: { petrol: 0.01, abd_hisse_etf: 0.01, bist_hisse: 0.01 } },
+  { region: "ÇİN", text: "Çin'in ihracatı beklenmedik biçimde arttı.", effects: { petrol: 0.01, abd_hisse_etf: 0.01, bist_hisse: 0.01, emtia: 0.01 } },
   { region: "ÇİN", text: "Çin'de büyük bir emlak şirketi tahvil ödemesini kaçırdı.", effects: { petrol: -0.02, kripto: -0.02, abd_hisse_etf: -0.01, altin: 0.01 } },
   { region: "ÇİN", text: "Çin Merkez Bankası altın rezervlerini artırmaya devam etti.", effects: { altin: 0.03 } },
   { region: "ÇİN", text: "Çin'de tüketici fiyatları yeniden eksiye döndü.", effects: { petrol: -0.02, tahvil_etf: 0.01 } },
@@ -49,7 +49,14 @@ export const WORLD_NEWS: WorldHeadline[] = [
   { region: "ENERJİ", text: "OPEC+ üretim kesintisini üç ay daha uzattı.", effects: { petrol: 0.04, doviz: 0.01, bist_hisse: -0.01 } },
   { region: "ENERJİ", text: "OPEC+ üretimi artırma kararı aldı; petrol fiyatları geriledi.", effects: { petrol: -0.04, bist_hisse: 0.01, doviz: -0.01 } },
   { region: "ENERJİ", text: "ABD'de ham petrol stokları beklenenden fazla düştü.", effects: { petrol: 0.02 } },
-  { region: "ENERJİ", text: "Kızıldeniz'de gemi saldırıları navlun ve sigorta maliyetlerini artırdı.", effects: { petrol: 0.02, altin: 0.01, bist_hisse: -0.01 } },
+  { region: "ENERJİ", text: "Kızıldeniz'de gemi saldırıları navlun ve sigorta maliyetlerini artırdı.", effects: { petrol: 0.02, altin: 0.01, bist_hisse: -0.01, emtia: 0.01 } },
+  { region: "GIDA", text: "FAO gıda fiyat endeksi son iki yılın zirvesine çıktı.", effects: { emtia: 0.03, doviz: 0.005 } },
+  { region: "GIDA", text: "Kuraklık ABD'de mısır ve buğday rekoltesini düşürdü.", effects: { emtia: 0.04 } },
+  { region: "GIDA", text: "El Niño uyarısı: şeker ve kahve fiyatları yükseliyor.", effects: { emtia: 0.03 } },
+  { region: "GIDA", text: "Karadeniz tahıl koridoru yeniden açıldı; buğday fiyatları geriledi.", effects: { emtia: -0.03, bist_hisse: 0.01 } },
+  { region: "GIDA", text: "Rekor hasat beklentisi tahıl fiyatlarını aşağı çekti.", effects: { emtia: -0.03 } },
+  { region: "GIDA", text: "Hindistan pirinç ihracatını yasakladı; Asya'da gıda fiyatları yükseldi.", effects: { emtia: 0.03 } },
+  { region: "GIDA", text: "Kuş gribi salgını yumurta ve tavuk fiyatlarını artırdı.", effects: { emtia: 0.02 } },
   { region: "GELİŞEN PİYASALAR", text: "Hindistan Merkez Bankası faizi sabit tuttu; rupi geriledi.", effects: { doviz: 0.01, bist_hisse: -0.01 } },
   { region: "GELİŞEN PİYASALAR", text: "Brezilya Merkez Bankası faizi 50 baz puan artırdı.", effects: { bist_hisse: -0.01, doviz: 0.005 } },
   { region: "GELİŞEN PİYASALAR", text: "Gelişen piyasa fonlarına üst üste dördüncü hafta para girişi oldu.", effects: { bist_hisse: 0.03, doviz: -0.02 } },
