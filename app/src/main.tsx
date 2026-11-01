@@ -5,9 +5,11 @@ import "@fontsource/vt323/400.css";
 import "./ui/retro.css";
 import App from "./App";
 import { registerServiceWorker } from "./ui/install";
+import { installSoundUnlock } from "./ui/sound";
 import { VersionBanner } from "./ui/version";
 
 registerServiceWorker();
+installSoundUnlock();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

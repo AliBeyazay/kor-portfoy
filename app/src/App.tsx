@@ -16,6 +16,7 @@ import { historyStats, storage, type Phase, type Progress } from "./storage/loca
 import { MpEntry, MpGame, MpLobby, MpStatusScreen } from "./ui/mp";
 import { AllocateScreen, ChapterCard, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
 import { freshGame, rememberPlayed } from "./ui/newGame";
+import { GameMenu } from "./ui/settings";
 import { sceneOrder } from "./ui/scenes";
 import { useGameSetup } from "./ui/useGameSetup";
 
@@ -231,7 +232,12 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
       break;
   }
 
-  return <div className="crt">{body}</div>;
+  return (
+    <div className="crt">
+      {body}
+      <GameMenu onExit={() => go("")} exitLabel={p.done ? "MENÜYE DÖN" : undefined} exitQuestion={p.done ? "Ana menüye dönmek istiyor musun?" : undefined} />
+    </div>
+  );
 }
 
 /* =========================== MULTİPLAYER =========================== */

@@ -360,6 +360,24 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .version-banner.update { border-color: #4be36b; }
 .version-banner .chip { flex-shrink: 0; }
 
+/* Oyun içi ayarlar */
+.gear-btn { font-size: 20px; line-height: 1; padding: 4px 7px; }
+.gear-btn.floating { position: absolute; z-index: 30; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); }
+.gear-btn.floating.hidden { visibility: hidden; }
+.has-gear .screen:not(.card-screen) > :first-child { margin-right: 40px; }
+.settings-overlay { position: fixed; z-index: 40; justify-content: center; padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.settings-overlay .panel { display: flex; flex-direction: column; max-height: 100%; width: min(100% - 14px, 480px); margin-left: auto; margin-right: auto; box-sizing: border-box; }
+.settings-overlay .panel.grow { flex: 1 1 auto; min-height: 0; }
+.settings-overlay .panel .grow { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+/* Kurallar listesi (ayarlar paneli ve ana menüdeki "Nasıl oynanır") */
+.overlay .menu { font-size: 16px; line-height: 1.12; }
+.overlay .menu li { padding-left: 4px; }
+.overlay .menu li::before { content: "• "; color: var(--yellow); }
+@media (max-height: 640px) {
+  .overlay .menu { font-size: 15px; line-height: 1.05; }
+  .overlay .menu li { padding-top: 1px; padding-bottom: 1px; }
+}
+
 /* Sonuç */
 .score-head { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .score-head .score-num { font-size: 60px; }
