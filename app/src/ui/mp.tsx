@@ -5,7 +5,7 @@ import { standings, type Standing } from "../multiplayer/standings";
 import type { useMultiplayer } from "../multiplayer/useMultiplayer";
 import { storage } from "../storage/local";
 import { OWL, OWL_PAL, Sprite, useEnterKey } from "./pixel";
-import { AllocateScreen, Disclaimer, NewsScreen, PlaybackScreen, ResultScreen } from "./screens";
+import { AllocateScreen, Disclaimer, InaugurationScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./screens";
 import { freshGame, rememberPlayed } from "./newGame";
 import { GameMenu } from "./settings";
 import { useGameSetup } from "./useGameSetup";
@@ -331,6 +331,8 @@ function MpGameInner({
   // Sonradan bağlanan (yeniden yükleyen) oyuncu geçmiş turları tekrar izlemez
   const [viewed, setViewed] = useState(() => completed);
   const [step, setStep] = useState<"playback" | "news">("playback");
+  // Açılış konuşması yalnızca ilk turda (sonradan bağlanan, tur 1 bittikten sonra görmez)
+  const [introDone, setIntroDone] = useState(() => g.round > 0);
   const now = useNow();
   const remaining = room.phase === "playing" ? Math.max(0, g.deadline - (now + mp.clockOffset)) : null;
   const header = <MpBar mp={mp} remaining={remaining} onMenu={onMenu} />;
@@ -338,6 +340,10 @@ function MpGameInner({
   const isHost = room.hostId === me;
 
   const tableAt = (rounds: number) => standings(scenario, cfg, bench, g, room.players, rounds);
+
+  if (!introDone && g.round === 0 && room.phase === "playing" && !g.submitted.includes(me)) {
+    return <InaugurationScreen header={header} onDone={() => setIntroDone(true)} />;
+  }
 
   if (viewed < completed) {
     const r = viewed + 1; // izlenen tur

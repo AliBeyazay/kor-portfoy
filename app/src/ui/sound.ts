@@ -166,6 +166,13 @@ export const sfx = {
   lose() {
     [N.G4, N.Gb4, N.Eb4, N.C4].forEach((f, i) => tone(f, i * 0.18, i === 3 ? 0.4 : 0.16, { vol: 0.06, wave: "triangle" }));
   },
+  /** Açılış (yemin töreni) fanfarı: yükselen boru melodisi. */
+  anthem() {
+    const notes = [N.G4, N.C5, N.E5, N.G5, N.E5, N.G5];
+    const at = [0, 0.14, 0.28, 0.42, 0.62, 0.76];
+    notes.forEach((f, i) => tone(f, at[i], i === notes.length - 1 ? 0.5 : 0.13, { vol: 0.06 }));
+    notes.forEach((f, i) => tone(f / 2, at[i], i === notes.length - 1 ? 0.5 : 0.13, { vol: 0.03, wave: "triangle" }));
+  },
   /** Ayarlar paneli açıldı / kapandı. */
   open() {
     tone(N.E5, 0, 0.05, { vol: 0.04 });

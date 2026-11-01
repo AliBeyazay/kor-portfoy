@@ -33,7 +33,7 @@ function remove(key: string): void {
   }
 }
 
-export type Phase = "card" | "allocate" | "playback" | "roundEnd" | "news" | "result";
+export type Phase = "intro" | "card" | "allocate" | "playback" | "roundEnd" | "news" | "result";
 
 export interface Progress {
   scenarioId: string;
