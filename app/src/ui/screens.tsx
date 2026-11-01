@@ -45,6 +45,7 @@ import {
   Typewriter,
   useCountUp,
   useEnterKey,
+  WhiteHouse,
 } from "./pixel";
 import { useInstall } from "./install";
 import { RulesList } from "./settings";
@@ -95,7 +96,8 @@ export function InaugurationScreen({ header, onDone }: { header?: ReactNode; onD
   useEnterKey(onDone);
   return (
     <div className="screen inauguration" onClick={onDone}>
-      <SceneBackdrop />
+      <div className="sky" />
+      <Stars />
       <div className="scene-content inaug-body">
         {header}
         <div className="breaking slim">★ YEMİN TÖRENİ ★</div>
@@ -111,7 +113,10 @@ export function InaugurationScreen({ header, onDone }: { header?: ReactNode; onD
         <p className="small center" style={{ margin: "0 auto", fontSize: 14, background: "rgba(0,0,0,.6)", padding: "1px 6px" }}>
           Kurgusal parodi konuşma · gerçek bir beyan değildir
         </p>
-        <div style={{ flex: 1 }} />
+        {/* Konuşmayla alttaki yazı arasındaki boş alanı Beyaz Saray doldurur */}
+        <div className="wh-slot">
+          <WhiteHouse />
+        </div>
         <div className="maga" aria-hidden>
           MAKE AMERICA
           <br />

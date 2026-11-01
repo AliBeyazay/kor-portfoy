@@ -226,7 +226,7 @@ export function ClassIcon({ assetClass, scale = 3 }: { assetClass: string; scale
   return icon ? <Sprite map={icon.map} palette={icon.palette} scale={scale} /> : null;
 }
 
-/** Gün batımında piksel şehir silüeti (kubbe + minare motifli, özgün çizim). */
+/** Gün batımında piksel şehir silüeti (rastgele binalar, özgün çizim). */
 export function Skyline() {
   const W = 128;
   const H = 46;
@@ -242,28 +242,76 @@ export function Skyline() {
       if (rnd() > 0.6) out.push(<rect key={`w${x}`} x={x + 1} y={H - h + 3} width={1} height={1} fill="#ffd23f" />);
       x += w;
     }
-    // kubbeli yapı ve minareler
-    const dome = (cx: number, r: number, base: number) => {
-      for (let i = -r; i <= r; i++) {
-        const hh = Math.round(Math.sqrt(r * r - i * i));
-        out.push(<rect key={`d${cx}-${i}`} x={cx + i} y={base - hh} width={1} height={hh + 1} />);
+    // Ortada birkaç yüksek gökdelen (anten ışıklı)
+    for (const [gx, gw, gh] of [
+      [48, 8, 34],
+      [60, 7, 40],
+      [72, 9, 30],
+    ]) {
+      out.push(<rect key={`g${gx}`} x={gx} y={H - gh} width={gw} height={gh} />);
+      out.push(<rect key={`ga${gx}`} x={gx + Math.floor(gw / 2)} y={H - gh - 4} width={1} height={4} />);
+      out.push(<rect key={`gl${gx}`} x={gx + Math.floor(gw / 2)} y={H - gh - 5} width={1} height={1} fill="#e8303a" />);
+      for (let wy = H - gh + 3; wy < H - 3; wy += 4) {
+        if ((wy + gx) % 3 !== 0) out.push(<rect key={`gw${gx}-${wy}`} x={gx + 2} y={wy} width={1} height={1} fill="#ffd23f" />);
       }
-    };
-    out.push(<rect key="m-base" x={44} y={H - 20} width={40} height={20} />);
-    dome(64, 12, H - 20);
-    dome(50, 6, H - 20);
-    dome(78, 6, H - 20);
-    for (const mx of [40, 87]) {
-      out.push(<rect key={`mi${mx}`} x={mx} y={H - 40} width={2} height={40} />);
-      out.push(<rect key={`mt${mx}`} x={mx} y={H - 43} width={1} height={3} />);
-      out.push(<rect key={`mb${mx}`} x={mx - 1} y={H - 30} width={4} height={1} />);
     }
-    out.push(<rect key="spire" x={64} y={H - 36} width={1} height={4} />);
     return out;
   }, []);
   return (
     <svg className="skyline" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" shapeRendering="crispEdges" fill="#0b0b1e" aria-hidden>
       {shapes}
+    </svg>
+  );
+}
+
+/** Gece Beyaz Saray (kuzey cephesi): sütunlu giriş, üçgen alınlık, dalgalanan bayrak. Özgün piksel çizim. */
+export function WhiteHouse() {
+  const W = 128;
+  const H = 64;
+  const wall = "#e8eaf2";
+  const shade = "#c3c8d8";
+  const win = (x: number, y: number, lit: boolean) => <rect key={`w${x}-${y}`} x={x} y={y} width={3} height={5} fill={lit ? "#ffd23f" : "#2a3a6a"} />;
+  const wings: JSX.Element[] = [];
+  [18, 24, 30, 36, 88, 94, 100, 106].forEach((x, i) => {
+    wings.push(win(x, 36, i % 3 === 0));
+    wings.push(win(x, 46, i % 3 === 1));
+  });
+  return (
+    <svg className="whitehouse" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" shapeRendering="crispEdges" aria-hidden>
+      {/* çimen ve ağaçlar */}
+      <rect x={0} y={56} width={W} height={8} fill="#0e3a1a" />
+      {[4, 116].map((x) => (
+        <g key={x} fill="#0b2a12">
+          <rect x={x} y={40} width={8} height={16} />
+          <rect x={x - 2} y={44} width={12} height={8} />
+        </g>
+      ))}
+      {/* ana bina */}
+      <rect x={14} y={32} width={100} height={24} fill={wall} />
+      <rect x={12} y={30} width={104} height={2} fill={shade} />
+      {Array.from({ length: 26 }, (_, i) => (
+        <rect key={`b${i}`} x={13 + i * 4} y={28} width={2} height={2} fill={shade} />
+      ))}
+      <rect x={30} y={24} width={2} height={4} fill={shade} />
+      <rect x={96} y={24} width={2} height={4} fill={shade} />
+      {wings}
+      {/* sütunlu giriş ve alınlık */}
+      <rect x={46} y={32} width={36} height={24} fill="#d9dce8" />
+      <polygon points="44,32 64,20 84,32" fill="#f4f5fa" />
+      <polygon points="50,30 64,23 78,30" fill={shade} />
+      {[48, 54, 60, 66, 72, 78].map((x) => (
+        <rect key={`c${x}`} x={x} y={32} width={3} height={24} fill="#ffffff" />
+      ))}
+      <rect x={62} y={46} width={4} height={10} fill="#3a2a1a" />
+      <rect x={44} y={55} width={40} height={2} fill={shade} />
+      {/* bayrak direği ve dalgalanan bayrak */}
+      <rect x={64} y={6} width={1} height={14} fill="#9aa3b5" />
+      <g className="wave" style={{ transformOrigin: "65px 7px" }}>
+        {[0, 1, 2, 3].map((i) => (
+          <rect key={i} x={65} y={7 + i * 1.5} width={12} height={1.5} fill={i % 2 ? "#fff" : "#e8303a"} />
+        ))}
+        <rect x={65} y={7} width={4} height={3} fill="#1c2fa0" />
+      </g>
     </svg>
   );
 }
