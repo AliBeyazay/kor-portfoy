@@ -186,19 +186,19 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
     ],
     palette: { G: "#2f9e4f", L: "#9ff0b4" },
   },
-  // BIST: kırmızı zemin üzerinde ay-yıldız (ABD borsasının yükselen çubuklarından ayrılsın)
+  // BIST: "TR" harfleri (ABD borsasının yükselen çubuklarından ayrılsın)
   bist: {
     map: [
-      "RRRRRRRRRR",
-      "RRWWWRRRRR",
-      "RWWRRRRRRR",
-      "RWRRRRRWRR",
-      "RWRRRRWWWR",
-      "RWWRRRWRWR",
-      "RRWWWRRRRR",
-      "RRRRRRRRRR",
+      "WWWWW.WWW.",
+      "..W...W..W",
+      "..W...W..W",
+      "..W...WWW.",
+      "..W...W.W.",
+      "..W...W..W",
+      "..W...W..W",
+      "..........",
     ],
-    palette: { R: "#e30a17", W: "#ffffff" },
+    palette: { W: "#f4f4f4" },
   },
   // Buğday başağı (tarım/gıda emtiası)
   emtia: {
