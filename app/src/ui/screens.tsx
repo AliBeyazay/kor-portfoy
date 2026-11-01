@@ -43,6 +43,8 @@ import {
   useEnterKey,
 } from "./pixel";
 import { useInstall } from "./install";
+import { RulesList } from "./settings";
+import { sfx } from "./sound";
 
 export const PARODY_NOTE = "Kurgusal parodi açıklama · gerçek bir beyan değildir";
 
@@ -77,13 +79,20 @@ export function NewsScreen({
   const [open, setOpen] = useState(false);
   const [talking, setTalking] = useState(true);
   useEffect(() => {
-    const flap = setInterval(() => setOpen((o) => !o), 170);
+    const alarm = setTimeout(sfx.breaking, 0);
+    let tick = 0;
+    const flap = setInterval(() => {
+      setOpen((o) => !o);
+      // Alarm bittikten sonra ağız her açıldığında kısa bir "bla"
+      if (++tick > 4 && tick % 2 === 1) sfx.talk();
+    }, 170);
     const stop = setTimeout(() => {
       clearInterval(flap);
       setOpen(false);
       setTalking(false);
     }, 2600);
     return () => {
+      clearTimeout(alarm);
       clearInterval(flap);
       clearTimeout(stop);
     };
@@ -240,16 +249,7 @@ export function MenuScreen(props: {
         <div className="overlay" onClick={close}>
           <div className="panel grow" onClick={(e) => e.stopPropagation()}>
             <h2 className="h2">NASIL OYNANIR</h2>
-            <ul className="menu small">
-              <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
-              <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
-              <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
-              <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
-              <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir.</li>
-              <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>
-              <li>Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.</li>
-              <li>Multiplayer'da biri oda kurar, diğerleri 4 harfli kodla katılır. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.</li>
-            </ul>
+            <RulesList />
             <button className="btn secondary" onClick={close} style={{ marginTop: 10 }}>
               TAMAM
             </button>
@@ -295,6 +295,10 @@ export function MenuScreen(props: {
 /* =========================== TUR KARTI =========================== */
 
 export function ChapterCard({ round, rounds, scene, onDone }: { round: number; rounds: number; scene: number; onDone: () => void }) {
+  useEffect(() => {
+    const id = setTimeout(sfx.round, 0);
+    return () => clearTimeout(id);
+  }, []);
   useEffect(() => {
     const id = setTimeout(onDone, 2300);
     return () => clearTimeout(id);
@@ -534,6 +538,19 @@ export function PlaybackScreen({
   const mood = dayChg > 0.0005 ? "bull" : dayChg < -0.0005 ? "bear" : "owl";
   const rec = state.rounds[roundIdx];
 
+  // Sesler yalnızca canlı oynatmada (sayfa yenilenince tekrar çalmaz)
+  const [live] = useState(day === 0);
+  useEffect(() => {
+    if (!live) return;
+    const id = setTimeout(() => {
+      if (day === 0) sfx.trade();
+      else if (done) (rec.valueEnd / rec.valueStart >= rec.benchEnd / rec.benchStart ? sfx.good : sfx.bad)();
+      else if (mood === "bull") sfx.dayUp();
+      else if (mood === "bear") sfx.dayDown();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [day]); // eslint-disable-line react-hooks/exhaustive-deps -- yalnızca gün değişince çal
+
   return (
     <div className="screen">
       {header}
@@ -664,6 +681,11 @@ export function ResultScreen({
 }) {
   const s = scenario;
   const shown = Math.round(useCountUp(result.score));
+  // Skor sayımı bitince: benchmark'ı yendiysen fanfar, değilse hüzünlü melodi
+  useEffect(() => {
+    const id = setTimeout(result.score > 100 ? sfx.win : sfx.lose, 950);
+    return () => clearTimeout(id);
+  }, [result.score]);
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const indexed = useMemo(() => tlIndexed(s), [s]);
   const realIndexed = useMemo(() => tlIndexed(realScenario), [realScenario]);

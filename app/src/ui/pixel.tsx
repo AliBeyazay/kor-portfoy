@@ -286,12 +286,15 @@ export function useCountUp(target: number, ms = 900): number {
   return v;
 }
 
+/** Açık bir üst panel (ör. ayarlar) varken ekranın Enter kısayolu çalışmaz. */
+export const enterKeyGate = { blocked: 0 };
+
 /** Enter tuşunu birincil eyleme bağlar. */
 export function useEnterKey(action: (() => void) | null) {
   useEffect(() => {
     if (!action) return;
     const h = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && !(e.target instanceof HTMLInputElement)) {
+      if (e.key === "Enter" && !enterKeyGate.blocked && !(e.target instanceof HTMLInputElement)) {
         e.preventDefault();
         action();
       }

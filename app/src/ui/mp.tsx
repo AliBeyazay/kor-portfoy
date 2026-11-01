@@ -7,6 +7,7 @@ import { storage } from "../storage/local";
 import { OWL, OWL_PAL, Sprite, useEnterKey } from "./pixel";
 import { AllocateScreen, Disclaimer, NewsScreen, PlaybackScreen, ResultScreen } from "./screens";
 import { freshGame, rememberPlayed } from "./newGame";
+import { GameMenu } from "./settings";
 import { useGameSetup } from "./useGameSetup";
 
 type Mp = ReturnType<typeof useMultiplayer>;
@@ -204,18 +205,17 @@ function MpBar({ mp, remaining, onMenu }: { mp: Mp; remaining: number | null; on
   const total = room.players.filter((p) => g.history[p.id]).length;
   const secs = remaining === null ? null : Math.ceil(remaining / 1000);
   const isHost = room.hostId === mp.myId;
-  const leave = () => {
-    const q = isHost ? "Odayı kapatırsan oyun herkes için biter. Emin misin?" : "Odadan çıkmak istediğine emin misin?";
-    if (window.confirm(q)) {
-      void mp.leave().then(onMenu);
-    }
-  };
   return (
     <div className="news-strip" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, borderColor: "var(--yellow)", position: "sticky", top: 0, zIndex: 10 }}>
       <span>
-        <button className="chip" onClick={leave} style={{ fontSize: 15, padding: "2px 6px", marginRight: 6 }}>
-          ÇIK
-        </button>
+        <span style={{ marginRight: 6 }}>
+          <GameMenu
+            inline
+            onExit={() => void mp.leave().then(onMenu)}
+            exitLabel={isHost ? "ODAYI KAPAT" : "ODADAN ÇIK"}
+            exitQuestion={isHost ? "Odayı kapatırsan oyun herkes için biter. Emin misin?" : "Odadan çıkmak istediğine emin misin? Bu oyuna geri dönemezsin."}
+          />
+        </span>
         ODA <b style={{ color: "var(--yellow)" }}>{room.code}</b>
         {mp.status === "reconnecting" && <span className="down blink"> · yeniden bağlanıyor</span>}
       </span>

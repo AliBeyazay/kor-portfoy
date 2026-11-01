@@ -146,6 +146,15 @@ Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
 - `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
 - **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini yazar (Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
 
+## Ses efektleri ve oyun içi ayarlar
+
+- **Ses efektleri** (`app/src/ui/sound.ts`): Ses dosyası kullanılmaz; 8-bit efektler Web Audio ile anında üretilir (lisans gerektirmez, internetsiz çalışır). Düğme tıklaması, tur kartı, işlemler (yazar kasa), oynatmada günlük yükseliş/düşüş, tur sonucu, SON DAKİKA alarmı, Başkan'ın konuşması ve oyun sonu (kazandın/kaybettin) için ayrı efekt var. Tarayıcılar sesi ilk dokunuştan sonra açar.
+- **Ayarlar** (`app/src/ui/settings.tsx`): Oyun sırasında sağ üstteki ⚙ düğmesi bir panel açar. Multiplayer'da düğme üstteki oda şeridindedir.
+  - Ses efektlerini açma/kapama. Ayar cihazda saklanır, varsayılan açık.
+  - Kurallar (ana menüdeki "Nasıl oynanır" ile aynı metin).
+  - Oyundan çıkış, onay ister. Normal oyunda ilerleme kaydedilir; menüdeki DEVAM ET ile dönülür. Multiplayer'da oda sahibi çıkarsa oda herkes için kapanır.
+  - Panel açıkken Enter kısayolu çalışmaz, Escape paneli kapatır.
+
 ## Tek ekran düzeni
 
 Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür yüksekliğe (`100dvh`) sığar; fazla yer kalan kısım (genelde grafik) esner.
