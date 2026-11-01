@@ -33,6 +33,7 @@ import {
   BULL,
   BULL_PAL,
   ClassIcon,
+  iconKey,
   OWL,
   OWL_PAL,
   PRESIDENT_CLOSED,
@@ -394,7 +395,7 @@ export function AllocateScreen({
           compact
           series={indexed}
           labels={s.assets.map((a) => a.label)}
-          classes={s.assets.map((a) => a.assetClass)}
+          classes={s.assets.map(iconKey)}
           t0={s.historyDays - 1}
           upto={d}
           total={s.assets[0].close.length}
@@ -416,7 +417,7 @@ export function AllocateScreen({
               <div className={`arow ${open ? "sel" : ""}`} key={a.slot} onClick={() => setSel(open ? null : i)}>
                 <span className="ico">
                   <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
-                  <ClassIcon assetClass={a.assetClass} scale={2} />
+                  <ClassIcon assetClass={iconKey(a)} scale={2} />
                 </span>
                 <span className="lbl">{a.label}</span>
                 <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title="son 5 gün">
@@ -569,7 +570,7 @@ export function PlaybackScreen({
           compact
           series={indexed}
           labels={s.assets.map((a) => a.label)}
-          classes={s.assets.map((a) => a.assetClass)}
+          classes={s.assets.map(iconKey)}
           t0={s.historyDays - 1}
           upto={decisionIndex(s, roundIdx) + day}
           total={s.assets[0].close.length}
@@ -802,7 +803,7 @@ export function ResultScreen({
                   <Fragment key={a.slot}>
                     <span className="ico">
                       <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
-                      <ClassIcon assetClass={a.assetClass} scale={2} />
+                      <ClassIcon assetClass={iconKey(s.assets[i])} scale={2} />
                     </span>
                     <span className="name" title={a.name}>
                       {a.name}
