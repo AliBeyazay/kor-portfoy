@@ -11,7 +11,7 @@ import { sfx, useSoundEnabled } from "./sound";
 export function RulesList() {
   return (
     <ul className="menu small">
-      <li>6–7 varlık var, her biri farklı türden: Borsa İstanbul, ABD borsası, altın, devlet tahvili, kripto, döviz, petrol.</li>
+      <li>6–7 varlık var, her biri farklı türden: BIST (Borsa İstanbul), ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol.</li>
       <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
       <li>100.000 sanal TL'yi varlıklar ve nakit arasında yüzde olarak dağıt.</li>
       <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
