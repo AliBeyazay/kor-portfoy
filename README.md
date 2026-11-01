@@ -94,6 +94,8 @@ Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokun
 
 ## Başkan açıklamaları (kurgusal)
 
+**Açılış:** Her yeni oyun "YEMİN TÖRENİ" ekranıyla başlar: 2024 seçimlerini kazanan Başkan (parodi) "Make America Great Again!" diye başlayan kısa bir konuşma yapar, kısa bir fanfar çalar; **OYUNA BAŞLA** (veya Enter / ekrana dokunma) ilk tura geçirir. Konuşma kurgusal parodidir ve ekranda böyle etiketlenir. Multiplayer'da da ilk turun başında gösterilir; tur süresi bu sırada işlemeye devam eder. Kayıtlı oyun ortasından açılırsa tekrar gösterilmez. Kod: `InaugurationScreen` (`app/src/ui/screens.tsx`).
+
 Son tur hariç her turun (7 tur) sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 50 açıklama var (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.

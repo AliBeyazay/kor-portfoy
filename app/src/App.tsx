@@ -14,7 +14,7 @@ import {
 import { useMultiplayer } from "./multiplayer/useMultiplayer";
 import { historyStats, storage, type Phase, type Progress } from "./storage/local";
 import { MpEntry, MpGame, MpLobby, MpStatusScreen } from "./ui/mp";
-import { AllocateScreen, ChapterCard, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
+import { AllocateScreen, ChapterCard, InaugurationScreen, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
 import { freshGame, rememberPlayed } from "./ui/newGame";
 import { GameMenu } from "./ui/settings";
 import { sceneOrder } from "./ui/scenes";
@@ -108,7 +108,8 @@ function Menu({ file }: { file: ScenarioFile }) {
 /* =========================== NORMAL OYUN =========================== */
 
 function freshProgress(s: Scenario): Progress {
-  return { scenarioId: s.id, phase: "card", state: newGame(s, cfg), done: false };
+  // Her yeni oyun Başkan'ın açılış konuşmasıyla başlar
+  return { scenarioId: s.id, phase: "intro", state: newGame(s, cfg), done: false };
 }
 
 function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; seed: string; realScenario: Scenario; onNew: () => void }) {
@@ -158,6 +159,9 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
 
   let body: JSX.Element;
   switch (p.phase) {
+    case "intro":
+      body = <InaugurationScreen onDone={() => go2("card")} />;
+      break;
     case "card":
       body = <ChapterCard round={p.state.round + 1} rounds={scenario.rounds} scene={scenes[p.state.round % scenes.length]} onDone={() => go2("allocate")} />;
       break;

@@ -45,6 +45,7 @@ import {
   Typewriter,
   useCountUp,
   useEnterKey,
+  WhiteHouse,
 } from "./pixel";
 import { useInstall } from "./install";
 import { RulesList } from "./settings";
@@ -60,6 +61,78 @@ function NewsStrip({ shock }: { shock?: Shock }) {
   return (
     <div className={`news-strip one ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={shock.text}>
       <b>SON AÇIKLAMA</b> · Başkan: "{shock.text}"
+    </div>
+  );
+}
+
+/* =========================== AÇILIŞ =========================== */
+
+export const INAUGURATION_SPEECH =
+  "Kazandık! Hem de tarihin en büyük zaferiyle! Make America Great Again! Amerika'yı yeniden büyük yapacağız. Ve unutmayın: her sözüm piyasaları sallayacak. Portföyünüzü hazırlayın... Oyun başlasın!";
+
+/** Yeni oyunun ilk ekranı: göreve başlayan Başkan'ın (parodi) konuşması; oyuna başlama sinyali. */
+export function InaugurationScreen({ header, onDone }: { header?: ReactNode; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [talking, setTalking] = useState(true);
+  useEffect(() => {
+    const fanfare = setTimeout(sfx.anthem, 0);
+    let tick = 0;
+    const flap = setInterval(() => {
+      setOpen((o) => !o);
+      // Fanfar bittikten sonra ağız her açıldığında kısa bir "bla"
+      if (++tick > 6 && tick % 2 === 1) sfx.talk();
+    }, 170);
+    const stop = setTimeout(() => {
+      clearInterval(flap);
+      setOpen(false);
+      setTalking(false);
+    }, 3800);
+    return () => {
+      clearTimeout(fanfare);
+      clearInterval(flap);
+      clearTimeout(stop);
+    };
+  }, []);
+  useEnterKey(onDone);
+  return (
+    <div className="screen inauguration" onClick={onDone}>
+      <div className="sky" />
+      <Stars />
+      <div className="scene-content inaug-body">
+        {header}
+        <div className="breaking slim">★ YEMİN TÖRENİ ★</div>
+        <p className="center small" style={{ margin: 0 }}>
+          2024 seçimlerini kazanan Başkan göreve başladı
+        </p>
+        <div className="news-head">
+          <Sprite className={talking ? "" : "sprite"} map={open ? PRESIDENT_OPEN : PRESIDENT_CLOSED} palette={PRESIDENT_PAL} scale={5} />
+          <div className="speech">
+            <Typewriter text={`"${INAUGURATION_SPEECH}"`} speed={35} />
+          </div>
+        </div>
+        <p className="small center" style={{ margin: "0 auto", fontSize: 14, background: "rgba(0,0,0,.6)", padding: "1px 6px" }}>
+          Kurgusal parodi konuşma · gerçek bir beyan değildir
+        </p>
+        {/* Konuşmayla alttaki yazı arasındaki boş alanı Beyaz Saray doldurur */}
+        <div className="wh-slot">
+          <WhiteHouse />
+        </div>
+        <div className="maga" aria-hidden>
+          MAKE AMERICA
+          <br />
+          GREAT AGAIN
+        </div>
+        <button
+          className="btn red"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDone();
+          }}
+        >
+          ▶ OYUNA BAŞLA
+          <span className="key short-hide">ENTER</span>
+        </button>
+      </div>
     </div>
   );
 }
