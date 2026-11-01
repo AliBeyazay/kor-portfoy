@@ -187,7 +187,7 @@ export class RoomManager {
     if (room.phase === "playing") return this.err(connId, "Oyun zaten sürüyor");
     const okNums =
       Number.isInteger(m.assetCount) && m.assetCount >= 2 && m.assetCount <= 8 &&
-      Number.isInteger(m.rounds) && m.rounds >= 1 && m.rounds <= 12 &&
+      Number.isInteger(m.rounds) && m.rounds >= 1 && m.rounds <= 16 &&
       (ROUND_SECONDS_OPTIONS as readonly number[]).includes(m.roundSeconds);
     if (!okNums || typeof m.scenarioId !== "string" || !/^[A-Z]+-\d{1,6}$/.test(m.scenarioId) || typeof m.seed !== "string" || m.seed.length > 64) {
       return this.err(connId, "Geçersiz oyun ayarı");

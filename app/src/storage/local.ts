@@ -4,8 +4,8 @@
  */
 import type { GameState, Recent } from "../engine";
 
-// v5: oyunlar 8 tur; önceki 6 turluk senaryo kayıtları uyumsuz.
-const PREFIX = "kp:v5:";
+// v6: oyunlar 16 tur; önceki 8 turluk senaryo kayıtları uyumsuz.
+const PREFIX = "kp:v6:";
 
 function read<T>(key: string): T | null {
   try {

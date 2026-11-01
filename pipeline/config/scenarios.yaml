@@ -3,8 +3,8 @@ seed: 20261031
 calendarStart: "2009-01-01"
 
 historyDays: 90        # oyun baÅŸÄ±nda gÃ¶sterilen geÃ§miÅŸ
-rounds: 8
-roundDays: 5           # playDays = rounds * roundDays = 40
+rounds: 16
+roundDays: 5           # playDays = rounds * roundDays = 80
 # Her senaryoda her tÃ¼rden (maliyet profili) en fazla bir varlÄ±k; o pencerede verisi
 # olan tÃ¼m tÃ¼rler kullanÄ±lÄ±r. Kripto verisi 2014 sonunda baÅŸladÄ±ÄŸÄ±ndan eski dÃ¶nemlerde 6 varlÄ±k olur.
 types: [bist_hisse, abd_hisse_etf, altin, tahvil_etf, kripto, doviz, petrol, emtia]

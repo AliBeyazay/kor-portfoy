@@ -37,7 +37,7 @@ describe("gerçek senaryo havuzu", () => {
         expect(a.assetClass).toBe(s.reveal.assets[i].assetClass);
         expect(a.label.length).toBeGreaterThan(0);
       });
-      expect(s.rounds).toBe(8);
+      expect(s.rounds).toBe(16);
       expect(s.cashGrowth).toHaveLength(s.rounds * s.roundDays);
       for (const a of s.assets) expect(CFG.costs[a.costProfile]).toBeDefined();
       for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
