@@ -16,7 +16,7 @@ export function RulesList() {
       <li>Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.</li>
       <li>100.000 sanal TL'yi varlıklar ve nakit arasında %5'lik adımlarla dağıt.</li>
       <li>Oyun, göreve başlayan Başkan'ın (parodi) açılış konuşmasıyla başlar.</li>
-      <li>8 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
+      <li>16 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.</li>
       <li>Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir. Ana etki budur; oyunda gerçek veriden önce gelir.</li>
       <li>Açıklamanın yanında kurgusal dünya ekonomi haberleri çıkar. Etkileri daha küçüktür ama yön gösterir.</li>
       <li>Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.</li>

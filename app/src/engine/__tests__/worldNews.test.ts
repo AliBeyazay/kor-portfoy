@@ -52,8 +52,8 @@ describe("dünya gündemi", () => {
     expect(up.effects.emtia).toBeGreaterThan(0);
   });
 
-  it("havuz en uzun oyuna (7 açıklama) tekrarsız yeter", () => {
+  it("havuz en uzun oyuna (15 açıklama) tekrarsız yeter", () => {
     expect(new Set(WORLD_NEWS.map((h) => h.text)).size).toBe(WORLD_NEWS.length);
-    expect(WORLD_NEWS.length).toBeGreaterThanOrEqual(7 * NEWS_PER_SHOCK);
+    expect(WORLD_NEWS.length).toBeGreaterThanOrEqual(15 * NEWS_PER_SHOCK);
   });
 });

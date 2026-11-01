@@ -50,7 +50,7 @@ describe("tekrar etmeyen yeni oyun seçimi", () => {
     for (let i = 0; i < 100; i++) r = rememberGame(r, `S-${i}`, [`e${i}`, `e${i + 1}`]);
     expect(r.scenarios).toHaveLength(60);
     expect(r.scenarios[0]).toBe("S-99");
-    expect(r.events).toHaveLength(21);
+    expect(r.events).toHaveLength(15);
     expect(new Set(r.events).size).toBe(r.events.length);
   });
 });

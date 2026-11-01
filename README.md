@@ -79,7 +79,7 @@ Komisyon, slippage ve skor parametreleri `app/src/config/costs.json` dosyasında
 
 ```
 e_t  = r_t − c_t                        (nakde göre fazla günlük getiri)
-S    = √N · ortalama(e) / max(std(e), 0,002)   (N = 40 oyun günü: 8 tur × 5 gün)
+S    = √N · ortalama(e) / max(std(e), 0,002)   (N = 80 oyun günü: 16 tur × 5 gün)
 Q    = S − 5 · MaksDüşüş
 Skor = kırp(100 + 25 · (Q_oyuncu − Q_benchmark), 0, 250)
 ```
@@ -96,7 +96,7 @@ Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokun
 
 **Açılış:** Her yeni oyun "YEMİN TÖRENİ" ekranıyla başlar: 2024 seçimlerini kazanan Başkan (parodi) "Make America Great Again!" diye başlayan kısa bir konuşma yapar, kısa bir fanfar çalar; **OYUNA BAŞLA** (veya Enter / ekrana dokunma) ilk tura geçirir. Konuşma kurgusal parodidir ve ekranda böyle etiketlenir. Multiplayer'da da ilk turun başında gösterilir; tur süresi bu sırada işlemeye devam eder. Kayıtlı oyun ortasından açılırsa tekrar gösterilmez. Kod: `InaugurationScreen` (`app/src/ui/screens.tsx`).
 
-Son tur hariç her turun (7 tur) sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 50 açıklama var (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
+Son tur hariç her turun (15 tur) sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 70'e yakın açıklama var; art arda oyunlarda bir önceki oyunun açıklamaları mümkün olduğunca tekrar edilmez (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
 - Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
@@ -129,12 +129,14 @@ Oynama sınırı yok.
 
 - **Normal oyun:** Her başlatışta havuzdan rastgele bir senaryo ve rastgele başkan açıklamaları gelir. Yarım kalan oyuna menüdeki "DEVAM ET" ile dönülür. Menüde oynanan oyun sayısı, ortalama ve en iyi skor görünür.
 - **Tekrarı azaltma** (`app/src/engine/variety.ts`): Tarayıcı, son oynanan 60 senaryoyu ve son görülen 21 açıklamayı hatırlar. Yeni oyunda bu senaryolar atlanır. Çok sayıda tohum denenir ve son görülen açıklamalarla en az çakışan tohum seçilir. Multiplayer'da oda sahibinin geçmişi kullanılır.
-- **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı, Kapalıçarşı, petrol tankeri. Sıra her oyunda tohumdan karıştırılır; 8 turun her birinde farklı sahne çıkar.
+- **Tur geçişleri:** Her tur kartında farklı bir 8-bit sahne çıkar (`app/src/ui/scenes.tsx`): borsa salonu, gece Manhattan, petrol sahası, altın kasası, kripto ekranı, başkanlık sarayı, Kapalıçarşı, petrol tankeri. Sıra her oyunda tohumdan karıştırılır; 8 sahne 16 turda ikişer kez çıkar.
 - **Multiplayer:** Aşağıda anlatılıyor.
 
 ## Oyun uzunluğu
 
-Bir oyun 8 tur sürer, her tur 5 işlem günüdür; toplam 40 işlem günü, yaklaşık 2 aylık bir dönem. Bir tur yaklaşık 1 dakika sürer, yani oyun 9–10 dakikadır. Tur sayısı `pipeline/config/scenarios.yaml` dosyasındaki `rounds` ayarıyla belirlenir; değiştirince `build` ile havuz yeniden üretilmelidir.
+Bir oyun 16 tur sürer, her tur 5 işlem günüdür; toplam 80 işlem günü, yaklaşık 4 aylık bir dönem. Bir tur yaklaşık 1 dakika sürer, yani oyun 16–20 dakikadır.
+
+**Renkler ve grafikler:** Her varlık türü kendi rengine benzer renkte çizilir: altın sarı, Bitcoin/kripto turuncu, döviz (dolar) yeşil, BIST kırmızı, ABD borsası mavi, ABD tahvil kâğıt beyazı, petrol ham petrol kahvesi, emtia buğday rengi (`ASSET_COLORS`, `app/src/ui/charts.tsx`). Grafiklerde yatay eksen "Geçmiş / Tur 1 / Tur 9 / Son", dikey eksen oyun başına göre yuvarlak yüzde değişim (−%10, %0, +%10…) yazar; beyaz kesikli çizgi bugünü gösterir. Tur sayısı `pipeline/config/scenarios.yaml` dosyasındaki `rounds` ayarıyla belirlenir; değiştirince `build` ile havuz yeniden üretilmelidir.
 
 ## Logo
 

@@ -66,6 +66,17 @@ export const WORLD_NEWS: WorldHeadline[] = [
   { region: "KÜRESEL", text: "Küresel merkez bankalarının altın alımları rekor seviyede.", effects: { altin: 0.03 } },
   { region: "KÜRESEL", text: "Konteyner taşıma ücretleri son bir yılın en düşüğüne indi.", effects: { petrol: -0.01, abd_hisse_etf: 0.01, tahvil_etf: 0.01 } },
   { region: "KÜRESEL", text: "Büyük teknoloji şirketleri yapay zekâ yatırımlarını artıracağını açıkladı.", effects: { abd_hisse_etf: 0.03, kripto: 0.01 } },
+  { region: "KÜRESEL", text: "Küresel imalat endeksi daralma bölgesine geriledi.", effects: { abd_hisse_etf: -0.01, bist_hisse: -0.01, petrol: -0.02, emtia: -0.01 } },
+  { region: "KÜRESEL", text: "Büyük bir kripto borsası iflas koruması istedi.", effects: { kripto: -0.04, altin: 0.005 } },
+  { region: "JAPONYA", text: "Japonya'da yeni teşvik paketi açıklandı; Asya borsaları yükseldi.", effects: { abd_hisse_etf: 0.01, bist_hisse: 0.01 } },
+  { region: "AVRUPA", text: "Almanya'da iş dünyası güveni beklenmedik şekilde arttı.", effects: { bist_hisse: 0.01, abd_hisse_etf: 0.01 } },
+  { region: "AVRUPA", text: "Avrupa'da elektrik fiyatları rüzgâr enerjisiyle sert düştü.", effects: { petrol: -0.01, bist_hisse: 0.005 } },
+  { region: "ÇİN", text: "Çin'de perakende satışlar beklentiyi aştı.", effects: { petrol: 0.01, emtia: 0.01, abd_hisse_etf: 0.01 } },
+  { region: "İNGİLTERE", text: "İngiltere'de bütçe açığı büyüdü; tahvil faizleri yükseldi.", effects: { tahvil_etf: -0.01, altin: 0.01 } },
+  { region: "ENERJİ", text: "ABD kaya petrolü üretimi rekor kırdı.", effects: { petrol: -0.02 } },
+  { region: "GELİŞEN PİYASALAR", text: "Kredi derecelendirme kuruluşu Türkiye'nin notunu yükseltti.", effects: { bist_hisse: 0.03, doviz: -0.01 } },
+  { region: "GIDA", text: "Kakao fiyatları kötü hasat nedeniyle rekor seviyede.", effects: { emtia: 0.02 } },
+  { region: "GIDA", text: "Küresel gübre fiyatları geriledi; tarım maliyetleri düşüyor.", effects: { emtia: -0.02 } },
 ];
 
 /** Her açıklama için gösterilecek manşet sayısı. */

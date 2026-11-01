@@ -46,6 +46,22 @@ export const EXTRA_EVENTS: MarketEvent[] = [
   { id: "kanada", text: "Kanada 51. eyaletimiz olacak, petrolü de bizim!", effects: { petrol: -0.03, abd_hisse_etf: -0.01, altin: 0.02 } },
   { id: "cin-soya", text: "Çin soya fasulyesi almazsa çok kötü şeyler olacak!", effects: { abd_hisse_etf: -0.02, bist_hisse: -0.01, altin: 0.01, kripto: -0.02, petrol: -0.02 } },
 
+  /* ---------- 16 turluk oyunlar için ek açıklamalar ---------- */
+  { id: "tarim-ihracat", text: "Amerikan çiftçisi dünyayı doyuracak! Tarım ihracatı patlayacak!", effects: { emtia: -0.05, abd_hisse_etf: 0.02 } },
+  { id: "kuraklik-yardim", text: "Kuraklık bölgelerine acil yardım! Hasat bu yıl çok kötü!", effects: { emtia: 0.07, abd_hisse_etf: -0.01 } },
+  { id: "japonya-yen", text: "Japonya yenini kasıtlı olarak zayıflatıyor, buna son vereceğiz!", effects: { doviz: -0.02, abd_hisse_etf: -0.02, altin: 0.03 } },
+  { id: "hindistan-anlasma", text: "Hindistan'la muhteşem bir ticaret anlaşması imzaladık!", effects: { abd_hisse_etf: 0.03, bist_hisse: 0.02, emtia: 0.02, petrol: 0.02 } },
+  { id: "kripto-strateji", text: "Bütün federal kurumlar Bitcoin tutacak!", effects: { kripto: 0.15, altin: -0.02 } },
+  { id: "bankalar-serbest", text: "Bankalar üzerindeki tüm kuralları kaldırıyoruz!", effects: { abd_hisse_etf: 0.05, tahvil_etf: -0.02, kripto: 0.03 } },
+  { id: "borc-tavani", text: "Borç tavanı mı? Hiç umurumda değil, bırakın patlasın!", effects: { tahvil_etf: -0.06, abd_hisse_etf: -0.04, altin: 0.07, kripto: 0.05, doviz: 0.02 } },
+  { id: "turkiye-ziyaret", text: "Yakında Türkiye'ye gidiyorum, harika bir ortak!", effects: { bist_hisse: 0.06, doviz: -0.02 } },
+  { id: "celik-vergi-kaldir", text: "Çelik ve alüminyum vergilerini kaldırıyorum, herkes kazansın!", effects: { bist_hisse: 0.05, abd_hisse_etf: 0.02, doviz: -0.01 } },
+  { id: "petrol-sondaj", text: "Alaska'da yeni petrol sahaları açıyoruz, her yerde sondaj!", effects: { petrol: -0.06, abd_hisse_etf: 0.01 } },
+  { id: "gida-enflasyon", text: "Market fiyatlarını düşüreceğim! Gıda ithalatına vergi yok!", effects: { emtia: -0.06, abd_hisse_etf: 0.01 } },
+  { id: "uzay", text: "Mars'a bayrak dikeceğiz! Uzay şirketlerine dev destek!", effects: { abd_hisse_etf: 0.04, tahvil_etf: -0.01 } },
+  { id: "tiktok", text: "Sosyal medya şirketlerine savaş açıyorum!", effects: { abd_hisse_etf: -0.05, kripto: -0.02 } },
+  { id: "dolar-rezerv", text: "Dolar dışında para kullanan ülkelere %100 vergi!", effects: { doviz: 0.03, altin: 0.04, kripto: -0.03, bist_hisse: -0.03 } },
+
   /* ---------- Gece paylaşımları ve sessiz günler ---------- */
   { id: "gece-tweet", text: "(Gece 03.12) Piyasalar çok yükseldi... belki biraz fazla yükseldi.", effects: { abd_hisse_etf: -0.04, kripto: -0.05, bist_hisse: -0.02, altin: 0.02 } },
   { id: "rekor-tweet", text: "Borsa rekor üstüne rekor kırıyor! Tarihin en iyi ekonomisi!", effects: { abd_hisse_etf: 0.03, kripto: 0.03, bist_hisse: 0.01 } },

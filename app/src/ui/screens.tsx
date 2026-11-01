@@ -25,7 +25,7 @@ import {
   type NewsItem,
   type WorldHeadline,
 } from "../engine";
-import { PriceChart, SLOT_COLORS, ValueChart } from "./charts";
+import { assetColor, PriceChart, ValueChart } from "./charts";
 import { Scene, SCENES } from "./scenes";
 import {
   BEAR,
@@ -526,7 +526,7 @@ export function AllocateScreen({
             return (
               <div className={`arow ${open ? "sel" : ""}`} key={a.slot} onClick={() => setSel(open ? null : i)}>
                 <span className="ico">
-                  <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
+                  <span className="swatch" style={{ background: assetColor(iconKey(s.assets[i]), i) }} />
                   <ClassIcon assetClass={iconKey(a)} scale={2} />
                 </span>
                 <span className="lbl">{a.label}</span>
@@ -573,7 +573,7 @@ export function AllocateScreen({
         </div>
         <div className="bar thin" aria-hidden>
           {effective.map((w, i) => (
-            <div key={i} style={{ width: `${w}%`, background: SLOT_COLORS[i] }} />
+            <div key={i} style={{ width: `${w}%`, background: assetColor(iconKey(s.assets[i]), i) }} />
           ))}
           <div style={{ width: `${cash}%`, background: "#d8dcf8" }} />
         </div>
@@ -878,7 +878,7 @@ export function ResultScreen({
               <span className="v">{trTl(state.totalCost)}</span>
             </div>
             <div style={{ flex: "1 1 0", minHeight: 90 }}>
-              <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} height="100%" />
+              <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} roundDays={s.roundDays} height="100%" />
             </div>
             <div className="small muted center" style={{ fontSize: 14 }}>
               sarı = sen · kesikli = benchmark
@@ -912,7 +912,7 @@ export function ResultScreen({
                 return (
                   <Fragment key={a.slot}>
                     <span className="ico">
-                      <span className="swatch" style={{ background: SLOT_COLORS[i] }} />
+                      <span className="swatch" style={{ background: assetColor(iconKey(s.assets[i]), i) }} />
                       <ClassIcon assetClass={iconKey(s.assets[i])} scale={2} />
                     </span>
                     <span className="name" title={a.name}>
