@@ -186,6 +186,20 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
     ],
     palette: { G: "#2f9e4f", L: "#9ff0b4" },
   },
+  // BIST: kırmızı zemin üzerinde ay-yıldız (ABD borsasının yükselen çubuklarından ayrılsın)
+  bist: {
+    map: [
+      "RRRRRRRRRR",
+      "RRWWWRRRRR",
+      "RWWRRRRRRR",
+      "RWRRRRRWRR",
+      "RWRRRRWWWR",
+      "RWWRRRWRWR",
+      "RRWWWRRRRR",
+      "RRRRRRRRRR",
+    ],
+    palette: { R: "#e30a17", W: "#ffffff" },
+  },
   // Buğday başağı (tarım/gıda emtiası)
   emtia: {
     map: [
@@ -201,6 +215,11 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
     palette: { Y: "#f0c050", G: "#6fbf4a", L: "#4c9a3a" },
   },
 };
+
+/** Varlığın ikonu: hisselerde BIST ile ABD borsası ayrı ikon alır, diğerlerinde tür ikonu. */
+export function iconKey(a: { assetClass: string; costProfile: string }): string {
+  return a.costProfile === "bist_hisse" ? "bist" : a.assetClass;
+}
 
 export function ClassIcon({ assetClass, scale = 3 }: { assetClass: string; scale?: number }) {
   const icon = CLASS_ICONS[assetClass];
