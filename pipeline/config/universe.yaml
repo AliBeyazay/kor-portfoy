@@ -40,10 +40,10 @@ assets:
 # Oyun sırasında oyuncuya gösterilen tür etiketi (maliyet profiline göre).
 # Tam kimlik (isim/sembol) ve tarih yine oyun sonuna kadar gizli kalır.
 typeLabels:
-  bist_hisse: {label: "Borsa İstanbul", hint: "BIST hissesi veya BIST endeksi"}
+  bist_hisse: {label: "BIST", hint: "BIST hissesi veya BIST endeksi"}
   abd_hisse_etf: {label: "ABD Borsası", hint: "ABD hissesi veya endeks fonu (ETF)"}
   altin: {label: "Altın", hint: "Ons veya gram altın"}
-  tahvil_etf: {label: "ABD Devlet Tahvili", hint: "ABD Hazine tahvili fonu (orta veya uzun vade)"}
+  tahvil_etf: {label: "ABD Tahvil", hint: "ABD Hazine tahvili fonu (orta veya uzun vade)"}
   kripto: {label: "Kripto Para", hint: "Bitcoin veya Ethereum"}
   doviz: {label: "Döviz", hint: "Dolar, euro veya sterlin (TL karşısında)"}
   petrol: {label: "Petrol", hint: "Brent veya WTI ham petrol (vadeli)"}

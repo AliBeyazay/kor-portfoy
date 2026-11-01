@@ -88,7 +88,7 @@ Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmay
 
 ## Varlık türleri
 
-Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 7 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 6 varlık. Oyuncu varlıkların türünü baştan görür: Borsa İstanbul, ABD Borsası, Altın, ABD Devlet Tahvili, Kripto Para, Döviz, Petrol (Brent veya WTI). Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
+Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 7 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 6 varlık. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI). Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
 
 ## Başkan açıklamaları (kurgusal)
 
