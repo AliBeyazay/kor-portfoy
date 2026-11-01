@@ -88,7 +88,9 @@ Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmay
 
 ## Varlık türleri
 
-Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 7 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 6 varlık. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI). Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
+Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 8 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 7 varlık. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI), Emtia. **Emtia** tarım/gıda sepetidir (Invesco DB Agriculture Fund, DBA: buğday, mısır, soya, şeker, kahve, kakao, hayvancılık); gıda fiyatları artınca Emtia artar. İşlem maliyeti diğer ABD fonlarıyla aynı varsayılır.
+
+Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokunulmayan varlığın ağırlığı fiyatla kayar (ör. %62,2); ilk +/− dokunuşu en yakın %5 katına atlar. Kod: `app/src/engine/weights.ts`. Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
 
 ## Başkan açıklamaları (kurgusal)
 
@@ -96,6 +98,7 @@ Son tur hariç her turun (7 tur) sonunda "SON DAKİKA" ekranında parodi bir Ba�
 
 - Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
 - Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
+- **Oyun içi tutarlılık gerçek veriden önemlidir.** Açıklama ve haberlerin bir varlık için toplam etkisi E ise, o turda varlığın gerçek günlük hareketi %35'e kısılır. Kısılmış gerçek hareket bile turu E'nin tersine çevirecek ya da E'nin %60'ından küçültecekse daha da kısılır. Böylece "BIST yükselecek" denen turda oyundaki BIST (TL bazında) mutlaka yükselir. Turdan sonra gerçek günlük hareketler yeni seviyeden devam eder. Ayarlar: `REAL_DAMPING`, `MIN_SHARE` (`app/src/engine/events.ts`).
 - Seçim oyunun tohumuna bağlıdır; aynı oyunu (aynı tohumu) oynayan herkes aynı açıklamaları görür.
 - Açıklamalar hem oyuncunun hem benchmark'ın fiyatlarını etkiler.
 - Sonuç ekranında her varlık için oyundaki ve gerçek tarihsel getiri yan yana gösterilir.
@@ -110,7 +113,7 @@ Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurum
 
 ### Dünya gündemi
 
-Yorumun altında farklı bölgelerden 3 kurgusal ekonomi manşeti çıkar: Japonya ve Avrupa merkez bankaları, Çin ekonomisi, enerji, gelişen piyasalar gibi.
+Yorumun altında farklı bölgelerden 3 kurgusal ekonomi manşeti çıkar: Japonya ve Avrupa merkez bankaları, Çin ekonomisi, enerji, gıda (Emtia'yı etkiler), gelişen piyasalar gibi.
 
 - Manşetler gösterge niteliğindedir ve fiyatları etkiler. Ana etki Başkan'ın açıklamasıdır; her manşetin etkisi en fazla birkaç puandır (açıklamalar %25'e kadar çıkar).
 - Haber etkisi açıklamayla aynı tura, aynı 5 güne yayılır. Haberlerin %10'u beklenenin tersine fiyatlanır (açıklamalarda bu oran %15).
@@ -144,7 +147,8 @@ Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
 - Menüdeki **📲 TELEFONA YÜKLE** düğmesi Android'de (Chrome, Edge, Samsung Internet) tarayıcının yükleme penceresini açar. Tarayıcı bu pencereyi henüz sunmuyorsa veya iPhone'daysa adım adım talimat gösterilir (iPhone: Safari → Paylaş → Ana Ekrana Ekle). Oyun zaten yüklü açıldıysa düğme gizlenir.
 - `app/public/manifest.webmanifest` uygulama adını, ikonları ve tam ekran (standalone, dikey) açılışı tanımlar.
 - `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
-- **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini yazar (Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
+- **Sürüm adı:** `app/package.json` içindeki `version` (ör. 1.6.0 → ekranda "Sürüm 1.6"). İlk yayın 1.0'dı; her yayında ikinci hane bir artırılır (1.6 → 1.7). Ayarlar panelinin altında sürüm ve güncellik durumu görünür: "✔ Güncel", "Yeni sürüm var (1.7) · YENİLE" veya "kontrol edilemedi".
+- **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini ve sürüm adını yazar (kimlik Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
 
 ## Ses efektleri ve oyun içi ayarlar
 
@@ -169,7 +173,7 @@ Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür 
 
 ## Multiplayer (oda)
 
-- **Oda kurma:** Biri **ODA KUR** der ve 4 harfli bir kod ile davet linki (`?oda=ABCD`) alır. Diğerleri kodla katılır, en fazla 8 kişi.
+- **Oda kurma:** Biri **ODA KUR** der ve 4 harfli bir kod alır. Diğerleri menüden **MULTİPLAYER**'a girip kodu yazar; 4 harf tamamlanınca odaya otomatik girilir, link paylaşmak gerekmez. Ad girmek isteğe bağlıdır (girilmezse "Oyuncu 42" gibi bir ad verilir). Kodlarda I ve O harfi yoktur; yazılırsa uyarı çıkar. En fazla 8 kişi. Davet linki (`?oda=ABCD`) de çalışmaya devam eder.
 - **Başlatma:** Oda sahibi tur süresini seçer (60/90/120/180 sn) ve en az 2 kişiyle başlatır. Senaryo ve açıklama tohumu rastgele seçilir; herkes aynısını görür.
 - **Turlar:** Kararlar tur bitene kadar gizlidir. Herkes gönderince ya da süre dolunca tur kapanır; göndermeyen "değiştirmeden devam" sayılır. Süreye animasyon ve haber okuma da dahildir.
 - **Sıralama:** Her turdan sonra portföy değerine göre canlı sıralama, sonda risk ayarlı skora göre final sıralaması gösterilir. Oda sahibi aynı odada yeni oyun başlatabilir.

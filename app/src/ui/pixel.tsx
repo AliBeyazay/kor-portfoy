@@ -186,6 +186,20 @@ export const CLASS_ICONS: Record<string, { map: string[]; palette: Record<string
     ],
     palette: { G: "#2f9e4f", L: "#9ff0b4" },
   },
+  // Buğday başağı (tarım/gıda emtiası)
+  emtia: {
+    map: [
+      "....Y.....",
+      "...YYY....",
+      "..Y.Y.Y...",
+      "...YYY....",
+      "..Y.Y.Y...",
+      "...YYY..L.",
+      "....G..LL.",
+      "....GGGL..",
+    ],
+    palette: { Y: "#f0c050", G: "#6fbf4a", L: "#4c9a3a" },
+  },
 };
 
 export function ClassIcon({ assetClass, scale = 3 }: { assetClass: string; scale?: number }) {

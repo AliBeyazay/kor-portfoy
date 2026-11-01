@@ -44,6 +44,14 @@ describe("dünya gündemi", () => {
     expect(ns.map((x) => x.afterRound)).toEqual(shocks.flatMap((sh) => Array(NEWS_PER_SHOCK).fill(sh.afterRound)));
   });
 
+  it("GIDA haberleri Emtia'yı etkiler: gıda fiyatı artarsa emtia artar", () => {
+    const food = WORLD_NEWS.filter((h) => h.region === "GIDA");
+    expect(food.length).toBeGreaterThanOrEqual(5);
+    food.forEach((h) => expect(h.effects.emtia).toBeDefined());
+    const up = food.find((h) => h.text.includes("Kuraklık"))!;
+    expect(up.effects.emtia).toBeGreaterThan(0);
+  });
+
   it("havuz en uzun oyuna (7 açıklama) tekrarsız yeter", () => {
     expect(new Set(WORLD_NEWS.map((h) => h.text)).size).toBe(WORLD_NEWS.length);
     expect(WORLD_NEWS.length).toBeGreaterThanOrEqual(7 * NEWS_PER_SHOCK);

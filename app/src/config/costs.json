@@ -8,7 +8,8 @@
     "altin": { "commission": 0.005, "slippage": 0.001 },
     "doviz": { "commission": 0.005, "slippage": 0.0005 },
     "kripto": { "commission": 0.001, "slippage": 0.001 },
-    "petrol": { "commission": 0.001, "slippage": 0.001 }
+    "petrol": { "commission": 0.001, "slippage": 0.001 },
+    "emtia": { "commission": 0.001, "slippage": 0.0005 }
   },
   "score": {
     "sigmaMin": 0.002,
