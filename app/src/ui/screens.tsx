@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   currentWeights,
   decisionIndex,
@@ -54,13 +54,50 @@ import { sfx } from "./sound";
 
 export const PARODY_NOTE = "Kurgusal parodi açıklama · gerçek bir beyan değildir";
 
-/** Son açıklamayı hatırlatan tek satırlık şerit; dokununca tamamı açılır. */
+/** Akan yazının hızı (piksel/saniye). */
+const STRIP_SPEED = 45;
+
+/**
+ * Son açıklamayı hatırlatan tek satırlık şerit. "SON AÇIKLAMA" sabit durur; açıklama sığmıyorsa
+ * yanında sürekli akar. Dokununca akış durur ve açıklamanın tamamı alt satırlara açılır.
+ */
 function NewsStrip({ shock }: { shock?: Shock }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null);
+  const track = useRef<HTMLSpanElement>(null);
+  const [scroll, setScroll] = useState(false);
+  const text = shock ? `Başkan: "${shock.text}"` : "";
+
+  // Yazı kutuya sığmıyorsa: iki kopya yan yana, ilk kopyanın genişliği kadar kayıp başa döner (kesintisiz)
+  useLayoutEffect(() => {
+    const b = box.current;
+    const t = track.current;
+    if (!b || !t || open) return;
+    const first = t.firstElementChild as HTMLElement | null;
+    const w = first?.offsetWidth ?? 0;
+    const fits = w <= b.clientWidth;
+    setScroll(!fits);
+    if (!fits) {
+      t.style.setProperty("--strip-dist", `-${w}px`);
+      t.style.animationDuration = `${w / STRIP_SPEED}s`;
+    }
+  }, [text, open]);
+
   if (!shock) return null;
   return (
-    <div className={`news-strip one ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={shock.text}>
-      <b>SON AÇIKLAMA</b> · Başkan: "{shock.text}"
+    <div className={`news-strip one strip ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={shock.text}>
+      <b>SON AÇIKLAMA</b>
+      <span className="strip-sep"> · </span>
+      {open ? (
+        <span className="strip-full">{text}</span>
+      ) : (
+        <span className="strip-box" ref={box}>
+          <span className={`strip-track ${scroll ? "run" : ""}`} ref={track}>
+            <span className="strip-item">{text}</span>
+            {scroll && <span className="strip-item" aria-hidden>{text}</span>}
+          </span>
+        </span>
+      )}
     </div>
   );
 }
