@@ -199,6 +199,16 @@ Sunucu yok. Bağlantı tarayıcıdan tarayıcıya kurulur (WebRTC, `peerjs`).
 - **Skorlar:** Oda yalnızca hedef ağırlıkları iletir. Her oyuncunun değeri ve skoru, kararlarından motorla her cihazda yeniden hesaplanır (`app/src/multiplayer/standings.ts`).
 - **Ağ kısıtı:** TURN sunucusu olmadığı için bazı kurumsal veya mobil ağlarda bağlantı kurulamayabilir.
 
+## Google ile giriş ve skor tablosu
+
+- **Giriş isteğe bağlı:** Oyun girişsiz oynanır. Menünün sağ üstündeki **G GİRİŞ YAP** ile Google hesabıyla girilir; ilk girişte tabloda görünecek bir takma ad seçilir (3–16 karakter, benzersiz, sonradan değişmez). Gerçek ad ve e-posta hiçbir yerde gösterilmez.
+- **Skor gönderme:** Girişliyken oyun bitince skor kendiliğinden gönderilir (tek oyunculu ve multiplayer). Tabloda kişi başı **en iyi skor** durur. Aynı oyun linki bir kez sayılır, yeniden oynayarak skor yükseltilemez.
+- **Tablo:** Menüdeki **🏆 SKOR TABLOSU** ya da `?skor`. İlk 50 kişi; oyuncu ilk 50'de değilse kendi sırası en altta görünür.
+- **Altyapı:** Firebase Authentication (Google) + Firestore. Kod `app/src/online/`; Firebase yalnızca gerektiğinde ayrı bir parça olarak yüklenir.
+- **Ayar:** Derleme şu ortam değişkenlerini okur: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` (yerelde `app/.env.local`, canlıda Vercel ortam değişkenleri). Bunlar yoksa giriş düğmesi gizlenir, tablo sayfası "henüz çevrimiçi değil" der.
+- **Güvenlik kuralları:** `firestore.rules`. Firebase konsolu → Firestore → Rules sekmesine yapıştırılır. Takma ad biçimini, skor aralığını (0–250), "her oyun bir kez" kuralını ve en iyi skorun yalnızca yükselebileceğini zorlar.
+- **Sınır:** Skor tarayıcıda hesaplanır; kararlı biri 0–250 aralığında sahte skor yazabilir. Sunucuda yeniden hesaplama Cloud Functions (ücretli Blaze planı) gerektirir. Her kayıtta oyun anahtarı saklandığından skorlar sonradan doğrulanabilir.
+
 ## Yayın (Vercel)
 
 - **Proje ayarları:** Vercel projesinin kök dizini `app/`, framework Vite, derleme `npm run build`, çıktı `dist`.

@@ -7,6 +7,7 @@ import { storage } from "../storage/local";
 import { OWL, OWL_PAL, Sprite, useEnterKey } from "./pixel";
 import { AllocateScreen, Disclaimer, InaugurationScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./screens";
 import { freshGame, rememberPlayed } from "./newGame";
+import { ScoreSubmit } from "./online";
 import { GameMenu } from "./settings";
 import { useGameSetup } from "./useGameSetup";
 
@@ -436,6 +437,7 @@ function MpGameInner({
       result={result}
       cfg={cfg}
       share={`${shareText({ result, rounds: st.rounds, threshold: cfg.roundSquareThreshold })}\nMultiplayer: ${rank}./${finalTable.length}`}
+      online={<ScoreSubmit gameKey={`mp.${g.scenarioId}.${g.seed}`} mode="mp" score={result.score} />}
       extra={
         <>
           <div className="breaking slim" style={{ animation: "none", background: rank === 1 ? "#1f8a3a" : "var(--red)" }}>

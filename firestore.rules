@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Başkan Dedi Ki: skor tablosu güvenlik kuralları.
+// Veri düzeni için bkz. app/src/online/backend.ts; takma ad kuralları app/src/online/nick.ts ile aynı olmalı.
+// Skor istemcide hesaplanır; bu kurallar biçimi, aralığı ve "her oyun bir kez" kuralını zorlar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isUser(uid) { return request.auth != null && request.auth.uid == uid; }
+    function validScore(s) { return s is int && s >= 0 && s <= 250; }
+    function validNick(n) {
+      return n is string && n.size() >= 3 && n.size() <= 16
+        && n.matches('^[A-Za-z0-9_ÇĞİÖŞÜçğıöşü]+( [A-Za-z0-9_ÇĞİÖŞÜçğıöşü]+)*$');
+    }
+
+    // Takma ad bir kez seçilir, değiştirilmez
+    match /users/{uid} {
+      allow read: if isUser(uid);
+      allow create: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['nick', 'key', 'createdAt'])
+        && validNick(request.resource.data.nick)
+        && request.resource.data.key is string
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/nicknames/$(request.resource.data.key)).data.uid == uid;
+    }
+
+    match /nicknames/{key} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.key == key;
+    }
+
+    // Her oyun kişi başına bir kez kaydedilir; güncellenemez, silinemez
+    match /games/{id} {
+      allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'gameKey', 'mode', 'score', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.gameKey is string && request.resource.data.gameKey.size() <= 64
+        && id == request.auth.uid + '_' + request.resource.data.gameKey
+        && request.resource.data.mode in ['tek', 'mp']
+        && validScore(request.resource.data.score)
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/leaderboard/$(request.auth.uid)).data.last == request.resource.data.gameKey;
+    }
+
+    // Kişi başı en iyi skor; herkes okuyabilir
+    match /leaderboard/{uid} {
+      allow read: if true;
+      allow create, update: if isUser(uid) && boardWriteOk(uid);
+
+      function newGame(uid) {
+        return getAfter(/databases/$(database)/documents/games/$(uid + '_' + request.resource.data.last)).data;
+      }
+      function boardWriteOk(uid) {
+        let d = request.resource.data;
+        let g = newGame(uid);
+        let isNew = !exists(/databases/$(database)/documents/games/$(uid + '_' + d.last));
+        let oldBest = resource == null ? -1 : resource.data.best;
+        let oldGames = resource == null ? 0 : resource.data.games;
+        return d.keys().hasOnly(['nick', 'best', 'mode', 'gameKey', 'last', 'games', 'at'])
+          && d.nick == get(/databases/$(database)/documents/users/$(uid)).data.nick
+          && isNew
+          && g.uid == uid
+          && validScore(d.best)
+          && d.games == oldGames + 1
+          && d.at == request.time
+          && (
+            (g.score > oldBest && d.best == g.score && d.gameKey == d.last && d.mode == g.mode)
+            || (g.score <= oldBest && d.best == resource.data.best && d.gameKey == resource.data.gameKey && d.mode == resource.data.mode)
+          );
+      }
+    }
+  }
+}

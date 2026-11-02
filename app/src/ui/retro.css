@@ -433,6 +433,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 @media (max-height: 700px) {
   .short-hide { display: none !important; }
+  /* Menüde 5 sıra düğme var: kısa ekranlarda sıkıştır */
+  .menu-panel .btn { padding-top: 5px; padding-bottom: 5px; margin-bottom: 7px; }
+  .dancer { height: clamp(48px, 9dvh, 104px); }
 }
 @media (max-height: 640px) {
   .title-sub { font-size: 20px; }
@@ -453,6 +456,27 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .news-note { margin-top: 2px; font-size: 12px; }
   .reveal-table { font-size: 16px; gap: 2px 6px; }
 }
+
+/* Çevrimiçi: hesap, skor gönderme, skor tablosu */
+.g-mark { display: inline-block; width: 1.1em; text-align: center; font-family: var(--title); font-weight: 700; background: #fff; color: #4285f4; box-shadow: 0 0 0 2px #000; margin-right: 2px; }
+.account-chip { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; min-height: 30px; }
+.account-chip .chip { font-size: 15px; padding: 3px 8px; }
+.account-chip .nick { color: var(--yellow); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-account { position: absolute; z-index: 5; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); }
+.text-input { background: #000; border: 0; box-shadow: 0 0 0 3px var(--frame); padding: 6px 10px; width: 100%; font-size: 22px; box-sizing: border-box; }
+.score-submit { display: flex; align-items: center; gap: 8px; font-size: 16px; padding: 2px 4px; }
+.score-submit .msg { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.score-submit .chip { font-size: 14px; padding: 3px 6px; white-space: nowrap; text-decoration: none; }
+.score-submit .msg .chip { overflow: hidden; text-overflow: ellipsis; }
+.board-panel { overflow-y: auto; }
+.board { display: grid; grid-template-columns: auto 1fr auto auto; gap: 3px 10px; align-items: center; font-size: 19px; }
+.board .th { font-size: 14px; color: var(--muted); border-bottom: 2px solid #4656c8; padding-bottom: 2px; position: sticky; top: 0; background: var(--panel); }
+.board .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.board .me { color: var(--yellow); }
+.board .v { text-align: right; }
+.board .mode { font-size: 13px; padding: 0 4px; box-shadow: 0 0 0 2px #000; background: var(--panel-dark); color: var(--cyan); }
+.board .mode.mp { color: var(--pink); }
+.board .sep { grid-column: 1 / -1; text-align: center; color: var(--muted); line-height: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

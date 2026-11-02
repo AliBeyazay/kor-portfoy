@@ -16,6 +16,8 @@ import { historyStats, storage, type Phase, type Progress } from "./storage/loca
 import { MpEntry, MpGame, MpLobby, MpStatusScreen } from "./ui/mp";
 import { AllocateScreen, ChapterCard, InaugurationScreen, MenuScreen, NewsScreen, PlaybackScreen, ResultScreen } from "./ui/screens";
 import { freshGame, rememberPlayed } from "./ui/newGame";
+import { onlineEnabled } from "./online/config";
+import { LeaderboardPage, ScoreSubmit } from "./ui/online";
 import { GameMenu } from "./ui/settings";
 import { sceneOrder } from "./ui/scenes";
 import { useGameSetup } from "./ui/useGameSetup";
@@ -28,8 +30,9 @@ const cfg = costs as GameConfig;
  *   ?oyun=S-0042.<tohum>    normal oyun (rastgele senaryo + başkan açıklamaları tohumu)
  *   ?mp                     multiplayer girişi
  *   ?oda=ABCD               multiplayer davet linki
+ *   ?skor                   skor tablosu
  */
-type Route = { kind: "menu" } | { kind: "game"; key: string; scenarioId: string; seed: string } | { kind: "mp"; code: string };
+type Route = { kind: "menu" } | { kind: "scores" } | { kind: "game"; key: string; scenarioId: string; seed: string } | { kind: "mp"; code: string };
 
 function route(): Route {
   const q = new URLSearchParams(window.location.search);
@@ -37,6 +40,7 @@ function route(): Route {
   if (game && isValidSeed(game[2])) return { kind: "game", key: `${game[1]}.${game[2]}`, scenarioId: game[1], seed: game[2] };
   const code = (q.get("oda") ?? "").toUpperCase();
   if (q.has("mp") || q.has("oda")) return { kind: "mp", code: /^[A-HJ-NP-Z]{4}$/.test(code) ? code : "" };
+  if (q.has("skor")) return { kind: "scores" };
   return { kind: "menu" };
 }
 
@@ -84,6 +88,13 @@ function Router({ file }: { file: ScenarioFile }) {
     return <NormalGame gameKey={r.key} seed={r.seed} realScenario={scenario} onNew={() => startNewGame(file)} />;
   }
   if (r.kind === "mp") return <Multiplayer file={file} initialCode={r.code} />;
+  if (r.kind === "scores") {
+    return (
+      <div className="crt">
+        <LeaderboardPage enabled={onlineEnabled} onMenu={() => go("")} />
+      </div>
+    );
+  }
   return <Menu file={file} />;
 }
 
@@ -100,6 +111,7 @@ function Menu({ file }: { file: ScenarioFile }) {
         onNew={() => startNewGame(file)}
         onResume={() => current && go(`?oyun=${current}`)}
         onMultiplayer={() => go("?mp")}
+        onScores={() => go("?skor")}
       />
     </div>
   );
@@ -219,6 +231,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           result={result}
           cfg={cfg}
           share={shareText({ result, rounds: p.state.rounds, threshold: cfg.roundSquareThreshold })}
+          online={<ScoreSubmit gameKey={gameKey} mode="tek" score={result.score} />}
           actions={
             <>
               <button className="btn" onClick={onNew}>
