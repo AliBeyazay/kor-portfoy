@@ -49,6 +49,7 @@ import {
   WhiteHouse,
 } from "./pixel";
 import { useInstall } from "./install";
+import { AccountChip } from "./online";
 import { RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
@@ -288,6 +289,7 @@ export function MenuScreen(props: {
   onNew: () => void;
   onResume: () => void;
   onMultiplayer: () => void;
+  onScores: () => void;
 }) {
   const [overlay, setOverlay] = useState<null | "howTo" | "install">(null);
   const install = useInstall();
@@ -303,6 +305,9 @@ export function MenuScreen(props: {
   return (
     <div className="screen">
       <SceneBackdrop />
+      <div className="menu-account">
+        <AccountChip />
+      </div>
       <div className="scene-content menu-title" style={{ gap: 6, marginTop: "2dvh" }}>
         <div className="menu-hero">
           <DancingPresident className="dancer" />
@@ -316,7 +321,7 @@ export function MenuScreen(props: {
       </div>
       <div style={{ flex: "1 1 0", minHeight: 8, maxHeight: "8dvh" }} />
       <div className="scene-content" style={{ gap: 6 }}>
-        <div className="panel" style={{ paddingBottom: 4 }}>
+        <div className="panel menu-panel" style={{ paddingBottom: 4 }}>
           {props.canResume && (
             <button className="btn" onClick={props.onResume}>
               ▶ DEVAM ET
@@ -327,6 +332,9 @@ export function MenuScreen(props: {
           </button>
           <button className="btn red" onClick={props.onMultiplayer}>
             ⚔ MULTİPLAYER
+          </button>
+          <button className="btn secondary" onClick={props.onScores}>
+            🏆 SKOR TABLOSU
           </button>
           <div className="btn-row actions">
             <button className="btn secondary" onClick={() => setOverlay("howTo")}>
@@ -762,6 +770,7 @@ export function ResultScreen({
   comments,
   news,
   extra,
+  online,
   actions,
   state,
   bench,
@@ -778,6 +787,8 @@ export function ResultScreen({
   news: NewsItem[][];
   /** Skorun hemen altında gösterilir (ör. multiplayer sıralaması). */
   extra?: ReactNode;
+  /** Skorun altında tek satır: skor tablosuna gönderme (bkz. online.tsx ScoreSubmit). */
+  online?: ReactNode;
   /** Sayfa sonundaki düğmeler (yeni oyun, menü). */
   actions: ReactNode;
   state: GameState;
@@ -842,6 +853,7 @@ export function ResultScreen({
           </div>
         </div>
       </div>
+      {online}
 
       <div className="tabs" role="tablist">
         {tabs.map((t) => (
