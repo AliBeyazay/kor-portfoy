@@ -305,13 +305,6 @@ export function MenuScreen(props: {
       <SceneBackdrop />
       <div className="scene-content menu-title" style={{ gap: 6, marginTop: "2dvh" }}>
         <div className="menu-hero">
-          <img
-            className="logo-mark c"
-            src={`${import.meta.env.BASE_URL}logo.svg`}
-            alt="Başkan Dedi Ki logosu: kürsüde konuşan parodi başkan karikatürü"
-            width={104}
-            height={104}
-          />
           <DancingPresident className="dancer" />
         </div>
         <h1 className="title-xl">
