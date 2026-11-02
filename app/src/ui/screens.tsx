@@ -33,6 +33,7 @@ import {
   BULL,
   BULL_PAL,
   ClassIcon,
+  DancingPresident,
   iconKey,
   OWL,
   OWL_PAL,
@@ -303,13 +304,16 @@ export function MenuScreen(props: {
     <div className="screen">
       <SceneBackdrop />
       <div className="scene-content menu-title" style={{ gap: 6, marginTop: "2dvh" }}>
-        <img
-          className="logo-mark c"
-          src={`${import.meta.env.BASE_URL}logo.svg`}
-          alt="Başkan Dedi Ki logosu: kürsüde konuşan parodi başkan karikatürü"
-          width={104}
-          height={104}
-        />
+        <div className="menu-hero">
+          <img
+            className="logo-mark c"
+            src={`${import.meta.env.BASE_URL}logo.svg`}
+            alt="Başkan Dedi Ki logosu: kürsüde konuşan parodi başkan karikatürü"
+            width={104}
+            height={104}
+          />
+          <DancingPresident className="dancer" />
+        </div>
         <h1 className="title-xl">
           BAŞKAN
           <br />
