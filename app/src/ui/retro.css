@@ -423,6 +423,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Menü */
 .logo-mark.c { width: clamp(56px, 11dvh, 104px); height: auto; }
+/* Menü: logo ve yanında dans eden Başkan */
+.menu-hero { display: flex; justify-content: center; align-items: flex-end; gap: 14px; }
+.menu-hero .logo-mark { margin: 0 0 6px; }
+.dancer { height: clamp(56px, 11dvh, 104px); width: auto; margin-bottom: 6px; filter: drop-shadow(4px 4px 0 #000); }
 .menu-title .title-xl { font-size: clamp(36px, min(13vw, 7.5dvh), 64px); }
 .menu-title .title-sub { font-size: 20px; }
 .overlay { position: absolute; inset: 0; z-index: 20; background: rgba(5, 5, 16, .82); display: flex; flex-direction: column; padding: 16px 10px; }
