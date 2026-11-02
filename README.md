@@ -140,9 +140,9 @@ Bir oyun 16 tur sürer, her tur 5 işlem günüdür; toplam 80 işlem günü, ya
 
 ## Logo
 
-8-bit, 32×32 piksel parodi başkan karikatürü. Kaynak `app/src/ui/logoArt.ts`, üretim komutu `npm run logo`. Komut `public/logo.svg` ve `public/favicon.svg` dosyalarını yazar; bu dosyaların kaynakla güncel olup olmadığını bir test kontrol eder. Gerçek bir kişinin karikatürü olduğu için logo yalnızca ücretsiz, parodi amaçlı bu oyun için uygundur. Ticari bir ürüne dönüşürse değiştirilmesi önerilir.
+8-bit, 32×32 piksel parodi başkan karikatürü. Kaynak `app/src/ui/logoArt.ts`, üretim komutu `npm run logo`. Komut `public/logo.svg` dosyasını yazar; dosyanın kaynakla güncel olup olmadığını bir test kontrol eder. Gerçek bir kişinin karikatürü olduğu için logo yalnızca ücretsiz, parodi amaçlı bu oyun için uygundur. Ticari bir ürüne dönüşürse değiştirilmesi önerilir.
 
-Aynı komut telefona yükleme için gereken PNG ikonları da üretir: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (Android'in yuvarlak/kare kırpması için kenarsız ve boşluklu) ve `apple-touch-icon.png` (iPhone).
+**Uygulama ikonu ve açılış:** İkonlar menüdeki dans eden Başkan'dan üretilir (kaynak `app/src/ui/danceArt.ts`, aynı `npm run logo` komutu): `favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (Android'in yuvarlak/kare kırpması için boşluklu) ve `apple-touch-icon.png` (iPhone). İkonların arka planı manifest'teki `background_color` ile aynıdır; Android uygulamayı açarken ikonu bu renk üzerinde gösterdiği için ayrı bir kare görünmez. Android'in bu açılış ekranı hareket edemez, bu yüzden ikon tek bir dans pozudur. Ardından oyun yüklenirken `index.html` içindeki ekranda hareketli `dance.svg` (4 kare) oynar.
 
 ## Telefona yükleme (PWA)
 

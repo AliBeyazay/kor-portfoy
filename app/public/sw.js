@@ -1,8 +1,9 @@
 // Başkan Dedi Ki service worker: uygulamayı yüklenebilir yapar ve tek oyunculu modu çevrimdışı çalıştırır.
 // Sayfa (navigasyon) önce ağdan, yoksa önbellekten; derlenmiş dosyalar önce önbellekten gelir.
 // Başka sitelere giden istekler (PeerJS eşleştirme sunucusu) ve version.json önbelleğe alınmaz.
-const CACHE = "bdk-v1";
-const CORE = ["./", "./manifest.webmanifest", "./logo.svg", "./favicon.svg", "./icon-192.png"];
+// Sürüm artınca eski önbellek (ör. eski ikonlar) silinir
+const CACHE = "bdk-v2";
+const CORE = ["./", "./manifest.webmanifest", "./favicon.svg", "./dance.svg", "./icon-192.png"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

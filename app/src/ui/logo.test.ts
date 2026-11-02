@@ -13,11 +13,9 @@ describe("logo", () => {
     });
   });
 
-  it("public/ altındaki logo ve favicon güncel (npm run logo)", () => {
+  it("public/logo.svg güncel (npm run logo)", () => {
     const svg = buildLogoSvg();
-    for (const name of ["logo.svg", "favicon.svg"]) {
-      expect(readFileSync(join(__dirname, "../../public", name), "utf8")).toBe(svg);
-    }
+    expect(readFileSync(join(__dirname, "../../public/logo.svg"), "utf8")).toBe(svg);
     expect(svg.length).toBeLessThan(20000);
   });
 });

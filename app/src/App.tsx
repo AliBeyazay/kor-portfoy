@@ -18,6 +18,7 @@ import { AllocateScreen, ChapterCard, InaugurationScreen, MenuScreen, NewsScreen
 import { freshGame, rememberPlayed } from "./ui/newGame";
 import { onlineEnabled } from "./online/config";
 import { LeaderboardPage, ScoreSubmit } from "./ui/online";
+import { DancingPresident } from "./ui/pixel";
 import { GameMenu } from "./ui/settings";
 import { sceneOrder } from "./ui/scenes";
 import { useGameSetup } from "./ui/useGameSetup";
@@ -65,7 +66,16 @@ export default function App() {
   }, []);
 
   if (error) return <Shell><p className="center down">{error}</p></Shell>;
-  if (!file) return <Shell><p className="center blink" style={{ marginTop: "40vh" }}>YÜKLENİYOR...</p></Shell>;
+  if (!file) {
+    return (
+      <Shell>
+        <div className="boot-screen">
+          <DancingPresident className="dancer" />
+          <p className="center blink">YÜKLENİYOR...</p>
+        </div>
+      </Shell>
+    );
+  }
   return <Router file={file} />;
 }
 
