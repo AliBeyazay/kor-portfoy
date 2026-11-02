@@ -1,9 +1,11 @@
-// Logo, favicon ve uygulama ikonlarını src/ui/logoArt.ts'ten üretir: npm run logo
+// Logo (src/ui/logoArt.ts) ile favicon, uygulama ikonları ve açılış animasyonunu
+// (dans eden Başkan, src/ui/danceArt.ts) üretir: npm run logo
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
-import { buildLogoPixels, buildLogoSvg, LOGO_BG, LOGO_SIZE } from "../src/ui/logoArt.ts";
+import { DANCE_FRAMES, DANCE_H, DANCE_ICON, DANCE_PAL, DANCE_W } from "../src/ui/danceArt.ts";
+import { buildLogoSvg } from "../src/ui/logoArt.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = (name, data) => {
@@ -11,9 +13,7 @@ const out = (name, data) => {
   console.log(`public/${name} yazıldı (${data.length} bayt)`);
 };
 
-const svg = buildLogoSvg();
-out("logo.svg", svg);
-out("favicon.svg", svg);
+out("logo.svg", buildLogoSvg());
 
 /* ---------- Bağımlılıksız PNG kodlayıcı (RGB, filtre yok) ---------- */
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
@@ -59,23 +59,79 @@ function png(size, pixelAt) {
   ]);
 }
 
-const bg = [parseInt(LOGO_BG.slice(1, 3), 16), parseInt(LOGO_BG.slice(3, 5), 16), parseInt(LOGO_BG.slice(5, 7), 16)];
+const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 
-/** Logoyu `size` boyutlu karede, kenarlarda `pad` piksel boşlukla en yakın komşu ölçekleyerek çizer. */
-function icon(size, padRatio, border) {
-  const grid = buildLogoPixels(border);
-  const inner = Math.floor((size * (1 - 2 * padRatio)) / LOGO_SIZE) * LOGO_SIZE;
+/* ---------- Uygulama ikonları: dans eden Başkan ----------
+ * Android, uygulama açılırken ikonu manifest'teki background_color üzerinde gösterir.
+ * Arka plan aynı renk olsun ki açılış ekranında ayrı bir kare görünmesin. */
+const APP_BG = "#0b0b1e"; // manifest.webmanifest background_color ile aynı
+const GRID = 28; // figür (24×20) bu karenin ortasına konur
+
+function danceGrid(map) {
+  const grid = Array.from({ length: GRID }, () => Array.from({ length: GRID }, () => rgb(APP_BG)));
+  const ox = Math.floor((GRID - DANCE_W) / 2);
+  const oy = Math.floor((GRID - DANCE_H) / 2);
+  map.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const c = DANCE_PAL[row[x]];
+      if (c) grid[oy + y][ox + x] = rgb(c);
+    }
+  });
+  return grid;
+}
+
+/** Figürü `size` boyutlu karede, kenarlarda `padRatio` oranında boşlukla en yakın komşu ölçekleyerek çizer. */
+function icon(size, padRatio) {
+  const grid = danceGrid(DANCE_ICON);
+  const inner = Math.floor((size * (1 - 2 * padRatio)) / GRID) * GRID;
   const off = Math.floor((size - inner) / 2);
-  const scale = inner / LOGO_SIZE;
+  const scale = inner / GRID;
+  const bg = rgb(APP_BG);
   return png(size, (x, y) => {
     const gx = Math.floor((x - off) / scale);
     const gy = Math.floor((y - off) / scale);
-    return gx >= 0 && gy >= 0 && gx < LOGO_SIZE && gy < LOGO_SIZE ? grid[gy][gx] : bg;
+    return gx >= 0 && gy >= 0 && gx < GRID && gy < GRID ? grid[gy][gx] : bg;
   });
 }
 
-out("icon-192.png", icon(192, 0, true));
-out("icon-512.png", icon(512, 0, true));
-// Maskelenebilir ikon: Android ikonu daire/kare kırpabilir; logo güvenli bölgede kalsın diye kenar boşluklu
-out("icon-maskable-512.png", icon(512, 0.12, false));
-out("apple-touch-icon.png", icon(180, 0.06, false));
+out("icon-192.png", icon(192, 0));
+out("icon-512.png", icon(512, 0));
+// Maskelenebilir ikon: Android ikonu daire/kare kırpabilir; figür güvenli bölgede kalsın diye kenar boşluklu
+out("icon-maskable-512.png", icon(512, 0.1));
+out("apple-touch-icon.png", icon(180, 0.04));
+
+/** Kare piksel haritasını SVG dikdörtgenlerine çevirir (aynı renkteki yan yana pikseller birleşir). */
+function svgRects(map, ox, oy) {
+  const parts = [];
+  map.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = DANCE_PAL[row[x]];
+      let end = x + 1;
+      while (end < row.length && row[end] === row[x]) end++;
+      if (c) parts.push(`<rect x="${ox + x}" y="${oy + y}" width="${end - x + 0.02}" height="1.02" fill="${c}"/>`);
+      x = end;
+    }
+  });
+  return parts.join("");
+}
+
+const ox = Math.floor((GRID - DANCE_W) / 2);
+const oy = Math.floor((GRID - DANCE_H) / 2);
+out(
+  "favicon.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${GRID} ${GRID}" width="256" height="256" shape-rendering="crispEdges">` +
+    `<title>Başkan Dedi Ki</title><rect width="${GRID}" height="${GRID}" rx="3" fill="${APP_BG}"/>${svgRects(DANCE_ICON, ox, oy)}</svg>\n`,
+);
+
+/* Açılış animasyonu (index.html, uygulama yüklenirken): 4 kare, her biri sırayla görünür. */
+const FRAME_S = 0.26;
+const total = (FRAME_S * DANCE_FRAMES.length).toFixed(2);
+const frames = DANCE_FRAMES.map((m, i) => `<g style="animation-delay:-${(total - i * FRAME_S).toFixed(2)}s">${svgRects(m, 0, 0)}</g>`).join("");
+out(
+  "dance.svg",
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${DANCE_W} ${DANCE_H}" width="${DANCE_W * 6}" height="${DANCE_H * 6}" shape-rendering="crispEdges">` +
+    `<title>Dans eden Başkan (parodi)</title>` +
+    `<style>g{opacity:0;animation:f ${total}s steps(1,end) infinite}@keyframes f{0%{opacity:1}${100 / DANCE_FRAMES.length}%{opacity:0}}` +
+    `@media (prefers-reduced-motion:reduce){g{animation:none}g:first-of-type{opacity:1}}</style>${frames}</svg>\n`,
+);
