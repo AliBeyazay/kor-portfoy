@@ -1,77 +1,77 @@
 {
- "asOf": "2026-10-30",
+ "asOf": "2026-11-02",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10759.599609,
-   "change": -0.036344,
+   "value": 10961.700195,
+   "change": 0.018783,
    "unit": "",
    "decimals": 0,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 755.719971,
-   "change": -0.017729,
+   "value": 752.099976,
+   "change": -0.00479,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6260.455839,
-   "change": -0.030668,
+   "value": 6339.809208,
+   "change": 0.012675,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   },
   {
    "label": "DOLAR",
-   "value": 49.942791,
-   "change": 0.002274,
+   "value": 49.9907,
+   "change": 0.000498,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-03"
   },
   {
    "label": "EURO",
-   "value": 55.856941,
-   "change": 0.003033,
+   "value": 55.925701,
+   "change": 0.002834,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-03"
   },
   {
    "label": "BRENT PETROL",
-   "value": 113.43,
-   "change": -0.012622,
+   "value": 104.800003,
+   "change": -0.109147,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   },
   {
    "label": "BITCOIN",
-   "value": 78026.96875,
-   "change": 0.007648,
+   "value": 76651.382812,
+   "change": -0.02041,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-11-01"
+   "date": "2026-11-03"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 81.839996,
-   "change": 0.004295,
+   "value": 81.730003,
+   "change": -0.001344,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.889999,
-   "change": -0.010306,
+   "value": 26.799999,
+   "change": -0.003347,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-10-30"
+   "date": "2026-11-02"
   }
  ]
 }
