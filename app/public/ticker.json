@@ -1,77 +1,77 @@
 {
- "asOf": "2026-11-03",
+ "asOf": "2026-11-04",
  "items": [
   {
    "label": "BIST 100",
-   "value": 11023.599609,
-   "change": 0.005647,
+   "value": 11478.099609,
+   "change": 0.04123,
    "unit": "",
    "decimals": 0,
-   "date": "2026-11-03"
+   "date": "2026-11-04"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 754.349976,
-   "change": 0.002992,
+   "value": 766.809998,
+   "change": 0.016518,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-03"
+   "date": "2026-11-04"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6353.14199,
-   "change": -0.003728,
+   "value": 6649.808987,
+   "change": 0.05007,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-11-03"
+   "date": "2026-11-04"
   },
   {
    "label": "DOLAR",
-   "value": 50.015808,
-   "change": 0.00057,
+   "value": 50.0256,
+   "change": 0.000308,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-04"
+   "date": "2026-11-05"
   },
   {
    "label": "EURO",
-   "value": 56.2952,
-   "change": 0.00581,
+   "value": 56.415939,
+   "change": 0.006043,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-04"
+   "date": "2026-11-05"
   },
   {
    "label": "BRENT PETROL",
-   "value": 103.040001,
-   "change": -0.016512,
+   "value": 94.209999,
+   "change": -0.090637,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-03"
-  },
-  {
-   "label": "BITCOIN",
-   "value": 76647.46875,
-   "change": -0.000389,
-   "unit": "$",
-   "decimals": 0,
    "date": "2026-11-04"
   },
   {
+   "label": "BITCOIN",
+   "value": 80543.617188,
+   "change": 0.041355,
+   "unit": "$",
+   "decimals": 0,
+   "date": "2026-11-05"
+  },
+  {
    "label": "ABD TAHVİL (TLT)",
-   "value": 81.110001,
-   "change": -0.007586,
+   "value": 81.760002,
+   "change": 0.008014,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-03"
+   "date": "2026-11-04"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.52,
-   "change": -0.010448,
+   "value": 26.450001,
+   "change": -0.002639,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-03"
+   "date": "2026-11-04"
   }
  ]
 }
