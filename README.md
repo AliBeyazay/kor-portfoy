@@ -220,6 +220,7 @@ Sunucu yok. Bağlantı tarayıcıdan tarayıcıya kurulur (WebRTC, `peerjs`).
 
 ## Yayın (Vercel)
 
+- **Adres:** https://the-president-says.vercel.app (Vercel projesi `the-president-says`). Eski adres kor-portfoy.vercel.app kalıcı olarak (308) yeni adrese yönlenir; yeni adres Firebase'de izinli alan adı olarak ekli.
 - **Proje ayarları:** Vercel projesinin kök dizini `app/`, framework Vite, derleme `npm run build`, çıktı `dist`.
 - **Otomatik yayın:** GitHub'a her push'ta otomatik yayınlanır.
 - **Veri koşulları:** Oyundaki fiyat verisi Yahoo Finance'ten gelir ve Yahoo yalnızca kişisel kullanıma izin verir. Herkese açık yayın bu koşullarla çelişir; bu risk proje sahibince kabul edildi. Ayrıntılar `docs/DATA_SOURCES.md` içinde.
