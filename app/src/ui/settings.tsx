@@ -14,7 +14,7 @@ export function RulesList() {
   return (
     <ul className="menu small">
       <li>{t("7–8 varlık var, her biri farklı türden: BIST (Borsa İstanbul), ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol, Emtia (tarım/gıda).")}</li>
-      <li>{t("Türleri görürsün; tam olarak hangi varlık olduğu ve hangi tarihler olduğu oyun sonunda açıklanır.")}</li>
+      <li>{t("Varlıkları türleriyle görürsün (ör. ABD Borsası, Altın); hangi tarihlerin oynandığı oyun sonunda açıklanır.")}</li>
       <li>{t("100.000 sanal TL'yi varlıklar ve nakit arasında %5'lik adımlarla dağıt.")}</li>
       <li>{t("Oyun, göreve başlayan Başkan'ın (parodi) açılış konuşmasıyla başlar.")}</li>
       <li>{t("16 tur oynanır, her tur 5 işlem günü ilerler. Her turda yeniden dağıtabilirsin.")}</li>

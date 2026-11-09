@@ -2,7 +2,7 @@
 
 (Çalışma adı: Kör Portföy. Repo, Vercel projesi ve iç kimlikler bu adla kaldı.)
 
-8-bit görünümlü, eğitim amaçlı yatırım oyunu. Her oyun havuzdan rastgele bir geçmiş dönem açar; kurgusal başkan açıklamaları fiyatları değiştirir. Varlıkların tam kimliği ve dönem oyun sonunda açıklanır. Tek başına ya da odada arkadaşlarla oynanır. Yatırım tavsiyesi içermez.
+8-bit görünümlü, eğitim amaçlı yatırım oyunu. Her oyun havuzdan rastgele bir geçmiş dönem açar; kurgusal başkan açıklamaları fiyatları değiştirir. Varlıklar yalnızca türleriyle (ABD Borsası, Altın…) görünür; oynanan dönem oyun sonunda açıklanır. Tek başına ya da odada arkadaşlarla oynanır. Yatırım tavsiyesi içermez.
 
 ```
 pipeline/   Python: veri çekme, takvim hizalama, senaryo havuzu (çevrimdışı)
@@ -90,7 +90,7 @@ Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmay
 
 Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 8 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 7 varlık. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI), Emtia. **Emtia** tarım/gıda sepetidir (Invesco DB Agriculture Fund, DBA: buğday, mısır, soya, şeker, kahve, kakao, hayvancılık); gıda fiyatları artınca Emtia artar. İşlem maliyeti diğer ABD fonlarıyla aynı varsayılır.
 
-Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokunulmayan varlığın ağırlığı fiyatla kayar (ör. %62,2); ilk +/− dokunuşu en yakın %5 katına atlar. Kod: `app/src/engine/weights.ts`. Tam kimlik (isim, sembol) ve tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
+Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokunulmayan varlığın ağırlığı fiyatla kayar (ör. %62,2); ilk +/− dokunuşu en yakın %5 katına atlar. Kod: `app/src/engine/weights.ts`. Gerçek varlığın adı ve sembolü oyuncuya hiç gösterilmez; tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
 
 ## Başkan açıklamaları (kurgusal)
 
@@ -178,7 +178,7 @@ Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür 
 - **Dağılım:** Her varlık tek satır: tür ikonu, ad, son 5 günlük değişim, −/%/+ düğmeleri. Satıra dokununca kaydırıcı ve varlık açıklaması açılır, grafikte o varlığın çizgisi vurgulanır. Grafik lejantı yalnızca tür ikonlarından oluşur.
 - **Oynatma:** Grafik, portföy değeri ve tur sonucu (sen, benchmark, maliyet) tek ekranda. Multiplayer'da altına tur sıralaması eklenir.
 - **Son dakika:** Başkan ve konuşma balonu yan yana, altında piyasa yorumu ve dünya gündemi.
-- **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, PERDE (gerçek varlıklar ve tarihler), BAŞKAN (açıklamalar ◀ ▶ ile tek tek), NOT, PAYLAŞ. Yeni oyun ve menü düğmeleri hep altta durur.
+- **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, PERDE (tarihler; varlık türlerinin oyundaki ve gerçekteki getirisi), BAŞKAN (açıklamalar ◀ ▶ ile tek tek), NOT, PAYLAŞ. Yeni oyun ve menü düğmeleri hep altta durur.
 - **Nasıl oynanır** ve **yükleme talimatı** menünün üstünde pencere olarak açılır.
 - Kısa ekranlarda (yükseklik ≤ 640 px) yazılar ve düğmeler küçülür. Çok küçük ekranlarda veya yatay telefonda bir bölüm sığmazsa ekranın tamamı değil, yalnızca o bölüm kendi içinde kayar.
 - 375×667 (iPhone SE/8) ve 360×600 (tarayıcı çubukları açıkken küçük Android) boyutlarında 7 varlıklı senaryo ve multiplayer ekranlarıyla denendi.

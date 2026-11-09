@@ -831,7 +831,6 @@ export function ResultScreen({
   ];
   const [tab, setTab] = useState<ResultTab>(extra ? "sira" : "karne");
   const [shockPage, setShockPage] = useState(0);
-  const sources = [...new Set(s.reveal.assets.map((a) => a.source))];
 
   return (
     <div className="screen">
@@ -910,18 +909,17 @@ export function ResultScreen({
               <span className="muted">{t("VARLIK")}</span>
               <span className="muted">{t("OYUNDA")}</span>
               <span className="muted">{t("GERÇEKTE")}</span>
-              {s.reveal.assets.map((a, i) => {
+              {/* Gerçek varlık adları (ör. Microsoft) gösterilmez: oyunda görülen türler kalır */}
+              {s.assets.map((a, i) => {
                 const game = indexed[i][last] / indexed[i][t0] - 1;
                 const real = realIndexed[i][last] / realIndexed[i][t0] - 1;
                 return (
                   <Fragment key={a.slot}>
                     <span className="ico">
-                      <span className="swatch" style={{ background: assetColor(iconKey(s.assets[i]), i) }} />
-                      <ClassIcon assetClass={iconKey(s.assets[i])} scale={2} />
+                      <span className="swatch" style={{ background: assetColor(iconKey(a), i) }} />
+                      <ClassIcon assetClass={iconKey(a)} scale={2} />
                     </span>
-                    <span className="name" title={a.name}>
-                      {a.name}
-                    </span>
+                    <span className="name">{a.label}</span>
                     <span className={game >= 0 ? "up" : "down"}>{trSignedPct(game)}</span>
                     <span className={real >= 0 ? "up" : "down"}>{trSignedPct(real)}</span>
                   </Fragment>
@@ -930,8 +928,7 @@ export function ResultScreen({
             </div>
             <div className="muted" style={{ fontSize: 13 }}>
               {t(
-                "Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: {sources}; politika faizi TCMB. Fiyatlar günlük kapanıştır; piyasaların kapanış saatleri farklıdır.",
-                { sources: sources.join(", ") },
+                "Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: Yahoo Finance; politika faizi TCMB. Fiyatlar günlük kapanıştır; piyasaların kapanış saatleri farklıdır.",
               )}
             </div>
           </div>
