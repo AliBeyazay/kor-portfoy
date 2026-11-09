@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { ClassIcon } from "./pixel";
+import { pctOf, trNumber } from "../engine";
+import { t } from "../i18n";
 
 /**
  * Her varlık türü kendi rengine benzer bir renkle çizilir (anahtar: pixel.tsx `iconKey`).
@@ -41,7 +43,7 @@ function niceTicks(lo: number, hi: number): number[] {
 /** 100'e normalize değeri başlangıca göre yüzde değişim olarak yazar: 120 → "+%20". */
 function pctTick(v: number) {
   const d = Math.round(v - 100);
-  return d === 0 ? "%0" : `${d > 0 ? "+" : "−"}%${Math.abs(d)}`;
+  return d === 0 ? pctOf(0) : `${d > 0 ? "+" : "−"}${pctOf(Math.abs(d))}`;
 }
 
 interface PriceChartProps {
@@ -99,7 +101,7 @@ export function PriceChart({
               key={k}
               className={`legend-icon ${focus === k ? "on" : ""}`}
               onClick={() => setFocus(focus === k ? null : k)}
-              aria-label={`${labels?.[k] ?? k} çizgisini vurgula`}
+              aria-label={t("{asset} çizgisini vurgula", { asset: labels?.[k] ?? k })}
               aria-pressed={focus === k}
               style={{ borderBottomColor: colors[k] }}
             >
@@ -129,7 +131,7 @@ export function PriceChart({
         ))}
       </div>
       <Chart series={series} t0={t0} upto={upto} total={total} roundDays={roundDays} rounds={rounds} focus={focus} colors={colors} height={height} />
-      <div className="small muted center">TL bazında, oyun başına göre değişim · sarı çizgiler = tur başları</div>
+      <div className="small muted center">{t("TL bazında, oyun başına göre değişim · sarı çizgiler = tur başları")}</div>
     </div>
   );
 }
@@ -168,10 +170,10 @@ function Chart({
   // Eksen: geçmişin başı, ilk tur, ortadaki tur ve son gün (G0 gibi kodlar yerine okunur adlar)
   const mid = t0 + Math.floor(rounds / 2) * roundDays;
   const labels = new Map<number, string>([
-    [0, "Geçmiş"],
-    [t0, "Tur 1"],
-    [mid, `Tur ${Math.floor(rounds / 2) + 1}`],
-    [total - 1, "Son"],
+    [0, t("Geçmiş")],
+    [t0, t("Tur {n}", { n: 1 })],
+    [mid, t("Tur {n}", { n: Math.floor(rounds / 2) + 1 })],
+    [total - 1, t("Son")],
   ]);
   return (
     <>
@@ -216,7 +218,7 @@ function Chart({
 }
 
 function formatIdx(v: number) {
-  return v.toFixed(1).replace(".", ",");
+  return trNumber(v, 1);
 }
 
 /** Portföy ve benchmark değer grafiği (oyun günleri). */
@@ -242,9 +244,9 @@ export function ValueChart({
   const rounds = Math.round(total / roundDays);
   const half = Math.floor(rounds / 2);
   const labels = new Map<number, string>([
-    [0, "Başla"],
-    [half * roundDays, `Tur ${half + 1}`],
-    [total, "Son"],
+    [0, t("Başla")],
+    [half * roundDays, t("Tur {n}", { n: half + 1 })],
+    [total, t("Son")],
   ]);
   return (
     <ResponsiveContainer width="100%" height={height}>

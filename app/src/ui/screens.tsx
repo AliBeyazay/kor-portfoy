@@ -10,6 +10,7 @@ import {
   WEIGHT_STEP,
   tlIndexed,
   tlPrices,
+  pctOf,
   trNumber,
   trPct,
   trSignedPct,
@@ -50,11 +51,11 @@ import {
 } from "./pixel";
 import { useInstall } from "./install";
 import { AccountChip } from "./online";
-import { RulesList } from "./settings";
+import { LangSwitch, RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
-
-export const PARODY_NOTE = "Kurgusal parodi açıklama · gerçek bir beyan değildir";
+import { commentText, fmtDate } from "./content";
+import { getLang, t, tc } from "../i18n";
 
 /** Akan yazının hızı (piksel/saniye). */
 const STRIP_SPEED = 45;
@@ -68,7 +69,7 @@ function NewsStrip({ shock }: { shock?: Shock }) {
   const box = useRef<HTMLSpanElement>(null);
   const track = useRef<HTMLSpanElement>(null);
   const [scroll, setScroll] = useState(false);
-  const text = shock ? `Başkan: "${shock.text}"` : "";
+  const text = shock ? t('Başkan: "{text}"', { text: tc(shock.text) }) : "";
 
   // Yazı kutuya sığmıyorsa: iki kopya yan yana, ilk kopyanın genişliği kadar kayıp başa döner (kesintisiz)
   useLayoutEffect(() => {
@@ -87,8 +88,8 @@ function NewsStrip({ shock }: { shock?: Shock }) {
 
   if (!shock) return null;
   return (
-    <div className={`news-strip one strip ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={shock.text}>
-      <b>SON AÇIKLAMA</b>
+    <div className={`news-strip one strip ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)} title={tc(shock.text)}>
+      <b>{t("SON AÇIKLAMA")}</b>
       <span className="strip-sep"> · </span>
       {open ? (
         <span className="strip-full">{text}</span>
@@ -139,18 +140,18 @@ export function InaugurationScreen({ header, onDone }: { header?: ReactNode; onD
       <Stars />
       <div className="scene-content inaug-body">
         {header}
-        <div className="breaking slim">★ YEMİN TÖRENİ ★</div>
+        <div className="breaking slim">★ {t("YEMİN TÖRENİ")} ★</div>
         <p className="center small" style={{ margin: 0 }}>
-          2024 seçimlerini kazanan Başkan göreve başladı
+          {t("2024 seçimlerini kazanan Başkan göreve başladı")}
         </p>
         <div className="news-head">
           <Sprite className={talking ? "" : "sprite"} map={open ? PRESIDENT_OPEN : PRESIDENT_CLOSED} palette={PRESIDENT_PAL} scale={5} />
           <div className="speech">
-            <Typewriter text={`"${INAUGURATION_SPEECH}"`} speed={35} />
+            <Typewriter text={`"${t(INAUGURATION_SPEECH)}"`} speed={35} />
           </div>
         </div>
         <p className="small center" style={{ margin: "0 auto", fontSize: 14, background: "rgba(0,0,0,.6)", padding: "1px 6px" }}>
-          Kurgusal parodi konuşma · gerçek bir beyan değildir
+          {t("Kurgusal parodi konuşma · gerçek bir beyan değildir")}
         </p>
         {/* Konuşmayla alttaki yazı arasındaki boş alanı Beyaz Saray doldurur */}
         <div className="wh-slot">
@@ -168,7 +169,7 @@ export function InaugurationScreen({ header, onDone }: { header?: ReactNode; onD
             onDone();
           }}
         >
-          ▶ OYUNA BAŞLA
+          ▶ {t("OYUNA BAŞLA")}
           <span className="key short-hide">ENTER</span>
         </button>
       </div>
@@ -218,54 +219,47 @@ export function NewsScreen({
   return (
     <div className="screen">
       {header}
-      <div className="breaking slim">● SON DAKİKA ●</div>
+      <div className="breaking slim">● {t("SON DAKİKA")} ●</div>
       <div className="news-head">
         <Sprite className={talking ? "" : "sprite"} map={open ? PRESIDENT_OPEN : PRESIDENT_CLOSED} palette={PRESIDENT_PAL} scale={5} />
         <div className="speech">
-          <Typewriter text={`"${shock.text}"`} speed={35} />
+          <Typewriter text={`"${tc(shock.text)}"`} speed={35} />
         </div>
       </div>
       <p className="small muted center" style={{ margin: 0, fontSize: 14 }}>
-        Kurgusal parodi · gerçek beyan değildir · {shock.afterRound}/{rounds - 1}
+        {t("Kurgusal parodi · gerçek beyan değildir")} · {shock.afterRound}/{rounds - 1}
       </p>
       <div className="panel grow news-panel">
-        <h2 className="h2">PİYASA YORUMU</h2>
+        <h2 className="h2">{t("PİYASA YORUMU")}</h2>
         {comments.map((c, i) => (
           <div key={i} className={`comment c ${c.contrarian ? "contra" : ""}`}>
-            <span className="firm">{c.firm}:</span>"{c.text}"
+            <span className="firm">{tc(c.firm)}:</span>"{commentText(c)}"
           </div>
         ))}
-        <h2 className="h2 world-title">DÜNYA GÜNDEMİ</h2>
+        <h2 className="h2 world-title">{t("DÜNYA GÜNDEMİ")}</h2>
         {news.map((h) => (
           <div key={h.text} className="headline">
-            <span className="region">{h.region}</span> {h.text}
+            <span className="region">{tc(h.region)}</span> {tc(h.text)}
           </div>
         ))}
-        <p className="small muted news-note">
-          Kurum ve haberler kurgusal; haberler de fiyatı etkiler.
-        </p>
+        <p className="small muted news-note">{t("Kurum ve haberler kurgusal; haberler de fiyatı etkiler.")}</p>
       </div>
       <p className="small center" style={{ margin: 0 }}>
-        Piyasanın tepkisi: <b style={{ color: "var(--yellow)" }}>TUR {shock.afterRound + 1}</b> · dağılımını gözden geçir!
+        {t("Piyasanın tepkisi:")} <b style={{ color: "var(--yellow)" }}>{t("TUR {n}", { n: shock.afterRound + 1 })}</b> ·{" "}
+        {t("dağılımını gözden geçir!")}
       </p>
       <button className="btn red" onClick={onDone}>
-        ▶ DAĞILIMA GEÇ
+        ▶ {t("DAĞILIMA GEÇ")}
         <span className="key">ENTER</span>
       </button>
     </div>
   );
 }
 
-const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-function trDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${AYLAR[m - 1]} ${y}`;
-}
-
 export function Disclaimer() {
   return (
     <p className="disclaimer">
-      Bu bir eğitim oyunudur, yatırım tavsiyesi içermez. Geçmiş performans gelecekteki sonuçların göstergesi değildir.
+      {t("Bu bir eğitim oyunudur, yatırım tavsiyesi içermez. Geçmiş performans gelecekteki sonuçların göstergesi değildir.")}
     </p>
   );
 }
@@ -305,6 +299,9 @@ export function MenuScreen(props: {
   return (
     <div className="screen">
       <SceneBackdrop />
+      <div className="menu-lang">
+        <LangSwitch />
+      </div>
       <div className="menu-account">
         <AccountChip />
       </div>
@@ -312,47 +309,53 @@ export function MenuScreen(props: {
         <div className="menu-hero">
           <DancingPresident className="dancer" />
         </div>
-        <h1 className="title-xl">
-          BAŞKAN
-          <br />
-          DEDİ Kİ
+        <h1 className={`title-xl ${getLang() === "zh" ? "cjk" : ""}`}>
+          {/* İki satırlık başlık: çeviride satır sonu "|" ile verilir */}
+          {t("BAŞKAN|DEDİ Kİ")
+            .split("|")
+            .map((line, i) => (
+              <Fragment key={i}>
+                {i > 0 && <br />}
+                {line}
+              </Fragment>
+            ))}
         </h1>
-        <div className="title-sub">PİYASA OYUNU</div>
+        <div className="title-sub">{t("PİYASA OYUNU")}</div>
       </div>
       <div style={{ flex: "1 1 0", minHeight: 8, maxHeight: "8dvh" }} />
       <div className="scene-content" style={{ gap: 6 }}>
         <div className="panel menu-panel" style={{ paddingBottom: 4 }}>
           {props.canResume && (
             <button className="btn" onClick={props.onResume}>
-              ▶ DEVAM ET
+              ▶ {t("DEVAM ET")}
             </button>
           )}
           <button className={`btn ${props.canResume ? "secondary" : ""}`} onClick={props.onNew}>
-            ▶ NORMAL OYUN
+            ▶ {t("NORMAL OYUN")}
           </button>
           <button className="btn red" onClick={props.onMultiplayer}>
-            ⚔ MULTİPLAYER
+            ⚔ {t("MULTİPLAYER")}
           </button>
           <button className="btn secondary" onClick={props.onScores}>
-            🏆 SKOR TABLOSU
+            🏆 {t("SKOR TABLOSU")}
           </button>
           <div className="btn-row actions">
             <button className="btn secondary" onClick={() => setOverlay("howTo")}>
-              NASIL OYNANIR
+              {t("NASIL OYNANIR")}
             </button>
             {!install.installed && (
               <button className="btn secondary" onClick={() => void onInstall()}>
-                📲 TELEFONA YÜKLE
+                📲 {t("TELEFONA YÜKLE")}
               </button>
             )}
           </div>
           <div className="center small muted" style={{ marginBottom: 4 }}>
-            Oyun: {props.stats.played}
-            {props.stats.played > 0 && ` · Ortalama: ${Math.round(props.stats.avg)} · En iyi: ${props.stats.best}`}
+            {t("Oyun: {n}", { n: props.stats.played })}
+            {props.stats.played > 0 && ` · ${t("Ortalama: {n}", { n: Math.round(props.stats.avg) })} · ${t("En iyi: {n}", { n: props.stats.best })}`}
           </div>
         </div>
         <div className="center blink short-hide" style={{ fontSize: 20 }}>
-          ENTER'A BAS / DOKUN
+          {t("ENTER'A BAS / DOKUN")}
         </div>
       </div>
       <div style={{ flex: 1 }} />
@@ -363,10 +366,10 @@ export function MenuScreen(props: {
       {overlay === "howTo" && (
         <div className="overlay" onClick={close}>
           <div className="panel grow" onClick={(e) => e.stopPropagation()}>
-            <h2 className="h2">NASIL OYNANIR</h2>
+            <h2 className="h2">{t("NASIL OYNANIR")}</h2>
             <RulesList />
             <button className="btn secondary" onClick={close} style={{ marginTop: 10 }}>
-              TAMAM
+              {t("TAMAM")}
             </button>
           </div>
         </div>
@@ -374,31 +377,25 @@ export function MenuScreen(props: {
       {overlay === "install" && (
         <div className="overlay" onClick={close} style={{ justifyContent: "center" }}>
           <div className="panel" onClick={(e) => e.stopPropagation()}>
-            <h2 className="h2">📲 TELEFONA YÜKLE</h2>
+            <h2 className="h2">📲 {t("TELEFONA YÜKLE")}</h2>
             {install.ios ? (
               <ol className="small" style={{ paddingLeft: 22, margin: "8px 0" }}>
-                <li>Bu sayfayı Safari'de aç.</li>
-                <li>
-                  Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok ⬆) dokun.
-                </li>
-                <li>
-                  <b>Ana Ekrana Ekle</b>'yi seç, sonra <b>Ekle</b>.
-                </li>
+                <li>{t("Bu sayfayı Safari'de aç.")}</li>
+                <li>{t("Alttaki Paylaş düğmesine (kare ve yukarı ok ⬆) dokun.")}</li>
+                <li>{t("Ana Ekrana Ekle'yi seç, sonra Ekle.")}</li>
               </ol>
             ) : (
               <ol className="small" style={{ paddingLeft: 22, margin: "8px 0" }}>
-                <li>Tarayıcının menüsünü aç (sağ üstteki ⋮).</li>
-                <li>
-                  <b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>'yi seç.
-                </li>
-                <li>Oyun ana ekranında simge olarak görünür ve tam ekran açılır.</li>
+                <li>{t("Tarayıcının menüsünü aç (sağ üstteki ⋮).")}</li>
+                <li>{t("Uygulamayı yükle veya Ana ekrana ekle'yi seç.")}</li>
+                <li>{t("Oyun ana ekranında simge olarak görünür ve tam ekran açılır.")}</li>
               </ol>
             )}
             <p className="small muted" style={{ marginTop: 0 }}>
-              Yükleme ücretsizdir, mağaza gerekmez. Normal oyun internetsiz de çalışır; multiplayer için internet gerekir.
+              {t("Yükleme ücretsizdir, mağaza gerekmez. Normal oyun internetsiz de çalışır; multiplayer için internet gerekir.")}
             </p>
             <button className="btn secondary" onClick={close}>
-              TAMAM
+              {t("TAMAM")}
             </button>
           </div>
         </div>
@@ -419,20 +416,20 @@ export function ChapterCard({ round, rounds, scene, onDone }: { round: number; r
     return () => clearTimeout(id);
   }, [onDone]);
   useEnterKey(onDone);
-  const sub = round === 1 ? "İLK DAĞILIM" : round === rounds ? "SON TUR" : "5 İŞLEM GÜNÜ GEÇTİ";
+  const sub = round === 1 ? t("İLK DAĞILIM") : round === rounds ? t("SON TUR") : t("5 İŞLEM GÜNÜ GEÇTİ");
   return (
     <div className="screen card-screen" onClick={onDone}>
       <Scene index={scene} />
       <div className="scene-content card-title-box" style={{ marginTop: "-10vh" }}>
-        <div className="title-xl">TUR {round}</div>
+        <div className="title-xl">{t("TUR {n}", { n: round })}</div>
         <div className="title-sub">{sub}</div>
         <div className="small" style={{ marginTop: 8 }}>
           {round} / {rounds}
         </div>
       </div>
-      <div className="scene-name">📍 {SCENES[scene % SCENES.length].name}</div>
+      <div className="scene-name">📍 {t(SCENES[scene % SCENES.length].name)}</div>
       <div className="scene-content blink small" style={{ position: "absolute", bottom: 24, right: 20 }}>
-        DOKUN: GEÇ
+        {t("DOKUN: GEÇ")}
       </div>
     </div>
   );
@@ -494,11 +491,9 @@ export function AllocateScreen({
     <div className="screen">
       {header}
       <div className="topbar">
-        <h2 className="h2">
-          TUR {state.round + 1}/{s.rounds}
-        </h2>
+        <h2 className="h2">{t("TUR {n}", { n: `${state.round + 1}/${s.rounds}` })}</h2>
         <div>
-          <span className="muted small">PORTFÖY </span>
+          <span className="muted small">{t("PORTFÖY")} </span>
           <span className="val">{trTl(value)}</span>
         </div>
       </div>
@@ -535,15 +530,15 @@ export function AllocateScreen({
                   <ClassIcon assetClass={iconKey(a)} scale={2} />
                 </span>
                 <span className="lbl">{a.label}</span>
-                <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title="son 5 gün">
+                <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title={t("son 5 gün")}>
                   {trSignedPct(chg5)}
                 </span>
                 <div className="stepper" onClick={(e) => e.stopPropagation()}>
-                  <button aria-label={`${a.label} azalt`} onClick={() => set(i, stepWeight(w, -1))}>
+                  <button aria-label={t("{asset} azalt", { asset: a.label })} onClick={() => set(i, stepWeight(w, -1))}>
                     −
                   </button>
-                  <span className={`val ${held && !first ? "held" : ""}`}>%{trNumber(w, held ? 1 : 0)}</span>
-                  <button aria-label={`${a.label} artır`} onClick={() => set(i, stepWeight(w, 1))}>
+                  <span className={`val ${held && !first ? "held" : ""}`}>{pctOf(w, held ? 1 : 0)}</span>
+                  <button aria-label={t("{asset} artır", { asset: a.label })} onClick={() => set(i, stepWeight(w, 1))}>
                     +
                   </button>
                 </div>
@@ -556,18 +551,18 @@ export function AllocateScreen({
                         max={100}
                         step={WEIGHT_STEP}
                         value={Math.round(w / WEIGHT_STEP) * WEIGHT_STEP}
-                        aria-label={`${a.label} ağırlığı`}
+                        aria-label={t("{asset} ağırlığı", { asset: a.label })}
                         onChange={(e) => set(i, Number(e.target.value))}
                         style={{ width: "100%" }}
                       />
                       <div className="hint" title={a.hint}>
-                        {!first && `şu an %${trNumber(cur[i], 1)} · `}
+                        {!first && `${t("şu an {pct}", { pct: pctOf(cur[i], 1) })} · `}
                         {a.hint}
                       </div>
                     </div>
                     {!first && !held && (
-                      <button className="chip" onClick={() => setTargets((t) => t.map((x, k) => (k === i ? null : x)))}>
-                        GERİ AL
+                      <button className="chip" onClick={() => setTargets((tg) => tg.map((x, k) => (k === i ? null : x)))}>
+                        {t("GERİ AL")}
                       </button>
                     )}
                   </div>
@@ -584,21 +579,21 @@ export function AllocateScreen({
         </div>
         {sel === null && (
           <div className="muted center" style={{ fontSize: 14, marginTop: 4 }}>
-            Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu
+            {t("Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu")}
           </div>
         )}
         <div className="foot-line">
           <span>
-            Nakit (faizli) <b>%{trNumber(cash, 1)}</b>
+            {t("Nakit (faizli)")} <b>{pctOf(cash, 1)}</b>
           </span>
           <span>
-            Maliyet <b>{trTl(estimate)}</b>
+            {t("Maliyet")} <b>{trTl(estimate)}</b>
           </span>
         </div>
       </div>
 
       <button className="btn" onClick={submit}>
-        ▶ {first ? "BAŞLA" : changed ? "ONAYLA" : "DEĞİŞTİRMEDEN DEVAM"}
+        ▶ {first ? t("BAŞLA") : changed ? t("ONAYLA") : t("DEĞİŞTİRMEDEN DEVAM")}
         <span className="key short-hide">ENTER</span>
       </button>
     </div>
@@ -670,11 +665,9 @@ export function PlaybackScreen({
     <div className="screen">
       {header}
       <div className="topbar">
-        <h2 className="h2">
-          TUR {state.round}/{s.rounds}
-        </h2>
+        <h2 className="h2">{t("TUR {n}", { n: `${state.round}/${s.rounds}` })}</h2>
         <div className="day-counter" style={{ fontSize: 28 }}>
-          GÜN {day}/{s.roundDays}
+          {t("GÜN {n}", { n: `${day}/${s.roundDays}` })}
         </div>
       </div>
 
@@ -702,10 +695,11 @@ export function PlaybackScreen({
             {mood === "owl" && <Sprite className="sprite" map={OWL} palette={OWL_PAL} scale={3} />}
           </div>
           <div style={{ flex: 1 }}>
-            <div className="muted small">PORTFÖY DEĞERİ</div>
+            <div className="muted small">{t("PORTFÖY DEĞERİ")}</div>
             <div className="big-value">{trTl(v)}</div>
             <div className={`small ${dayChg > 0 ? "up" : dayChg < 0 ? "down" : "muted"}`}>
-              {day === 0 ? "işlemler yapıldı" : `bugün ${trSignedPct(dayChg, 2)}`} {mood === "bull" ? "· BOĞA!" : mood === "bear" ? "· AYI!" : ""}
+              {day === 0 ? t("işlemler yapıldı") : t("bugün {pct}", { pct: trSignedPct(dayChg, 2) })}{" "}
+              {mood === "bull" ? `· ${t("BOĞA!")}` : mood === "bear" ? `· ${t("AYI!")}` : ""}
             </div>
           </div>
           {done && <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>}
@@ -713,7 +707,7 @@ export function PlaybackScreen({
         {done && (
           <div className="round-strip" style={{ marginTop: 6 }}>
             <span className="muted">
-              bu tur sen
+              {t("bu tur sen")}
               <b className={rec.valueEnd >= rec.valueStart ? "up" : "down"}>{trSignedPct(rec.valueEnd / rec.valueStart - 1, 2)}</b>
             </span>
             <span className="muted">
@@ -721,7 +715,7 @@ export function PlaybackScreen({
               <b style={{ color: "var(--text)" }}>{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</b>
             </span>
             <span className="muted">
-              maliyet
+              {t("maliyet")}
               <b style={{ color: "var(--text)" }}>{trTl(rec.cost)}</b>
             </span>
           </div>
@@ -732,12 +726,12 @@ export function PlaybackScreen({
 
       {done ? (
         <button className="btn" onClick={onDone}>
-          ▶ {doneLabel ?? (state.finished ? "SONUÇ" : "SONRAKİ TUR")}
+          ▶ {doneLabel ?? (state.finished ? t("SONUÇ") : t("SONRAKİ TUR"))}
           <span className="key short-hide">ENTER</span>
         </button>
       ) : (
         <button className="btn secondary" onClick={skip}>
-          ▶▶ HIZLI GEÇ
+          ▶▶ {t("HIZLI GEÇ")}
         </button>
       )}
     </div>
@@ -828,12 +822,12 @@ export function ResultScreen({
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
   const r = result;
   const tabs: { id: ResultTab; label: string }[] = [
-    ...(extra ? [{ id: "sira" as const, label: "SIRA" }] : []),
-    { id: "karne", label: "KARNE" },
-    { id: "perde", label: "PERDE" },
-    { id: "baskan", label: "BAŞKAN" },
-    { id: "not", label: "NOT" },
-    { id: "paylas", label: "PAYLAŞ" },
+    ...(extra ? [{ id: "sira" as const, label: t("SIRA") }] : []),
+    { id: "karne", label: t("KARNE") },
+    { id: "perde", label: t("PERDE") },
+    { id: "baskan", label: t("BAŞKAN") },
+    { id: "not", label: t("NOT") },
+    { id: "paylas", label: t("PAYLAŞ") },
   ];
   const [tab, setTab] = useState<ResultTab>(extra ? "sira" : "karne");
   const [shockPage, setShockPage] = useState(0);
@@ -845,9 +839,9 @@ export function ResultScreen({
         <div className="score-num">{shown}</div>
         <div className="verdict">
           <div className="title-sub" style={{ fontSize: 18, textAlign: "left" }}>
-            OYUN BİTTİ
+            {t("OYUN BİTTİ")}
           </div>
-          {r.score > 100 ? "Benchmark'ı yendin!" : r.score === 100 ? "Benchmark ile başa baş." : "Benchmark önde bitirdi."}
+          {r.score > 100 ? t("Benchmark'ı yendin!") : r.score === 100 ? t("Benchmark ile başa baş.") : t("Benchmark önde bitirdi.")}
           <div className="square" style={{ fontSize: 18 }}>
             {state.rounds.map((x) => roundSquare(x, cfg.roundSquareThreshold)).join("")}
           </div>
@@ -856,9 +850,9 @@ export function ResultScreen({
       {online}
 
       <div className="tabs" role="tablist">
-        {tabs.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} className={`chip ${tab === t.id ? "on" : ""}`} onClick={() => setTab(t.id)}>
-            {t.label}
+        {tabs.map((x) => (
+          <button key={x.id} role="tab" aria-selected={tab === x.id} className={`chip ${tab === x.id ? "on" : ""}`} onClick={() => setTab(x.id)}>
+            {x.label}
           </button>
         ))}
       </div>
@@ -869,34 +863,35 @@ export function ResultScreen({
         {tab === "karne" && (
           <div className="tab-body fill-chart">
             <div className="stat-grid small">
-              <span className="k">Senin getirin (TL)</span>
+              <span className="k">{t("Senin getirin (TL)")}</span>
               <span className={`v ${r.player.totalReturn >= 0 ? "up" : "down"}`}>{trSignedPct(r.player.totalReturn)}</span>
-              <span className="k">Benchmark getirisi</span>
+              <span className="k">{t("Benchmark getirisi")}</span>
               <span className="v">{trSignedPct(r.bench.totalReturn)}</span>
-              <span className="k">Sadece nakit olsaydı</span>
+              <span className="k">{t("Sadece nakit olsaydı")}</span>
               <span className="v">{trSignedPct(r.cashReturn)}</span>
-              <span className="k">Maks. düşüş (sen / bm)</span>
+              <span className="k">{t("Maks. düşüş (sen / bm)")}</span>
               <span className="v">
                 {trPct(r.player.mdd)} / {trPct(r.bench.mdd)}
               </span>
-              <span className="k">Sharpe benzeri (sen / bm)</span>
+              <span className="k">{t("Sharpe benzeri (sen / bm)")}</span>
               <span className="v">
                 {trNumber(r.player.sharpe, 2)} / {trNumber(r.bench.sharpe, 2)}
               </span>
-              <span className="k">Ödenen işlem maliyeti</span>
+              <span className="k">{t("Ödenen işlem maliyeti")}</span>
               <span className="v">{trTl(state.totalCost)}</span>
             </div>
             <div style={{ flex: "1 1 0", minHeight: 90 }}>
               <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} roundDays={s.roundDays} height="100%" />
             </div>
             <div className="small muted center" style={{ fontSize: 14 }}>
-              sarı = sen · kesikli = benchmark
+              {t("sarı = sen · kesikli = benchmark")}
             </div>
             <details className="small" style={{ fontSize: 15 }}>
-              <summary>Skor nasıl hesaplandı?</summary>
-              Günlük getiriden o günün nakit getirisini çıkardık, ortalamasını oynaklığa böldük (Sharpe benzeri) ve maksimum düşüş ×{" "}
-              {cfg.score.kappa} ceza düştük. Aynısını eşit ağırlıklı, hiç dokunulmayan benchmark için yaptık. Skor = 100 +{" "}
-              {cfg.score.scale} × (sen − benchmark).
+              <summary>{t("Skor nasıl hesaplandı?")}</summary>
+              {t(
+                "Günlük getiriden o günün nakit getirisini çıkardık, ortalamasını oynaklığa böldük (Sharpe benzeri) ve maksimum düşüş × {kappa} ceza düştük. Aynısını eşit ağırlıklı, hiç dokunulmayan benchmark için yaptık. Skor = 100 + {scale} × (sen − benchmark).",
+                { kappa: cfg.score.kappa, scale: cfg.score.scale },
+              )}
             </details>
           </div>
         )}
@@ -904,17 +899,17 @@ export function ResultScreen({
         {tab === "perde" && (
           <div className="tab-body">
             <div>
-              {trDate(s.reveal.startDate)} – {trDate(s.reveal.endDate)}
+              {fmtDate(s.reveal.startDate)} – {fmtDate(s.reveal.endDate)}
               <div className="muted small" style={{ fontSize: 15 }}>
-                oyun {trDate(s.reveal.playStartDate)} tarihinde başladı
+                {t("oyun {date} tarihinde başladı", { date: fmtDate(s.reveal.playStartDate) })}
                 {s.meta.easyToRecognize && <span style={{ color: "var(--orange)" }}> · ★ {s.meta.famousPeriods.join(", ")}</span>}
               </div>
             </div>
             <div className="reveal-table">
               <span />
-              <span className="muted">VARLIK</span>
-              <span className="muted">OYUNDA</span>
-              <span className="muted">GERÇEKTE</span>
+              <span className="muted">{t("VARLIK")}</span>
+              <span className="muted">{t("OYUNDA")}</span>
+              <span className="muted">{t("GERÇEKTE")}</span>
               {s.reveal.assets.map((a, i) => {
                 const game = indexed[i][last] / indexed[i][t0] - 1;
                 const real = realIndexed[i][last] / realIndexed[i][t0] - 1;
@@ -934,8 +929,10 @@ export function ResultScreen({
               })}
             </div>
             <div className="muted" style={{ fontSize: 13 }}>
-              Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: {sources.join(", ")}; politika faizi TCMB. Fiyatlar günlük
-              kapanıştır; piyasaların kapanış saatleri farklıdır.
+              {t(
+                "Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: {sources}; politika faizi TCMB. Fiyatlar günlük kapanıştır; piyasaların kapanış saatleri farklıdır.",
+                { sources: sources.join(", ") },
+              )}
             </div>
           </div>
         )}
@@ -946,44 +943,44 @@ export function ResultScreen({
             const sh = shocks[k];
             const judged = shocks.flatMap((x, j) => (comments[j] ?? []).map((c) => commentWasRight(c, x))).filter((x) => x !== null);
             const ok = judged.filter(Boolean).length;
-            if (!sh) return <p className="small muted">Bu oyunda açıklama yoktu.</p>;
+            if (!sh) return <p className="small muted">{t("Bu oyunda açıklama yoktu.")}</p>;
             return (
               <div className="tab-body">
                 <div className="pager">
-                  <button className="chip" disabled={k === 0} onClick={() => setShockPage(k - 1)} aria-label="önceki açıklama">
+                  <button className="chip" disabled={k === 0} onClick={() => setShockPage(k - 1)} aria-label={t("önceki açıklama")}>
                     ◀
                   </button>
                   <span className="small">
-                    Tur {sh.afterRound} sonrası · {k + 1}/{shocks.length}
+                    {t("Tur {n} sonrası", { n: sh.afterRound })} · {k + 1}/{shocks.length}
                   </span>
-                  <button className="chip" disabled={k === shocks.length - 1} onClick={() => setShockPage(k + 1)} aria-label="sonraki açıklama">
+                  <button className="chip" disabled={k === shocks.length - 1} onClick={() => setShockPage(k + 1)} aria-label={t("sonraki açıklama")}>
                     ▶
                   </button>
                 </div>
                 <div className="speech" style={{ margin: "4px 4px 6px", fontSize: 19, minHeight: 0, padding: "6px 10px" }}>
-                  "{sh.text}"
+                  "{tc(sh.text)}"
                 </div>
-                {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>Piyasa beklenenin tersine tepki verdi!</div>}
-                <EffectRow title="Başkan" values={sh.realized} labels={s.assets.map((a) => a.label)} empty="Piyasa umursamadı." />
+                {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>{t("Piyasa beklenenin tersine tepki verdi!")}</div>}
+                <EffectRow title={t("Başkan")} values={sh.realized} labels={s.assets.map((a) => a.label)} empty={t("Piyasa umursamadı.")} />
                 <EffectRow
-                  title="Haberler"
+                  title={t("Haberler")}
                   values={s.assets.map((_, i) => (news[k] ?? []).reduce((sum, n) => sum + n.realized[i], 0))}
                   labels={s.assets.map((a) => a.label)}
-                  empty="Etkisi olmadı."
+                  empty={t("Etkisi olmadı.")}
                 />
                 <div>
                   {comments[k]?.map((c, j) => {
                     const right = commentWasRight(c, sh);
                     return (
                       <div key={j} className="small">
-                        {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {c.firm}
+                        {right === null ? "•" : right ? <span className="up">✔</span> : <span className="down">✘</span>} {tc(c.firm)}
                       </div>
                     );
                   })}
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
-                  {judged.length > 0 && `Yorumcu karnesi: ${judged.length} yorumdan ${ok} tanesi haklı çıktı. `}
-                  Açıklamalar parodi, haberler kurgu; oyun içi etkileri gerçek veriden önceliklidir.
+                  {judged.length > 0 && `${t("Yorumcu karnesi: {n} yorumdan {ok} tanesi haklı çıktı.", { n: judged.length, ok })} `}
+                  {t("Açıklamalar parodi, haberler kurgu; oyun içi etkileri gerçek veriden önceliklidir.")}
                 </div>
               </div>
             );
@@ -991,9 +988,9 @@ export function ResultScreen({
 
         {tab === "not" && (
           <div className="tab-body">
-            <h2 className="h2">DÖNEM NOTU</h2>
+            <h2 className="h2">{t("DÖNEM NOTU")}</h2>
             <Typewriter text={s.reveal.note} />
-            {!s.reveal.noteReviewed && <p className="small muted">Bu not otomatik üretildi ve henüz elle kontrol edilmedi.</p>}
+            {!s.reveal.noteReviewed && <p className="small muted">{t("Bu not otomatik üretildi ve henüz elle kontrol edilmedi.")}</p>}
           </div>
         )}
 
@@ -1002,22 +999,22 @@ export function ResultScreen({
             <div className="share-box">{share}</div>
             <div className="btn-row">
               <button className="btn" onClick={copy}>
-                {copied === "ok" ? "KOPYALANDI ✔" : "KOPYALA"}
+                {copied === "ok" ? t("KOPYALANDI ✔") : t("KOPYALA")}
               </button>
               {canShare && (
                 <button className="btn secondary" onClick={nativeShare}>
-                  PAYLAŞ
+                  {t("PAYLAŞ")}
                 </button>
               )}
             </div>
-            {copied === "fail" && <p className="small down">Panoya erişilemedi; metni seçip elle kopyalayabilirsin.</p>}
+            {copied === "fail" && <p className="small down">{t("Panoya erişilemedi; metni seçip elle kopyalayabilirsin.")}</p>}
           </div>
         )}
       </div>
 
       <div className="btn-row actions">{actions}</div>
       <p className="disclaimer" style={{ margin: 0, padding: 0, fontSize: 14 }}>
-        Eğitim oyunudur, yatırım tavsiyesi içermez. Geçmiş performans geleceğin göstergesi değildir.
+        {t("Eğitim oyunudur, yatırım tavsiyesi içermez. Geçmiş performans geleceğin göstergesi değildir.")}
       </p>
     </div>
   );

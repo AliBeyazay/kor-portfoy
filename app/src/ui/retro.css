@@ -457,6 +457,24 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .reveal-table { font-size: 16px; gap: 2px 6px; }
 }
 
+/* Dil seçimi: menüde sol üst, ayarlarda panel içinde */
+.lang-switch { display: flex; gap: 6px; }
+.lang-switch .chip { font-size: 14px; padding: 3px 7px; min-width: 34px; }
+/* Menüde dil düğmeleri ve hesap kutusu dans eden Başkan'ın iki yanına sığmalı */
+.menu-account .account-chip { gap: 6px; font-size: 15px; min-height: 0; }
+.menu-account .account-chip .chip { font-size: 13px; padding: 2px 6px; }
+.menu-account .nick { max-width: 64px; }
+.menu-lang { position: absolute; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); }
+.settings-lang { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 10px; }
+
+/* Çince: piksel yazı tiplerinde Çince karakter yok; telefonun kendi Çince yazı tipi kullanılır */
+:lang(zh) body, :lang(zh) button, :lang(zh) input {
+  font-family: var(--body), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+:lang(zh) .title-xl, :lang(zh) .title-sub, :lang(zh) .h2, :lang(zh) .btn {
+  font-family: var(--title), "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
 /* Senaryo verisi yüklenirken (index.html'deki .boot ile aynı görünüm) */
 .boot-screen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .boot-screen .dancer { height: 120px; margin: 0; }

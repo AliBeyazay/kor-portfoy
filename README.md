@@ -199,6 +199,15 @@ Sunucu yok. Bağlantı tarayıcıdan tarayıcıya kurulur (WebRTC, `peerjs`).
 - **Skorlar:** Oda yalnızca hedef ağırlıkları iletir. Her oyuncunun değeri ve skoru, kararlarından motorla her cihazda yeniden hesaplanır (`app/src/multiplayer/standings.ts`).
 - **Ağ kısıtı:** TURN sunucusu olmadığı için bazı kurumsal veya mobil ağlarda bağlantı kurulamayabilir.
 
+## Dil desteği (Türkçe, İngilizce, Çince)
+
+- **Seçim:** İlk açılışta telefonun diline göre seçilir (Türkçe → TR, Çince → 中文, diğerleri → EN). Menünün sol üstündeki **TR / EN / 中文** düğmeleri ve normal oyunda ⚙ ayarlar paneliyle değiştirilir; seçim telefonda saklanır. Dil değişince sayfa yeniden yüklenir; normal oyunun ilerlemesi kayıtlı olduğu için kaybolmaz. Multiplayer'da ayarlarda dil seçimi gösterilmez (yeniden yükleme odadan düşürür).
+- **Nasıl çalışır:** Metinler kodda Türkçe yazılır ve `t("Türkçe metin")` ile çevrilir (`app/src/i18n/`). Çeviriler Türkçe metni anahtar olarak kullanır: arayüz `UI_EN` / `UI_ZH`, oyun içeriği (Başkan açıklamaları, piyasa yorumları, dünya haberleri, kurgusal kurumlar, varlık adları, dönem notlarındaki tarihî olaylar, fiyat şeridi) `CONTENT_EN` / `CONTENT_ZH`. Senaryo dosyası Türkçe üretilir ve yüklenirken bir kez çevrilir (`app/src/ui/content.ts`); dönem notları kalıplara göre çevrilir.
+- **Denetim:** `i18n.test.ts` koddaki her `t(...)` metninin ve tüm oyun içeriğinin iki dilde de çevrildiğini, `{değişken}`lerin korunduğunu ve dönem notlarında Türkçe kalmadığını denetler. Yeni metin eklerken iki çeviri dosyasına da eklenmeli.
+- **Biçimler:** İngilizce ve Çincede sayılar "1,234.5" ve "+8.4%" biçiminde, tarihler dile göre ("8 July 2014", "2014年7月8日") yazılır. Para birimi her dilde TL'dir (oyun TL bazlı hesaplanır).
+- **Çince yazı tipi:** Piksel yazı tiplerinde Çince karakter yok; Çince metinler telefonun kendi Çince yazı tipiyle görünür (ek indirme yok).
+- **Takma ad:** Skor tablosu takma adları Latin harfleri ve Türkçe harflerle sınırlı (Firestore kurallarıyla aynı); Çince takma ad şimdilik desteklenmiyor.
+
 ## Google ile giriş ve skor tablosu
 
 - **Giriş isteğe bağlı:** Oyun girişsiz oynanır. Menünün sağ üstündeki **G GİRİŞ YAP** ile Google hesabıyla girilir; ilk girişte tabloda görünecek bir takma ad seçilir (3–16 karakter, benzersiz, sonradan değişmez). Gerçek ad ve e-posta hiçbir yerde gösterilmez.

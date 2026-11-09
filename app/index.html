@@ -20,7 +20,24 @@
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot"><img src="./dance.svg" alt="" />YÜKLENİYOR...</div></div>
+    <div id="root"><div class="boot"><img src="./dance.svg" alt="" /><span id="boot-text">YÜKLENİYOR...</span></div></div>
+    <script>
+      // Uygulama yüklenene kadar yükleme yazısı seçili dilde (bkz. src/i18n)
+      (function () {
+        var l = "";
+        try { l = localStorage.getItem("bdk.lang") || ""; } catch (e) {}
+        // detectLang ile aynı kural: listedeki ilk TR/ZH/EN dili, hiçbiri yoksa EN
+        var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        for (var i = 0; !l && i < list.length; i++) {
+          var n = String(list[i]).toLowerCase();
+          l = n.indexOf("tr") === 0 ? "tr" : n.indexOf("zh") === 0 ? "zh" : n.indexOf("en") === 0 ? "en" : "";
+        }
+        l = l || "en";
+        var text = { tr: "YÜKLENİYOR...", en: "LOADING...", zh: "加载中..." }[l];
+        if (text) document.getElementById("boot-text").textContent = text;
+        document.documentElement.lang = l === "zh" ? "zh-CN" : l;
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

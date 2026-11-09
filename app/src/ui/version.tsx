@@ -6,6 +6,7 @@
  * Kontrol yalnızca yayın derlemesinde yapılır (geliştirmede version.json yok).
  */
 import { useEffect, useState } from "react";
+import { t } from "../i18n";
 
 /** Oyunun sürüm adı ("1.6"): package.json'daki sürümün ilk iki hanesi. */
 export const APP_VERSION = String(import.meta.env.VITE_APP_VERSION ?? "0.0").split(".").slice(0, 2).join(".");
@@ -75,16 +76,16 @@ export function VersionBanner() {
   return (
     <div className={`version-banner ${status}`} role="status">
       {status === "offline" ? (
-        <span>Sunucuya ulaşılamadı · telefondaki kayıtlı sürüm açık, güncel olmayabilir.</span>
+        <span>{t("Sunucuya ulaşılamadı · telefondaki kayıtlı sürüm açık, güncel olmayabilir.")}</span>
       ) : (
         <>
-          <span>Yeni sürüm hazır.</span>
+          <span>{t("Yeni sürüm hazır.")}</span>
           <button className="chip" onClick={() => window.location.reload()}>
-            YENİLE
+            {t("YENİLE")}
           </button>
         </>
       )}
-      <button className="chip" aria-label="Uyarıyı kapat" onClick={() => setDismissed(status)}>
+      <button className="chip" aria-label={t("Uyarıyı kapat")} onClick={() => setDismissed(status)}>
         ✕
       </button>
     </div>
@@ -97,16 +98,16 @@ export function VersionLine() {
   useEffect(refreshVersion, []);
   return (
     <div className="version-line small">
-      <span>Sürüm {APP_VERSION}</span>
-      {status === "ok" && <span className="up"> · ✔ Güncel</span>}
-      {status === "checking" && <span className="muted"> · kontrol ediliyor…</span>}
-      {status === "offline" && <span style={{ color: "var(--orange)" }}> · kontrol edilemedi (bağlantı yok)</span>}
-      {status === "dev" && <span className="muted"> · geliştirme</span>}
+      <span>{t("Sürüm {v}", { v: APP_VERSION })}</span>
+      {status === "ok" && <span className="up"> · ✔ {t("Güncel")}</span>}
+      {status === "checking" && <span className="muted"> · {t("kontrol ediliyor…")}</span>}
+      {status === "offline" && <span style={{ color: "var(--orange)" }}> · {t("kontrol edilemedi (bağlantı yok)")}</span>}
+      {status === "dev" && <span className="muted"> · {t("geliştirme")}</span>}
       {status === "update" && (
         <>
-          <span style={{ color: "var(--yellow)" }}> · Yeni sürüm var{latest ? ` (${latest})` : ""}</span>{" "}
+          <span style={{ color: "var(--yellow)" }}> · {t("Yeni sürüm var")}{latest ? ` (${latest})` : ""}</span>{" "}
           <button className="chip" onClick={() => window.location.reload()}>
-            YENİLE
+            {t("YENİLE")}
           </button>
         </>
       )}

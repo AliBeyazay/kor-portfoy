@@ -22,6 +22,8 @@ import { DancingPresident } from "./ui/pixel";
 import { GameMenu } from "./ui/settings";
 import { sceneOrder } from "./ui/scenes";
 import { useGameSetup } from "./ui/useGameSetup";
+import { localizeFile } from "./ui/content";
+import { t } from "./i18n";
 
 const cfg = costs as GameConfig;
 
@@ -61,8 +63,8 @@ export default function App() {
 
   useEffect(() => {
     import("./data/scenarios.json")
-      .then((m) => setFile(m.default as unknown as ScenarioFile))
-      .catch(() => setError("Senaryo verisi yüklenemedi."));
+      .then((m) => setFile(localizeFile(m.default as unknown as ScenarioFile)))
+      .catch(() => setError(t("Senaryo verisi yüklenemedi.")));
   }, []);
 
   if (error) return <Shell><p className="center down">{error}</p></Shell>;
@@ -71,7 +73,7 @@ export default function App() {
       <Shell>
         <div className="boot-screen">
           <DancingPresident className="dancer" />
-          <p className="center blink">YÜKLENİYOR...</p>
+          <p className="center blink">{t("YÜKLENİYOR...")}</p>
         </div>
       </Shell>
     );
@@ -90,8 +92,8 @@ function Router({ file }: { file: ScenarioFile }) {
     if (!scenario) {
       return (
         <Shell>
-          <p className="center down" style={{ marginTop: "30vh" }}>Bu oyun linki geçersiz.</p>
-          <button className="btn" onClick={() => go("")}>MENÜ</button>
+          <p className="center down" style={{ marginTop: "30vh" }}>{t("Bu oyun linki geçersiz.")}</p>
+          <button className="btn" onClick={() => go("")}>{t("MENÜ")}</button>
         </Shell>
       );
     }
@@ -245,19 +247,19 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           actions={
             <>
               <button className="btn" onClick={onNew}>
-                ▶ YENİ OYUN
+                ▶ {t("YENİ OYUN")}
               </button>
               <button className="btn red" onClick={() => go("?mp")}>
-                ⚔ MULTİ
+                ⚔ {t("MULTİ")}
               </button>
               <button className="btn secondary" onClick={() => go("")}>
-                MENÜ
+                {t("MENÜ")}
               </button>
             </>
           }
         />
       ) : (
-        <p>Sonuç yok.</p>
+        <p>{t("Sonuç yok.")}</p>
       );
       break;
   }
@@ -265,7 +267,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
   return (
     <div className="crt">
       {body}
-      <GameMenu onExit={() => go("")} exitLabel={p.done ? "MENÜYE DÖN" : undefined} exitQuestion={p.done ? "Ana menüye dönmek istiyor musun?" : undefined} />
+      <GameMenu onExit={() => go("")} exitLabel={p.done ? t("MENÜYE DÖN") : undefined} exitQuestion={p.done ? t("Ana menüye dönmek istiyor musun?") : undefined} />
     </div>
   );
 }
@@ -294,9 +296,9 @@ function Multiplayer({ file, initialCode }: { file: ScenarioFile; initialCode: s
 
   let body: JSX.Element;
   if (mp.status === "closed") {
-    body = <MpStatusScreen title="ODA KAPANDI" text={mp.error} onMenu={toMenu} />;
+    body = <MpStatusScreen title={t("ODA KAPANDI")} text={mp.error} onMenu={toMenu} />;
   } else if (mp.status === "failed" && mp.room) {
-    body = <MpStatusScreen title="BAĞLANTI KOPTU" text={mp.error} onRetry={() => mp.room && mp.join(mp.room.code, storage.loadName())} onMenu={toMenu} />;
+    body = <MpStatusScreen title={t("BAĞLANTI KOPTU")} text={mp.error} onRetry={() => mp.room && mp.join(mp.room.code, storage.loadName())} onMenu={toMenu} />;
   } else if (!mp.room) {
     body = <MpEntry mp={mp} initialCode={initialCode} onMenu={toMenu} />;
   } else if (mp.room.phase === "lobby" || !mp.room.game) {

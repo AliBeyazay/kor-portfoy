@@ -11,6 +11,7 @@ import { sanitizePlayerName } from "../multiplayer/protocol";
 import { storage } from "../storage/local";
 import { enterKeyGate, useEnterKey } from "./pixel";
 import { sfx } from "./sound";
+import { t } from "../i18n";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
@@ -29,19 +30,19 @@ export function AccountChip() {
         {a.status === "loading" && <span className="muted">…</span>}
         {a.status === "out" && (
           <button className="chip" onClick={() => void signIn()}>
-            <GoogleG /> GİRİŞ YAP
+            <GoogleG /> {t("GİRİŞ YAP")}
           </button>
         )}
         {a.status === "in" &&
           (a.nick === null ? (
             <button className="chip on" onClick={() => setNickOpen(true)}>
-              TAKMA AD SEÇ
+              {t("TAKMA AD SEÇ")}
             </button>
           ) : (
             <>
               <span className="nick">👤 {a.nick ?? "…"}</span>
               <button className="chip" onClick={() => void signOutNow()}>
-                ÇIKIŞ
+                {t("ÇIKIŞ")}
               </button>
             </>
           ))}
@@ -76,14 +77,14 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
     try {
       const r = await (await backend()).claimNick(uid, clean);
       if (r === "taken") {
-        setMsg("Bu takma ad alınmış, başka bir tane dene.");
+        setMsg(t("Bu takma ad alınmış, başka bir tane dene."));
       } else {
         sfx.good();
         nickChosen(uid, clean);
         onClose();
       }
     } catch {
-      setMsg("Kaydedilemedi. Bağlantını kontrol edip tekrar dene.");
+      setMsg(t("Kaydedilemedi. Bağlantını kontrol edip tekrar dene."));
     } finally {
       setBusy(false);
     }
@@ -92,9 +93,9 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
   return createPortal(
     <div className="overlay settings-overlay" onClick={onClose}>
       <div className="panel" onClick={(e) => e.stopPropagation()}>
-        <h2 className="h2">TAKMA AD SEÇ</h2>
+        <h2 className="h2">{t("TAKMA AD SEÇ")}</h2>
         <p className="small" style={{ margin: "2px 0 6px" }}>
-          Skor tablosunda bu ad görünür. Gerçek adın ve e-postan gösterilmez. Sonradan değiştirilemez.
+          {t("Skor tablosunda bu ad görünür. Gerçek adın ve e-postan gösterilmez. Sonradan değiştirilemez.")}
         </p>
         <input
           className="text-input"
@@ -103,18 +104,18 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
           autoFocus
           autoComplete="off"
           spellCheck={false}
-          placeholder="ör. BorsaKurdu"
+          placeholder={t("ör. BorsaKurdu")}
           onChange={(e) => setNick(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && void save()}
         />
         <p className={`small ${msg ? "down" : "muted"}`} style={{ margin: "4px 0 6px", minHeight: "1.2em" }}>
-          {msg || "3–16 karakter: harf, rakam, _ ve tek boşluk."}
+          {msg || t("3–16 karakter: harf, rakam, _ ve tek boşluk.")}
         </p>
         <button className="btn" disabled={!ok || busy} onClick={() => void save()}>
-          {busy ? "KAYDEDİLİYOR…" : "✔ KAYDET"}
+          {busy ? t("KAYDEDİLİYOR…") : `✔ ${t("KAYDET")}`}
         </button>
         <button className="btn secondary" onClick={onClose}>
-          VAZGEÇ
+          {t("VAZGEÇ")}
         </button>
       </div>
     </div>,
@@ -155,44 +156,44 @@ export function ScoreSubmit({ gameKey, mode, score }: { gameKey: string; mode: S
   if (a.status === "off") return null;
   const board = (
     <a className="chip" href="?skor">
-      🏆 TABLO
+      🏆 {t("TABLO")}
     </a>
   );
   let body: React.ReactNode;
   if (a.status === "loading" || (a.status === "in" && a.nick === undefined && !a.error)) {
-    body = <span className="muted">Skor tablosu…</span>;
+    body = <span className="muted">{t("Skor tablosu…")}</span>;
   } else if (a.status === "out") {
     body = (
       <button className="chip on" onClick={() => void signIn()}>
-        <GoogleG /> İLE GİRİŞ YAP, SKORUNU KAYDET
+        <GoogleG /> {t("İLE GİRİŞ YAP, SKORUNU KAYDET")}
       </button>
     );
   } else if (a.status === "in" && a.nick === null) {
     body = (
       <button className="chip on" onClick={() => setNickOpen(true)}>
-        TAKMA AD SEÇ, SKORUNU KAYDET
+        {t("TAKMA AD SEÇ, SKORUNU KAYDET")}
       </button>
     );
   } else if (send.kind === "error" || (a.status === "in" && a.nick === undefined)) {
     body = (
       <>
-        <span className="down">Gönderilemedi.</span>
+        <span className="down">{t("Gönderilemedi.")}</span>
         {a.status === "in" && a.nick && (
           <button className="chip" onClick={() => void submit(a.uid, a.nick!)}>
-            TEKRAR
+            {t("TEKRAR")}
           </button>
         )}
       </>
     );
   } else if (send.kind !== "done") {
-    body = <span className="muted blink">Skor gönderiliyor…</span>;
+    body = <span className="muted blink">{t("Skor gönderiliyor…")}</span>;
   } else {
     const r = send.r;
     body = (
       <span className={r.status === "best" ? "up" : ""}>
-        {r.status === "best" && `✔ YENİ REKORUN! #${r.rank}`}
-        {r.status === "saved" && `✔ Kaydedildi · en iyin ${r.best} · #${r.rank}`}
-        {r.status === "already" && `Bu oyun zaten kayıtlı · #${r.rank}`}
+        {r.status === "best" && `✔ ${t("YENİ REKORUN!")} #${r.rank}`}
+        {r.status === "saved" && `✔ ${t("Kaydedildi · en iyin {n}", { n: r.best })} · #${r.rank}`}
+        {r.status === "already" && `${t("Bu oyun zaten kayıtlı")} · #${r.rank}`}
       </span>
     );
   }
@@ -237,29 +238,29 @@ export function LeaderboardPage({ onMenu, enabled }: { onMenu: () => void; enabl
   return (
     <div className="screen">
       <div className="title-sub" style={{ marginTop: 6 }}>
-        🏆 SKOR TABLOSU
+        🏆 {t("SKOR TABLOSU")}
       </div>
       {enabled && <AccountChip />}
       <div className="panel grow board-panel">
-        {!enabled && <p className="center small" style={{ margin: "auto 0" }}>Skor tablosu henüz çevrimiçi değil.</p>}
-        {enabled && board.kind === "loading" && <p className="center blink" style={{ margin: "auto 0" }}>YÜKLENİYOR...</p>}
+        {!enabled && <p className="center small" style={{ margin: "auto 0" }}>{t("Skor tablosu henüz çevrimiçi değil.")}</p>}
+        {enabled && board.kind === "loading" && <p className="center blink" style={{ margin: "auto 0" }}>{t("YÜKLENİYOR...")}</p>}
         {enabled && board.kind === "error" && (
           <div className="center" style={{ margin: "auto 0" }}>
-            <p className="down small">Tablo yüklenemedi.</p>
+            <p className="down small">{t("Tablo yüklenemedi.")}</p>
             <button className="chip" onClick={() => setReload((x) => x + 1)}>
-              TEKRAR DENE
+              {t("TEKRAR DENE")}
             </button>
           </div>
         )}
         {enabled && board.kind === "ok" && board.rows.length === 0 && (
-          <p className="center small" style={{ margin: "auto 0" }}>Henüz skor yok. İlk sen ol!</p>
+          <p className="center small" style={{ margin: "auto 0" }}>{t("Henüz skor yok. İlk sen ol!")}</p>
         )}
         {enabled && board.kind === "ok" && board.rows.length > 0 && (
           <div className="board">
             <span className="th">#</span>
-            <span className="th">OYUNCU</span>
-            <span className="th">MOD</span>
-            <span className="th v">SKOR</span>
+            <span className="th">{t("OYUNCU")}</span>
+            <span className="th">{t("MOD")}</span>
+            <span className="th v">{t("SKOR")}</span>
             {board.rows.map((r, i) => (
               <BoardLine key={r.uid} rank={i + 1} r={r} me={r.uid === me} />
             ))}
@@ -273,10 +274,10 @@ export function LeaderboardPage({ onMenu, enabled }: { onMenu: () => void; enabl
         )}
       </div>
       <p className="center small muted" style={{ margin: 0 }}>
-        Kişi başı en iyi skor · 100 = benchmark kadar · her oyun bir kez sayılır
+        {t("Kişi başı en iyi skor · 100 = benchmark kadar · her oyun bir kez sayılır")}
       </p>
       <button className="btn secondary" onClick={onMenu}>
-        MENÜ
+        {t("MENÜ")}
       </button>
     </div>
   );
@@ -288,7 +289,7 @@ function BoardLine({ rank, r, me }: { rank: number; r: BoardRow; me: boolean }) 
     <>
       <span className={c}>{MEDALS[rank - 1] ?? `${rank}.`}</span>
       <span className={`name ${c}`}>{r.nick}</span>
-      <span className={`mode ${r.mode}`}>{r.mode === "mp" ? "MP" : "TEK"}</span>
+      <span className={`mode ${r.mode}`}>{r.mode === "mp" ? "MP" : t("TEK")}</span>
       <span className={`v ${c} ${r.best > 100 ? "up" : ""}`}>{r.best}</span>
     </>
   );
