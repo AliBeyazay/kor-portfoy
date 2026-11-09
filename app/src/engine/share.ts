@@ -1,4 +1,5 @@
 import { trSignedPct } from "./format";
+import { t } from "../i18n";
 import type { ScoreResult } from "./score";
 import type { RoundRecord } from "./types";
 
@@ -18,9 +19,13 @@ export interface ShareInput {
 
 export function shareText(i: ShareInput): string {
   const lines = [
-    `Başkan Dedi Ki — Skor ${i.result.score} (benchmark 100)`,
-    `Getiri ${trSignedPct(i.result.player.totalReturn)} · Benchmark ${trSignedPct(i.result.bench.totalReturn)} · Maks. düşüş ${trSignedPct(-i.result.player.mdd)}`,
-    `Turlar: ${i.rounds.map((r) => roundSquare(r, i.threshold)).join("")}`,
+    t("Başkan Dedi Ki — Skor {score} (benchmark 100)", { score: i.result.score }),
+    t("Getiri {ret} · Benchmark {bench} · Maks. düşüş {mdd}", {
+      ret: trSignedPct(i.result.player.totalReturn),
+      bench: trSignedPct(i.result.bench.totalReturn),
+      mdd: trSignedPct(-i.result.player.mdd),
+    }),
+    t("Turlar: {squares}", { squares: i.rounds.map((r) => roundSquare(r, i.threshold)).join("") }),
   ];
   return lines.join("\n");
 }

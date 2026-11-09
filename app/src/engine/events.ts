@@ -171,9 +171,19 @@ const BASE_COMMENTARY: Record<string, CommentLine[]> = {
 
 const COMMENTARY: Record<string, CommentLine[]> = { ...BASE_COMMENTARY, ...EXTRA_COMMENTARY };
 
+/** Hazır şablonlu yorumlar (çeviride varlık adı yerine konur, bkz. ui/content.ts). */
+export const COMMENT_TEMPLATES = {
+  mainUp: "{asset} tarafında yükseliş bekliyoruz; açıklama doğrudan bu varlığı etkiler.",
+  mainDown: "{asset} tarafında düşüş bekliyoruz; açıklama doğrudan bu varlığı etkiler.",
+  contrarian: "Piyasa bu tür açıklamalara alıştı; {asset} için tepkinin tersine dönmesini bekliyoruz.",
+  none: "Bu açıklamanın portföydeki varlıklara doğrudan etkisini sınırlı görüyoruz.",
+} as const;
+
 export interface MarketComment {
   firm: string;
+  /** Türkçe metin. Şablonlu yorumlarda `template` dolu, metin şablondan üretilmiştir. */
   text: string;
+  template?: keyof typeof COMMENT_TEMPLATES;
   /** Yorumun hakkında konuştuğu varlığın indeksi (yönlü yorumlarda). */
   asset?: number;
   dir?: 1 | -1;
@@ -210,27 +220,19 @@ export function marketComments(s: Scenario, shock: Shock, seed: string): MarketC
     .filter((x) => x.e !== 0)
     .sort((a, b) => Math.abs(b.e) - Math.abs(a.e))[0];
 
+  const fill = (tpl: keyof typeof COMMENT_TEMPLATES, i?: number) =>
+    COMMENT_TEMPLATES[tpl].replace("{asset}", i === undefined ? "" : s.assets[i].label);
   if (main && !out.some((c) => c.asset === main.i)) {
     const dir = main.e > 0 ? 1 : -1;
-    out.unshift({
-      firm: nextFirm(),
-      text: `${s.assets[main.i].label} tarafında ${dir > 0 ? "yükseliş" : "düşüş"} bekliyoruz; açıklama doğrudan bu varlığı etkiler.`,
-      asset: main.i,
-      dir,
-    });
+    const template = dir > 0 ? "mainUp" : "mainDown";
+    out.unshift({ firm: nextFirm(), text: fill(template, main.i), template, asset: main.i, dir });
     out.splice(2);
   }
   if (main) {
     const dir = main.e > 0 ? -1 : 1;
-    out.push({
-      firm: nextFirm(),
-      text: `Piyasa bu tür açıklamalara alıştı; ${s.assets[main.i].label} için tepkinin tersine dönmesini bekliyoruz.`,
-      asset: main.i,
-      dir,
-      contrarian: true,
-    });
+    out.push({ firm: nextFirm(), text: fill("contrarian", main.i), template: "contrarian", asset: main.i, dir, contrarian: true });
   } else if (out.length < 3) {
-    out.push({ firm: nextFirm(), text: "Bu açıklamanın portföydeki varlıklara doğrudan etkisini sınırlı görüyoruz." });
+    out.push({ firm: nextFirm(), text: fill("none"), template: "none" });
   }
   return out;
 }
