@@ -34,7 +34,13 @@ body {
   line-height: 1.15;
   -webkit-font-smoothing: none;
   -webkit-tap-highlight-color: transparent;
+  /* Oyun gibi davransın: dokununca/basılı tutunca yazı seçilmesin, büyüteç ve menü çıkmasın */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
+/* Yazı kutuları ve paylaşım metni seçilebilir kalır (pano çalışmazsa elle kopyalamak için) */
+input, textarea, .share-box { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 button, input { font: inherit; color: inherit; }
 img, svg { image-rendering: pixelated; }
 
