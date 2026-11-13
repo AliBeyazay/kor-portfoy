@@ -76,6 +76,8 @@ export async function loadLang() {
   } catch {
     /* çevrimdışı ve önbellekte yok: Türkçe */
   }
+  // Sekme başlığı da seçili dilde
+  if (typeof document !== "undefined") document.title = t("Başkan Dedi Ki");
 }
 
 /** Yalnızca testler için: dili yeniden yüklemeden değiştirir. */

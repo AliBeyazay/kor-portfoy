@@ -22,7 +22,7 @@ export function pickFreshGame(
   recent: Recent,
   rand: () => number,
   newSeed: () => string,
-  // Açıklama seçimi ucuz; çok sayıda tohum denemek, son 30 açıklamadan hiç görülmemiş 5'li bulmayı neredeyse garantiler
+  // Açıklama seçimi ucuz; çok sayıda tohum denemek, son görülen açıklamalarla en az çakışan diziyi bulur
   tries = 300,
 ): { scenario: Scenario; seed: string } {
   const seen = new Set(recent.scenarios);

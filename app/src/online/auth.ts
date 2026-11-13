@@ -50,6 +50,8 @@ export function useAuth(): AuthState {
 }
 
 export async function signIn() {
+  // Önceki denemenin hatası yeni denemede görünmesin
+  if (state.error) set({ ...state, error: undefined } as AuthState);
   try {
     await (await backend()).googleSignIn();
   } catch (e) {

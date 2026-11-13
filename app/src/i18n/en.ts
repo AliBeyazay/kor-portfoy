@@ -282,6 +282,10 @@ export const UI_EN: Record<string, string> = {
   "kontrol edilemedi (bağlantı yok)": "couldn't check (no connection)",
   "geliştirme": "development",
   "Yeni sürüm var": "New version available",
+  "Başkan Dedi Ki": "The President Says",
+  "Giriş yapılamadı. Tekrar dene.": "Sign-in failed. Try again.",
+  "Profil okunamadı.": "Couldn't load your profile.",
+  "Geliştirme sürümü: skor gönderilmedi": "Development build: score not sent",
   "Senaryo bulunamadı (oyun sürümleri farklı olabilir).": "Scenario not found (game versions may differ).",
 };
 

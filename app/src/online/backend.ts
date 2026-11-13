@@ -62,18 +62,23 @@ export async function loadNick(uid: string): Promise<string | null> {
   return snap.exists() ? (snap.data().nick as string) : null;
 }
 
-/** Takma adı ayırır. "taken": başkası almış. */
-export async function claimNick(uid: string, nick: string): Promise<"ok" | "taken"> {
+export type ClaimResult = { status: "ok"; nick: string } | { status: "taken" };
+
+/**
+ * Takma adı ayırır. "taken": başkası almış. Kullanıcının zaten bir adı varsa (ör. başka
+ * cihazda seçmişse) değişmez; dönen `nick` her zaman kayıtlı addır.
+ */
+export async function claimNick(uid: string, nick: string): Promise<ClaimResult> {
   const key = nickKey(nick);
-  return runTransaction(db, async (tx) => {
+  return runTransaction(db, async (tx): Promise<ClaimResult> => {
     const nickRef = doc(db, "nicknames", key);
     const userRef = doc(db, "users", uid);
     const [n, u] = [await tx.get(nickRef), await tx.get(userRef)];
-    if (u.exists()) return "ok";
-    if (n.exists() && n.data().uid !== uid) return "taken";
+    if (u.exists()) return { status: "ok", nick: u.data().nick as string };
+    if (n.exists() && n.data().uid !== uid) return { status: "taken" };
     tx.set(nickRef, { uid });
     tx.set(userRef, { nick, key, createdAt: serverTimestamp() });
-    return "ok";
+    return { status: "ok", nick };
   });
 }
 

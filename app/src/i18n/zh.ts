@@ -282,6 +282,10 @@ export const UI_ZH: Record<string, string> = {
   "kontrol edilemedi (bağlantı yok)": "无法检查（无网络）",
   "geliştirme": "开发版",
   "Yeni sürüm var": "有新版本",
+  "Başkan Dedi Ki": "总统说",
+  "Giriş yapılamadı. Tekrar dene.": "登录失败，请重试。",
+  "Profil okunamadı.": "无法读取个人资料。",
+  "Geliştirme sürümü: skor gönderilmedi": "开发版：未发送得分",
   "Senaryo bulunamadı (oyun sürümleri farklı olabilir).": "未找到情景（游戏版本可能不同）。",
 };
 

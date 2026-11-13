@@ -470,6 +470,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .menu-account .account-chip { gap: 6px; font-size: 15px; min-height: 0; }
 .menu-account .account-chip .chip { font-size: 13px; padding: 2px 6px; }
 .menu-account .nick { max-width: 64px; }
+.account-error { font-size: 14px; color: var(--red); text-align: right; background: rgba(0, 0, 0, .7); padding: 1px 6px; margin-top: 4px; }
 .menu-lang { position: absolute; z-index: 5; top: calc(6px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); }
 .settings-lang { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 10px; }
 

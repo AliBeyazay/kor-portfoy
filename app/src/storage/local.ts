@@ -33,6 +33,18 @@ function remove(key: string): void {
   }
 }
 
+/** Eski sürümlerin kayıtlarını (kp:v5: gibi) bir kez temizler; artık okunmuyorlar, yer kaplamasınlar. */
+function dropOldVersions(): void {
+  try {
+    const ls = window.localStorage;
+    const old = Object.keys(ls).filter((k) => /^kp:v\d+:/.test(k) && !k.startsWith(PREFIX));
+    old.forEach((k) => ls.removeItem(k));
+  } catch {
+    /* yok say */
+  }
+}
+if (typeof window !== "undefined") dropOldVersions();
+
 export type Phase = "intro" | "card" | "allocate" | "playback" | "roundEnd" | "news" | "result";
 
 export interface Progress {

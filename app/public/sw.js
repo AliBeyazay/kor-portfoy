@@ -1,8 +1,9 @@
 // Başkan Dedi Ki service worker: uygulamayı yüklenebilir yapar ve tek oyunculu modu çevrimdışı çalıştırır.
 // Sayfa (navigasyon) önce ağdan, yoksa önbellekten; derlenmiş dosyalar önce önbellekten gelir.
 // Başka sitelere giden istekler (PeerJS eşleştirme sunucusu) ve version.json önbelleğe alınmaz.
-// Sürüm artınca eski önbellek (ör. eski ikonlar) silinir
-const CACHE = "bdk-v2";
+// Önbellek adı derleme kimliğini taşır (vite.config.ts derlemede yazar): yeni sürüm yayınlanınca
+// eski sürümün dosyaları "activate" adımında silinir, telefonda birikmez.
+const CACHE = "bdk-__BUILD_ID__";
 const CORE = ["./", "./manifest.webmanifest", "./favicon.svg", "./dance.svg", "./icon-192.png"];
 
 self.addEventListener("install", (event) => {
