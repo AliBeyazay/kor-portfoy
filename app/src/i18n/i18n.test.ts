@@ -22,6 +22,8 @@ function uiKeys(): string[] {
     const src = read(f);
     for (const m of src.matchAll(/\bt\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g)) keys.add(strLit(m[1]));
     if (f.endsWith("rooms.ts")) for (const m of src.matchAll(/this\.err\(connId, ("[^"]+")\)/g)) keys.add(strLit(m[1]));
+    // Giriş hataları da t(a.error) ile dolaylı çevrilir
+    if (/online[\\/]auth\.ts$/.test(f)) for (const m of src.matchAll(/error: ("[^"]+")/g)) keys.add(strLit(m[1]));
     if (f.endsWith("useMultiplayer.ts")) for (const m of src.matchAll(/(?:return|error:) ("[^"]+")/g)) keys.add(strLit(m[1]));
     if (f.endsWith("scenes.tsx")) for (const m of src.matchAll(/name: ("[^"]+")/g)) keys.add(strLit(m[1]));
   }

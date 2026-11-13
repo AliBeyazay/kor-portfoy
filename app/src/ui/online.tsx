@@ -47,6 +47,8 @@ export function AccountChip() {
             </>
           ))}
       </div>
+      {/* Giriş ya da profil hatası sessiz kalmasın */}
+      {a.error && <div className="account-error">{t(a.error)}</div>}
       {a.status === "in" && a.nick === null && nickOpen && <NickOverlay uid={a.uid} onClose={() => setNickOpen(false)} />}
     </>
   );
@@ -76,11 +78,12 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
     setMsg("");
     try {
       const r = await (await backend()).claimNick(uid, clean);
-      if (r === "taken") {
+      if (r.status === "taken") {
         setMsg(t("Bu takma ad alınmış, başka bir tane dene."));
       } else {
         sfx.good();
-        nickChosen(uid, clean);
+        // Kayıtlı ad esas alınır (başka cihazda daha önce seçilmiş olabilir)
+        nickChosen(uid, r.nick);
         onClose();
       }
     } catch {
@@ -125,6 +128,9 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
 
 type SendState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; r: SubmitResult } | { kind: "error" };
 
+/** Skorlar yalnızca yayın sürümünden gönderilir: geliştirme/test oyunları gerçek tabloya yazmasın. */
+const CAN_SUBMIT = import.meta.env.PROD;
+
 /**
  * Sonuç ekranındaki skor tablosu satırı. Girişliyse skoru kendiliğinden gönderir;
  * değilse giriş düğmesi gösterir. Aynı oyun sunucuda yalnızca bir kez sayılır.
@@ -148,7 +154,7 @@ export function ScoreSubmit({ gameKey, mode, score }: { gameKey: string; mode: S
   };
 
   useEffect(() => {
-    if (a.status !== "in" || !a.nick || tried.current === a.uid) return;
+    if (!CAN_SUBMIT || a.status !== "in" || !a.nick || tried.current === a.uid) return;
     tried.current = a.uid;
     void submit(a.uid, a.nick);
   }, [a.status, a.uid, a.nick]);
@@ -163,11 +169,20 @@ export function ScoreSubmit({ gameKey, mode, score }: { gameKey: string; mode: S
   if (a.status === "loading" || (a.status === "in" && a.nick === undefined && !a.error)) {
     body = <span className="muted">{t("Skor tablosu…")}</span>;
   } else if (a.status === "out") {
-    body = (
+    body = a.error ? (
+      <>
+        <span className="down">{t(a.error)}</span>
+        <button className="chip" onClick={() => void signIn()}>
+          {t("TEKRAR")}
+        </button>
+      </>
+    ) : (
       <button className="chip on" onClick={() => void signIn()}>
         <GoogleG /> {t("İLE GİRİŞ YAP, SKORUNU KAYDET")}
       </button>
     );
+  } else if (!CAN_SUBMIT) {
+    body = <span className="muted">{t("Geliştirme sürümü: skor gönderilmedi")}</span>;
   } else if (a.status === "in" && a.nick === null) {
     body = (
       <button className="chip on" onClick={() => setNickOpen(true)}>

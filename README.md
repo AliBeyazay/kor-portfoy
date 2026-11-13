@@ -150,9 +150,9 @@ Oyun, uygulama mağazası olmadan telefonun ana ekranına eklenebilir.
 
 - Menüdeki **📲 TELEFONA YÜKLE** düğmesi Android'de (Chrome, Edge, Samsung Internet) tarayıcının yükleme penceresini açar. Tarayıcı bu pencereyi henüz sunmuyorsa veya iPhone'daysa adım adım talimat gösterilir (iPhone: Safari → Paylaş → Ana Ekrana Ekle). Oyun zaten yüklü açıldıysa düğme gizlenir.
 - `app/public/manifest.webmanifest` uygulama adını, ikonları ve tam ekran (standalone, dikey) açılışı tanımlar.
-- `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
+- `app/public/sw.js` service worker'dır. Sayfayı önce ağdan, olmazsa önbellekten açar; derlenmiş dosyaları önbellekten verir. Önbellek adı derleme kimliğini taşır; yeni sürümde eski sürümün dosyaları silinir. İlk açılıştan sonra normal oyun internetsiz de çalışır. Multiplayer için internet gerekir (eşleştirme sunucusu önbelleğe alınmaz). Service worker yalnızca üretim derlemesinde kaydolur (`app/src/ui/install.ts`), geliştirme sunucusunu etkilemez.
 - **Sürüm adı:** `app/package.json` içindeki `version` (ör. 1.6.0 → ekranda "Sürüm 1.6"). İlk yayın 1.0'dı; her yayında ikinci hane bir artırılır (1.6 → 1.7). Ayarlar panelinin altında sürüm ve güncellik durumu görünür: "✔ Güncel", "Yeni sürüm var (1.7) · YENİLE" veya "kontrol edilemedi".
-- **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini ve sürüm adını yazar (kimlik Vercel'de commit kısaltması). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
+- **Sürüm uyarısı:** Her derleme `version.json` dosyasına kendi kimliğini ve sürüm adını yazar (kimlik uygulama dosyalarının içerik özetidir; günlük fiyat şeridi güncellemesi kimliği değiştirmez, bu yüzden boş yere uyarı çıkmaz). Uygulama açılınca ve öne gelince bu dosyayı ağdan ister (service worker önbelleğe almaz). Sunucuya ulaşamazsa ekranın altında "kayıtlı sürüm açık, güncel olmayabilir" uyarısı çıkar. Sunucudaki sürüm farklıysa "Yeni sürüm hazır · YENİLE" çıkar. Kod: `app/src/ui/version.tsx`.
 
 ## Menüdeki fiyat şeridi
 
@@ -216,6 +216,7 @@ Sunucu yok. Bağlantı tarayıcıdan tarayıcıya kurulur (WebRTC, `peerjs`).
 - **Altyapı:** Firebase Authentication (Google) + Firestore. Kod `app/src/online/`; Firebase yalnızca gerektiğinde ayrı bir parça olarak yüklenir.
 - **Ayar:** Derleme şu ortam değişkenlerini okur: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` (yerelde `app/.env.local`, canlıda Vercel ortam değişkenleri). Bunlar yoksa giriş düğmesi gizlenir, tablo sayfası "henüz çevrimiçi değil" der.
 - **Güvenlik kuralları:** `firestore.rules`. Firebase konsolu → Firestore → Rules sekmesine yapıştırılır. Takma ad biçimini, skor aralığını (0–250), "her oyun bir kez" kuralını ve en iyi skorun yalnızca yükselebileceğini zorlar.
+- **Geliştirme:** Skor yalnızca yayın sürümünden gönderilir; yerelde (`npm run dev`) oynanan test oyunları gerçek tabloya yazmaz.
 - **Sınır:** Skor tarayıcıda hesaplanır; kararlı biri 0–250 aralığında sahte skor yazabilir. Sunucuda yeniden hesaplama Cloud Functions (ücretli Blaze planı) gerektirir. Her kayıtta oyun anahtarı saklandığından skorlar sonradan doğrulanabilir.
 
 ## Yayın (Vercel)
