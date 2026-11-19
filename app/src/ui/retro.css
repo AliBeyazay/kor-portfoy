@@ -328,7 +328,11 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Dağılım: varlık başına tek satır */
 .alist { display: flex; flex-direction: column; }
-.arow { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2px 6px; padding: 2px 4px; border-bottom: 2px dashed #3546b8; cursor: pointer; }
+/* Satır: simge · ad · son 5 gün · ağırlık kaydırıcısı · yüzde */
+.arow { display: grid; grid-template-columns: auto minmax(0, 1.2fr) auto minmax(70px, 1fr) auto; align-items: center; gap: 2px 6px; padding: 2px 4px; border-bottom: 2px dashed #3546b8; cursor: pointer; }
+.arow .wslider { width: 100%; min-width: 0; margin: 0; height: 30px; accent-color: var(--yellow); cursor: pointer; touch-action: pan-x; }
+.arow > .val { min-width: 40px; text-align: right; font-size: 21px; color: var(--yellow); }
+.arow > .val.held { color: var(--muted); }
 .arow:last-child { border-bottom: 0; }
 .arow.sel { background: #2a3cb8; box-shadow: inset 3px 0 0 var(--yellow); }
 .arow .ico { display: flex; align-items: center; gap: 4px; }
@@ -339,7 +343,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .arow .stepper button { width: 30px; height: 30px; font-size: 18px; box-shadow: inset -2px -2px 0 #8e95c8, 0 0 0 2px #000; }
 .arow .stepper .val { min-width: 50px; font-size: 21px; }
 .arow .stepper .val.held { color: var(--muted); }
-.arow-extra { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; }
+.arow-extra { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 2px 0 4px; min-width: 0; }
+.arow-extra .hint { flex: 1; min-width: 0; }
 .arow-extra input[type=range] { flex: 1; accent-color: var(--yellow); height: 22px; margin: 0; }
 .arow-extra .hint { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .arow-extra .chip { font-size: 14px; padding: 2px 6px; }
@@ -448,8 +453,8 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   .btn { padding: 7px 10px; font-size: 18px; }
   .screen { gap: 6px; }
   .arow { padding: 1px 4px; }
-  .arow .stepper button { width: 28px; height: 26px; font-size: 16px; }
-  .arow .stepper .val { font-size: 19px; min-width: 46px; }
+  .arow .wslider { height: 26px; }
+  .arow > .val { font-size: 19px; min-width: 42px; }
   .arow .lbl { font-size: 17px; }
   .arow-extra input[type=range] { height: 18px; }
   .foot-line { margin-top: 3px; }

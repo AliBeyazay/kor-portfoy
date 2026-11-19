@@ -190,7 +190,7 @@ export const UI_EN: Record<string, string> = {
   "{asset} ağırlığı": "{asset} weight",
   "şu an {pct}": "now {pct}",
   "GERİ AL": "UNDO",
-  "Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu": "Tap a row: slider, description and chart highlight",
+  "Satıra dokun: açıklama ve grafikte vurgu": "Tap a row: description and chart highlight",
   "Nakit (faizli)": "Cash (earns interest)",
   "Komisyon": "Commission",
   "BAŞLA": "START",

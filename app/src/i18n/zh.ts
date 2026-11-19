@@ -190,7 +190,7 @@ export const UI_ZH: Record<string, string> = {
   "{asset} ağırlığı": "{asset}权重",
   "şu an {pct}": "当前 {pct}",
   "GERİ AL": "撤销",
-  "Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu": "点击一行：滑块、说明和图表高亮",
+  "Satıra dokun: açıklama ve grafikte vurgu": "点击一行：说明和图表高亮",
   "Nakit (faizli)": "现金（计息）",
   "Komisyon": "佣金",
   "BAŞLA": "开始",
