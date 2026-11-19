@@ -6,7 +6,6 @@ import {
   rebalance,
   roundSquare,
   snapWeight,
-  stepWeight,
   WEIGHT_STEP,
   tlIndexed,
   tlPrices,
@@ -533,32 +532,24 @@ export function AllocateScreen({
                 <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title={t("son 5 gün")}>
                   {trSignedPct(chg5)}
                 </span>
-                <div className="stepper" onClick={(e) => e.stopPropagation()}>
-                  <button aria-label={t("{asset} azalt", { asset: a.label })} onClick={() => set(i, stepWeight(w, -1))}>
-                    −
-                  </button>
-                  <span className={`val ${held && !first ? "held" : ""}`}>{pctOf(w, held ? 1 : 0)}</span>
-                  <button aria-label={t("{asset} artır", { asset: a.label })} onClick={() => set(i, stepWeight(w, 1))}>
-                    +
-                  </button>
-                </div>
+                {/* Kaydırıcı her satırda hep açık; satıra dokunmak yalnızca açıklamayı ve grafikteki vurguyu açar */}
+                <input
+                  className="wslider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={WEIGHT_STEP}
+                  value={Math.round(w / WEIGHT_STEP) * WEIGHT_STEP}
+                  aria-label={t("{asset} ağırlığı", { asset: a.label })}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => set(i, Number(e.target.value))}
+                />
+                <span className={`val ${held && !first ? "held" : ""}`}>{pctOf(w, held ? 1 : 0)}</span>
                 {open && (
                   <div className="arow-extra" onClick={(e) => e.stopPropagation()}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={WEIGHT_STEP}
-                        value={Math.round(w / WEIGHT_STEP) * WEIGHT_STEP}
-                        aria-label={t("{asset} ağırlığı", { asset: a.label })}
-                        onChange={(e) => set(i, Number(e.target.value))}
-                        style={{ width: "100%" }}
-                      />
-                      <div className="hint" title={a.hint}>
-                        {!first && `${t("şu an {pct}", { pct: pctOf(cur[i], 1) })} · `}
-                        {a.hint}
-                      </div>
+                    <div className="hint" title={a.hint}>
+                      {!first && `${t("şu an {pct}", { pct: pctOf(cur[i], 1) })} · `}
+                      {a.hint}
                     </div>
                     {!first && !held && (
                       <button className="chip" onClick={() => setTargets((tg) => tg.map((x, k) => (k === i ? null : x)))}>
@@ -579,7 +570,7 @@ export function AllocateScreen({
         </div>
         {sel === null && (
           <div className="muted center" style={{ fontSize: 14, marginTop: 4 }}>
-            {t("Satıra dokun: kaydırıcı, açıklama ve grafikte vurgu")}
+            {t("Satıra dokun: açıklama ve grafikte vurgu")}
           </div>
         )}
         <div className="foot-line">
@@ -587,7 +578,7 @@ export function AllocateScreen({
             {t("Nakit (faizli)")} <b>{pctOf(cash, 1)}</b>
           </span>
           <span>
-            {t("Maliyet")} <b>{trTl(estimate)}</b>
+            {t("Komisyon")} <b>{trTl(estimate)}</b>
           </span>
         </div>
       </div>
@@ -715,7 +706,7 @@ export function PlaybackScreen({
               <b style={{ color: "var(--text)" }}>{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</b>
             </span>
             <span className="muted">
-              {t("maliyet")}
+              {t("komisyon")}
               <b style={{ color: "var(--text)" }}>{trTl(rec.cost)}</b>
             </span>
           </div>
