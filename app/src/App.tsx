@@ -211,6 +211,7 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
           scenario={scenario}
           state={p.state}
           cfg={cfg}
+          bench={bench}
           animate={animate && p.phase === "playback"}
           lastShock={shockAfter(p.state.round - 1)}
           onDone={() => {

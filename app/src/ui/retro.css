@@ -357,6 +357,36 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .statusbar { display: flex; align-items: center; gap: 10px; }
 .statusbar .sprite-stage { height: 52px; flex: 0 0 64px; align-items: center; }
 .statusbar .big-value { font-size: 32px; line-height: 1; }
+/* Sade tur sonu ekranı */
+.round-panel { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.round-panel .statusbar .sprite-stage { background: #0e1a5c; box-shadow: 0 0 0 3px #000; height: 64px; flex-basis: 64px; }
+.round-panel .sprite-stage.mood-bull { background: #14532a; }
+.round-panel .sprite-stage.mood-bear { background: #6b1218; }
+.quote-box { background: #f4f1e6; color: #111; padding: 6px 10px; font-size: 19px; box-shadow: 0 0 0 3px #000; line-height: 1.15; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tile { background: #121f6e; text-align: center; padding: 6px 2px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tile span { font-size: 15px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile b { font-size: 24px; font-weight: 400; }
+.pnl-bars { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto; align-items: center; gap: 12px 10px; }
+.pnl-lbl { font-family: var(--title); font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.pnl-track { position: relative; height: 22px; background: #0e1a5c; }
+.pnl-mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #6c74a8; }
+.pnl-bar { position: absolute; top: 2px; bottom: 2px; transition: width .45s steps(6), left .45s steps(6); }
+.pnl-val { font-size: 21px; text-align: right; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pnl-bar { transition: none; } }
+/* Kısa ekranda 8 varlık + nakit + Başkan'ın sözü sığsın */
+@media (max-height: 700px) {
+  .round-panel { gap: 7px; }
+  .round-panel .statusbar .sprite-stage { height: 56px; flex-basis: 56px; }
+  .round-panel .big-value { font-size: 28px; }
+  .quote-box { font-size: 16px; padding: 4px 8px; }
+  .tile { padding: 3px 2px; }
+  .tile b { font-size: 20px; }
+  .pnl-bars { gap: 5px 8px; }
+  .pnl-track { height: 16px; }
+  .pnl-lbl { font-size: 14px; }
+  .pnl-val { font-size: 18px; }
+}
 .round-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; font-size: 16px; }
 .round-strip b { display: block; font-size: 21px; font-weight: 400; }
 

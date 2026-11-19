@@ -54,7 +54,7 @@ import { LangSwitch, RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
 import { commentText, fmtDate } from "./content";
-import { getLang, t, tc } from "../i18n";
+import { getLang, t, tc, upper } from "../i18n";
 
 /** Akan yazının hızı (piksel/saniye). */
 const STRIP_SPEED = 45;
@@ -593,10 +593,43 @@ export function AllocateScreen({
 
 /* =========================== OYNATMA =========================== */
 
+/** "+1.231 TL" / "−458 TL" */
+function signedTl(x: number) {
+  const r = Math.round(x);
+  return `${r > 0 ? "+" : r < 0 ? "−" : ""}${trNumber(Math.abs(r), 0)} TL`;
+}
+
+/** Tur sonu çubukları: her varlığın tur başından bugüne TL kazancı/kaybı (sağa artı, sola eksi). */
+function PnlBars({ rows }: { rows: { key: string; label: string; color: string; pnl: number; end: number }[] }) {
+  // Ölçek turun sonundaki en büyük harekete göre sabit: çubuklar gün gün büyür, zıplamaz
+  const max = Math.max(1, ...rows.map((r) => Math.abs(r.end)), ...rows.map((r) => Math.abs(r.pnl)));
+  return (
+    <div className="pnl-bars">
+      {rows.map((r) => {
+        const w = (Math.abs(r.pnl) / max) * 50;
+        return (
+          <Fragment key={r.key}>
+            <span className="pnl-lbl">{upper(r.label)}</span>
+            <span className="pnl-track">
+              <span className="pnl-mid" />
+              <span
+                className="pnl-bar"
+                style={{ width: `${w}%`, left: r.pnl >= 0 ? "50%" : `${50 - w}%`, background: r.color }}
+              />
+            </span>
+            <span className={`pnl-val ${r.pnl > 0.5 ? "up" : r.pnl < -0.5 ? "down" : "muted"}`}>{signedTl(r.pnl)}</span>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
+
 export function PlaybackScreen({
   scenario,
   state,
   cfg,
+  bench,
   animate,
   lastShock,
   header,
@@ -608,6 +641,8 @@ export function PlaybackScreen({
   /** Turu oynanmış durum. */
   state: GameState;
   cfg: GameConfig;
+  /** Eşit dağılım (benchmark) değer serisi; tur içi canlı karşılaştırma için. */
+  bench: number[];
   animate: boolean;
   lastShock?: Shock;
   header?: ReactNode;
@@ -619,7 +654,7 @@ export function PlaybackScreen({
   const s = scenario;
   const roundIdx = state.round - 1;
   const startDay = roundIdx * s.roundDays;
-  const indexed = useMemo(() => tlIndexed(s), [s]);
+  const prices = useMemo(() => tlPrices(s), [s]);
   const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const [day, setDay] = useState(animate && !reduce ? 0 : s.roundDays);
   const done = day >= s.roundDays;
@@ -638,6 +673,36 @@ export function PlaybackScreen({
   const dayChg = day === 0 ? 0 : v / prev - 1;
   const mood = dayChg > 0.0005 ? "bull" : dayChg < -0.0005 ? "bear" : "owl";
   const rec = state.rounds[roundIdx];
+  // Tur başından bugüne: sen (işlem maliyeti dahil) ve hiç dokunulmayan eşit dağılım
+  const youRet = v / rec.valueStart - 1;
+  const benchRet = bench[startDay + day] / bench[startDay] - 1;
+
+  // Varlık başına TL kazanç/kayıp: tur içinde işlem olmadığı için adetler sabit (turun sonundaki portföy)
+  const t0 = decisionIndex(s, roundIdx);
+  const units = state.portfolio.units;
+  const assetRows = s.assets
+    .map((a, i) => ({
+      key: a.slot,
+      label: a.label,
+      color: assetColor(iconKey(a), i),
+      pnl: units[i] * (prices[i][t0 + day] - prices[i][t0]),
+      end: units[i] * (prices[i][t0 + s.roundDays] - prices[i][t0]),
+      held: units[i] * prices[i][t0] > 1,
+    }))
+    .filter((r) => r.held)
+    .sort((x, y) => Math.abs(y.end) - Math.abs(x.end));
+  // Nakit faizi: turun sonundaki nakitten geriye doğru günlük faizle
+  const growth = (from: number, to: number) => {
+    let g = 1;
+    for (let k = from; k < to; k++) g *= s.cashGrowth[startDay + k];
+    return g;
+  };
+  const cashStart = state.portfolio.cash / growth(0, s.roundDays);
+  const cashRow =
+    cashStart > 1
+      ? [{ key: "cash", label: t("Nakit"), color: "#d8dcf8", pnl: cashStart * (growth(0, day) - 1), end: cashStart * (growth(0, s.roundDays) - 1) }]
+      : [];
+  const rows = [...assetRows, ...cashRow];
 
   // Sesler yalnızca canlı oynatmada (sayfa yenilenince tekrar çalmaz)
   const [live] = useState(day === 0);
@@ -662,55 +727,42 @@ export function PlaybackScreen({
         </div>
       </div>
 
-      <NewsStrip shock={lastShock} />
-
-      <div className="panel dark chart-box fill">
-        <PriceChart
-          compact
-          series={indexed}
-          labels={s.assets.map((a) => a.label)}
-          classes={s.assets.map(iconKey)}
-          t0={s.historyDays - 1}
-          upto={decisionIndex(s, roundIdx) + day}
-          total={s.assets[0].close.length}
-          roundDays={s.roundDays}
-          rounds={s.rounds}
-        />
-      </div>
-
-      <div className="panel tight">
+      {/* Sade tur sonu: değer, Başkan'ın sözü, üç kutu ve varlık başına TL kazanç/kayıp çubukları */}
+      <div className="panel tight round-panel grow">
         <div className="statusbar">
-          <div className="sprite-stage">
+          <div className={`sprite-stage mood-${mood}`}>
             {mood === "bull" && <Sprite className="sprite" map={BULL} palette={BULL_PAL} scale={3} />}
             {mood === "bear" && <Sprite className="sprite" map={BEAR} palette={BEAR_PAL} scale={3} />}
             {mood === "owl" && <Sprite className="sprite" map={OWL} palette={OWL_PAL} scale={3} />}
           </div>
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div className="muted small">{t("PORTFÖY DEĞERİ")}</div>
             <div className="big-value">{trTl(v)}</div>
-            <div className={`small ${dayChg > 0 ? "up" : dayChg < 0 ? "down" : "muted"}`}>
-              {day === 0 ? t("işlemler yapıldı") : t("bugün {pct}", { pct: trSignedPct(dayChg, 2) })}{" "}
-              {mood === "bull" ? `· ${t("BOĞA!")}` : mood === "bear" ? `· ${t("AYI!")}` : ""}
+            <div className={youRet > 0.00005 ? "up" : youRet < -0.00005 ? "down" : "muted"} style={{ fontSize: 22 }}>
+              {t("bu tur {pct}", { pct: trSignedPct(youRet, 2) })}
             </div>
           </div>
           {done && <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>}
         </div>
-        {done && (
-          <div className="round-strip" style={{ marginTop: 6 }}>
-            <span className="muted">
-              {t("bu tur sen")}
-              <b className={rec.valueEnd >= rec.valueStart ? "up" : "down"}>{trSignedPct(rec.valueEnd / rec.valueStart - 1, 2)}</b>
-            </span>
-            <span className="muted">
-              benchmark
-              <b style={{ color: "var(--text)" }}>{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</b>
-            </span>
-            <span className="muted">
-              {t("komisyon")}
-              <b style={{ color: "var(--text)" }}>{trTl(rec.cost)}</b>
-            </span>
+
+        {lastShock && <div className="quote-box">{t('Başkan: "{text}"', { text: tc(lastShock.text) })}</div>}
+
+        <div className="tiles">
+          <div className="tile">
+            <span>{t("bu tur sen")}</span>
+            <b className={youRet >= 0 ? "up" : "down"}>{trSignedPct(youRet, 2)}</b>
           </div>
-        )}
+          <div className="tile">
+            <span>{t("eşit dağılım")}</span>
+            <b className={benchRet >= 0 ? "up" : "down"}>{trSignedPct(benchRet, 2)}</b>
+          </div>
+          <div className="tile">
+            <span>{t("komisyon")}</span>
+            <b>{trTl(rec.cost)}</b>
+          </div>
+        </div>
+
+        {rows.length > 0 ? <PnlBars rows={rows} /> : <p className="small muted center">{t("Bu turda portföyde varlık yok.")}</p>}
       </div>
 
       {done && extra && <div className="grow" style={{ flex: "0 1 auto" }}>{extra}</div>}
