@@ -371,6 +371,7 @@ function MpGameInner({
         header={header}
         scenario={scenario}
         state={st}
+        bench={bench}
         cfg={cfg}
         animate
         lastShock={shockAfter(r - 1)}
