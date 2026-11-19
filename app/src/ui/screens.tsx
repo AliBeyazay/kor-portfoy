@@ -587,7 +587,7 @@ export function AllocateScreen({
             {t("Nakit (faizli)")} <b>{pctOf(cash, 1)}</b>
           </span>
           <span>
-            {t("Maliyet")} <b>{trTl(estimate)}</b>
+            {t("Komisyon")} <b>{trTl(estimate)}</b>
           </span>
         </div>
       </div>
@@ -715,7 +715,7 @@ export function PlaybackScreen({
               <b style={{ color: "var(--text)" }}>{trSignedPct(rec.benchEnd / rec.benchStart - 1, 2)}</b>
             </span>
             <span className="muted">
-              {t("maliyet")}
+              {t("komisyon")}
               <b style={{ color: "var(--text)" }}>{trTl(rec.cost)}</b>
             </span>
           </div>
