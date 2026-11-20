@@ -53,6 +53,7 @@ import { AccountChip } from "./online";
 import { LangSwitch, RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
+import { roundSlogan } from "./slogans";
 import { commentText, fmtDate } from "./content";
 import { getLang, t, tc, upper } from "../i18n";
 
@@ -892,7 +893,14 @@ export function PlaybackScreen({
           {done && <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>}
         </div>
 
-        {lastShock && <div className="quote-box">{t('Başkan: "{text}"', { text: tc(lastShock.text) })}</div>}
+        {/* Gün gün oynarken turun açıklaması; tur bitince Başkan'ın sonuca göre sloganı (parodi) */}
+        {done ? (
+          <div key="slogan" className="quote-box slogan">
+            {t('Başkan: "{text}"', { text: roundSlogan(s.id, state.round, rec.valueEnd / rec.valueStart >= rec.benchEnd / rec.benchStart) })}
+          </div>
+        ) : (
+          lastShock && <div className="quote-box">{t('Başkan: "{text}"', { text: tc(lastShock.text) })}</div>
+        )}
 
         <div className="tiles">
           <div className="tile">
