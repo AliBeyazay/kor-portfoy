@@ -625,6 +625,51 @@ function PnlBars({ rows }: { rows: { key: string; label: string; color: string; 
   );
 }
 
+/**
+ * Tur tur karne: her tur için iki sütun (sen / eşit dağılım), sıfır çizgisinin üstü kazanç, altı kayıp.
+ * Oynanmamış turlar boş durur; içinde bulunulan tur canlı güncellenir.
+ */
+function RoundChart({ results, total, current, done }: { results: { you: number; bench: number }[]; total: number; current: number; done: boolean }) {
+  const max = Math.max(0.002, ...results.flatMap((r) => [Math.abs(r.you), Math.abs(r.bench)]));
+  const finished = done ? results : results.slice(0, -1);
+  const ahead = finished.filter((r) => r.you > r.bench).length;
+  const h = (x: number) => `${(Math.abs(x) / max) * 100}%`;
+  return (
+    <div className="karne">
+      <div className="karne-head">
+        <span>{t("TUR TUR KARNE")}</span>
+        {finished.length > 0 && <span className="muted">{t("önde {n}/{m} tur", { n: ahead, m: finished.length })}</span>}
+      </div>
+      <div className="karne-chart">
+        {Array.from({ length: total }, (_, r) => {
+          const x = results[r];
+          return (
+            <div key={r} className={`kslot ${r === current ? "now" : ""}`}>
+              <div className="kpos">
+                {x && x.you > 0 && <i className="kyou up" style={{ height: h(x.you) }} />}
+                {x && x.bench > 0 && <i className="kbench" style={{ height: h(x.bench) }} />}
+              </div>
+              <div className="kneg">
+                {x && x.you < 0 && <i className="kyou down" style={{ height: h(x.you) }} />}
+                {x && x.bench < 0 && <i className="kbench" style={{ height: h(x.bench) }} />}
+              </div>
+              <span className="kno">{r + 1}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="karne-legend">
+        <span>
+          <i className="kdot you" /> {t("sen")}
+        </span>
+        <span>
+          <i className="kdot bench" /> {t("eşit dağılım")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function PlaybackScreen({
   scenario,
   state,
@@ -702,7 +747,23 @@ export function PlaybackScreen({
     cashStart > 1
       ? [{ key: "cash", label: t("Nakit"), color: "#d8dcf8", pnl: cashStart * (growth(0, day) - 1), end: cashStart * (growth(0, s.roundDays) - 1) }]
       : [];
-  const rows = [...assetRows, ...cashRow];
+  // Çok varlık varsa en çok etkileyen 4'ü ayrı, kalanı tek "Diğer" satırı: karne de ekrana sığsın
+  const MAX_ASSET_ROWS = 5;
+  const shownAssets =
+    assetRows.length > MAX_ASSET_ROWS
+      ? [
+          ...assetRows.slice(0, MAX_ASSET_ROWS - 1),
+          {
+            key: "other",
+            label: t("Diğer ({n})", { n: assetRows.length - (MAX_ASSET_ROWS - 1) }),
+            color: "#6c74a8",
+            pnl: assetRows.slice(MAX_ASSET_ROWS - 1).reduce((a, r) => a + r.pnl, 0),
+            end: assetRows.slice(MAX_ASSET_ROWS - 1).reduce((a, r) => a + r.end, 0),
+            held: true,
+          },
+        ]
+      : assetRows;
+  const rows = [...shownAssets, ...cashRow];
 
   // Sesler yalnızca canlı oynatmada (sayfa yenilenince tekrar çalmaz)
   const [live] = useState(day === 0);
@@ -763,6 +824,16 @@ export function PlaybackScreen({
         </div>
 
         {rows.length > 0 ? <PnlBars rows={rows} /> : <p className="small muted center">{t("Bu turda portföyde varlık yok.")}</p>}
+
+        <RoundChart
+          results={[
+            ...state.rounds.slice(0, roundIdx).map((x) => ({ you: x.valueEnd / x.valueStart - 1, bench: x.benchEnd / x.benchStart - 1 })),
+            { you: youRet, bench: benchRet },
+          ]}
+          total={s.rounds}
+          current={roundIdx}
+          done={done}
+        />
       </div>
 
       {done && extra && <div className="grow" style={{ flex: "0 1 auto" }}>{extra}</div>}
