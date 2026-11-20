@@ -1,77 +1,77 @@
 {
- "asOf": "2026-11-18",
+ "asOf": "2026-11-19",
  "items": [
   {
    "label": "BIST 100",
-   "value": 11477.400391,
-   "change": -0.015745,
+   "value": 11400.099609,
+   "change": -0.006735,
    "unit": "",
    "decimals": 0,
-   "date": "2026-11-18"
+   "date": "2026-11-19"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 730.200012,
-   "change": -0.003058,
+   "value": 715.869995,
+   "change": -0.019625,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-18"
+   "date": "2026-11-19"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6021.757091,
-   "change": -0.038647,
+   "value": 5720.388401,
+   "change": -0.057282,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-11-18"
+   "date": "2026-11-19"
   },
   {
    "label": "DOLAR",
-   "value": 50.466099,
-   "change": 0.000551,
+   "value": 50.5564,
+   "change": 0.001871,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-19"
+   "date": "2026-11-20"
   },
   {
    "label": "EURO",
-   "value": 55.380692,
-   "change": -0.001771,
+   "value": 55.505291,
+   "change": 0.000283,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-19"
+   "date": "2026-11-20"
   },
   {
    "label": "BRENT PETROL",
-   "value": 88.970001,
-   "change": -0.044771,
+   "value": 89.790001,
+   "change": -0.023491,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-18"
-  },
-  {
-   "label": "BITCOIN",
-   "value": 62927.109375,
-   "change": -0.030308,
-   "unit": "$",
-   "decimals": 0,
    "date": "2026-11-19"
   },
   {
+   "label": "BITCOIN",
+   "value": 61961.46875,
+   "change": -0.016286,
+   "unit": "$",
+   "decimals": 0,
+   "date": "2026-11-20"
+  },
+  {
    "label": "ABD TAHVİL (TLT)",
-   "value": 80.220001,
-   "change": 0.008422,
+   "value": 80.349998,
+   "change": 0.001621,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-18"
+   "date": "2026-11-19"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.02,
-   "change": -0.013647,
+   "value": 26.209999,
+   "change": 0.007302,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-18"
+   "date": "2026-11-19"
   }
  ]
 }
