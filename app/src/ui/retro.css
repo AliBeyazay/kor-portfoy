@@ -374,6 +374,26 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .pnl-bar { position: absolute; top: 2px; bottom: 2px; transition: width .45s steps(6), left .45s steps(6); }
 .pnl-val { font-size: 21px; text-align: right; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .pnl-bar { transition: none; } }
+/* Dağılım ekranı: dönem değişim çubukları ve tek varlık grafiği */
+.chg-box, .one-asset { display: flex; flex-direction: column; gap: 4px; height: 100%; min-height: 0; }
+.chg-periods { display: flex; gap: 6px; }
+.chg-periods .chip { flex: 1; font-size: 14px; padding: 2px 4px; }
+/* Sütunlar: üst yarı artış, alt yarı düşüş; yüzde sütunun ucunda, simge en altta */
+.chg-cols { flex: 1 1 0; min-height: 0; display: flex; gap: 3px; }
+.chg-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.chg-col:active { background: rgba(255, 255, 255, .08); }
+.cpos, .cneg { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.cpos { justify-content: flex-end; border-bottom: 2px solid #6c74a8; }
+.cneg { justify-content: flex-start; }
+.cpos i, .cneg i { display: block; width: 70%; max-width: 26px; min-height: 2px; flex: 0 1 auto; transition: height .3s steps(4); }
+.cval { font-size: 13px; line-height: 1.1; white-space: nowrap; flex: 0 0 auto; }
+.cico { display: flex; justify-content: center; padding-top: 3px; }
+@media (prefers-reduced-motion: reduce) { .cpos i, .cneg i { transition: none; } }
+.one-asset-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--title); font-weight: 700; font-size: 15px; }
+.one-asset-head > span { display: flex; align-items: center; gap: 6px; }
+.one-asset-head .chip { font-size: 13px; padding: 2px 6px; }
+.one-asset .chart-compact { flex: 1 1 0; min-height: 0; }
+
 /* Tur tur karne: kartın altındaki boşluğu doldurur */
 .karne { flex: 1 1 auto; min-height: 96px; display: flex; flex-direction: column; gap: 4px; border-top: 2px dashed #3546b8; padding-top: 6px; }
 .karne-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; }
