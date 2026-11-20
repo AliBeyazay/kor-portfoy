@@ -563,6 +563,10 @@ export function AllocateScreen({
   const [sel, setSel] = useState<number | null>(null);
   // Varsayılan 1 hafta = bir tur; satırlardaki yüzdeler de seçilen döneme göre
   const [period, setPeriod] = useState<PeriodId>("w");
+  const alphaOrder = useMemo(
+    () => s.assets.map((_, i) => i).sort((x, y) => s.assets[x].label.localeCompare(s.assets[y].label, getLang())),
+    [s],
+  );
 
   return (
     <div className="screen">
@@ -610,7 +614,9 @@ export function AllocateScreen({
 
       <div className="panel tight">
         <div className="alist">
-          {s.assets.map((a, i) => {
+          {/* Satırlar alfabetik (oyunun dilinde): aranan varlık hep aynı yerde */}
+          {alphaOrder.map((i) => {
+            const a = s.assets[i];
             const held = targets[i] === null;
             const w = effective[i];
             const chg = periodChange(indexed, i, d, periodDays(period));
