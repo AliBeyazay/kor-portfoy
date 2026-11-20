@@ -328,7 +328,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Dağılım: varlık başına tek satır */
 .alist { display: flex; flex-direction: column; }
-/* Satır: simge · ad · son 5 gün · ağırlık kaydırıcısı · yüzde */
+/* Satır: simge · ad · seçilen dönemdeki değişim · ağırlık kaydırıcısı · yüzde */
 .arow { display: grid; grid-template-columns: auto minmax(0, 1.2fr) auto minmax(70px, 1fr) auto; align-items: center; gap: 2px 6px; padding: 2px 4px; border-bottom: 2px dashed #3546b8; cursor: pointer; }
 .arow .wslider { width: 100%; min-width: 0; margin: 0; height: 30px; accent-color: var(--yellow); cursor: pointer; touch-action: pan-x; }
 .arow > .val { min-width: 40px; text-align: right; font-size: 21px; color: var(--yellow); }
@@ -363,6 +363,10 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .round-panel .sprite-stage.mood-bull { background: #14532a; }
 .round-panel .sprite-stage.mood-bear { background: #6b1218; }
 .quote-box { background: #f4f1e6; color: #111; padding: 6px 10px; font-size: 19px; box-shadow: 0 0 0 3px #000; line-height: 1.15; }
+/* Tur sonu sloganı: kırmızı, kalın, küçük bir zıplamayla gelir */
+.quote-box.slogan { color: #c8102e; font-weight: 700; animation: slogan-pop 0.35s steps(4) both; }
+@keyframes slogan-pop { from { transform: scale(0.85); } 60% { transform: scale(1.05); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .quote-box.slogan { animation: none; } }
 .tiles { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; }
 .tile { background: #121f6e; text-align: center; padding: 6px 2px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tile span { font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

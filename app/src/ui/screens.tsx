@@ -53,6 +53,7 @@ import { AccountChip } from "./online";
 import { LangSwitch, RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
+import { roundSlogan } from "./slogans";
 import { commentText, fmtDate } from "./content";
 import { getLang, t, tc, upper } from "../i18n";
 
@@ -443,6 +444,12 @@ const PERIODS = [
   { id: "q", days: 63, label: "3 AY" },
 ] as const;
 type PeriodId = (typeof PERIODS)[number]["id"];
+const periodDays = (p: PeriodId) => PERIODS.find((x) => x.id === p)!.days;
+
+/** Varlığın seçilen dönemdeki TL değişimi: sütun grafiği ve satırlar aynı sayıyı kullanır. */
+const periodChange = (indexed: number[][], i: number, d: number, days: number) => indexed[i][d] / indexed[i][Math.max(0, d - days)] - 1;
+/** Sütun ve satırda aynı yazım: %10'un altı tek ondalık, üstü tam sayı (dar sütuna sığsın). */
+const chgText = (chg: number) => trSignedPct(chg, Math.abs(chg) < 0.0995 ? 1 : 0);
 
 /**
  * Dağılım ekranının grafiği: seçilen dönemde her varlığın yüzde değişimi, yan yana sütunlar.
@@ -465,10 +472,9 @@ function ChangeBars({
   onPeriod: (p: PeriodId) => void;
   onPick: (i: number) => void;
 }) {
-  const days = PERIODS.find((p) => p.id === period)!.days;
-  const from = Math.max(0, d - days);
+  const days = periodDays(period);
   const rows = s.assets
-    .map((a, i) => ({ i, a, chg: indexed[i][d] / indexed[i][from] - 1 }))
+    .map((a, i) => ({ i, a, chg: periodChange(indexed, i, d, days) }))
     .sort((x, y) => y.chg - x.chg);
   const max = Math.max(0.005, ...rows.map((r) => Math.abs(r.chg)));
   return (
@@ -486,14 +492,14 @@ function ChangeBars({
           const color = assetColor(iconKey(a), i);
           const cls = chg > 0.0005 ? "up" : chg < -0.0005 ? "down" : "muted";
           return (
-            <button key={a.slot} className="chg-col" onClick={() => onPick(i)} aria-label={`${a.label} ${trSignedPct(chg)}`}>
+            <button key={a.slot} className="chg-col" onClick={() => onPick(i)} aria-label={`${a.label} ${chgText(chg)}`}>
               <span className="cpos">
-                {chg >= 0 && <span className={`cval ${cls}`}>{trSignedPct(chg, 0)}</span>}
+                {chg >= 0 && <span className={`cval ${cls}`}>{chgText(chg)}</span>}
                 {chg > 0 && <i style={{ height: h, background: color }} />}
               </span>
               <span className="cneg">
                 {chg < 0 && <i style={{ height: h, background: color }} />}
-                {chg < 0 && <span className={`cval ${cls}`}>{trSignedPct(chg, 0)}</span>}
+                {chg < 0 && <span className={`cval ${cls}`}>{chgText(chg)}</span>}
               </span>
               <span className="cico">
                 <ClassIcon assetClass={iconKey(a)} scale={2} />
@@ -555,7 +561,8 @@ export function AllocateScreen({
   useEnterKey(submit);
   /** Açıklaması açık olan varlık; grafik alanında yalnızca onun çizgisi gösterilir. */
   const [sel, setSel] = useState<number | null>(null);
-  const [period, setPeriod] = useState<PeriodId>("m");
+  // Varsayılan 1 hafta = bir tur; satırlardaki yüzdeler de seçilen döneme göre
+  const [period, setPeriod] = useState<PeriodId>("w");
 
   return (
     <div className="screen">
@@ -606,7 +613,7 @@ export function AllocateScreen({
           {s.assets.map((a, i) => {
             const held = targets[i] === null;
             const w = effective[i];
-            const chg5 = indexed[i][d] / indexed[i][Math.max(0, d - s.roundDays)] - 1;
+            const chg = periodChange(indexed, i, d, periodDays(period));
             const open = sel === i;
             return (
               <div className={`arow ${open ? "sel" : ""}`} key={a.slot} onClick={() => setSel(open ? null : i)}>
@@ -615,8 +622,8 @@ export function AllocateScreen({
                   <ClassIcon assetClass={iconKey(a)} scale={2} />
                 </span>
                 <span className="lbl">{a.label}</span>
-                <span className={`chg ${chg5 >= 0 ? "up" : "down"}`} title={t("son 5 gün")}>
-                  {trSignedPct(chg5)}
+                <span className={`chg ${chg >= 0 ? "up" : "down"}`} title={t(PERIODS.find((p) => p.id === period)!.label)}>
+                  {chgText(chg)}
                 </span>
                 {/* Kaydırıcı her satırda hep açık; satıra dokunmak yalnızca açıklamayı ve grafikteki vurguyu açar */}
                 <input
@@ -892,7 +899,14 @@ export function PlaybackScreen({
           {done && <span className="square">{roundSquare(rec, cfg.roundSquareThreshold)}</span>}
         </div>
 
-        {lastShock && <div className="quote-box">{t('Başkan: "{text}"', { text: tc(lastShock.text) })}</div>}
+        {/* Gün gün oynarken turun açıklaması; tur bitince Başkan'ın sonuca göre sloganı (parodi) */}
+        {done ? (
+          <div key="slogan" className="quote-box slogan">
+            {t('Başkan: "{text}"', { text: roundSlogan(s.id, state.round, rec.valueEnd / rec.valueStart >= rec.benchEnd / rec.benchStart) })}
+          </div>
+        ) : (
+          lastShock && <div className="quote-box">{t('Başkan: "{text}"', { text: tc(lastShock.text) })}</div>
+        )}
 
         <div className="tiles">
           <div className="tile">
