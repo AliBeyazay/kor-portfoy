@@ -328,7 +328,7 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
 /* Dağılım: varlık başına tek satır */
 .alist { display: flex; flex-direction: column; }
-/* Satır: simge · ad · son 5 gün · ağırlık kaydırıcısı · yüzde */
+/* Satır: simge · ad · seçilen dönemdeki değişim · ağırlık kaydırıcısı · yüzde */
 .arow { display: grid; grid-template-columns: auto minmax(0, 1.2fr) auto minmax(70px, 1fr) auto; align-items: center; gap: 2px 6px; padding: 2px 4px; border-bottom: 2px dashed #3546b8; cursor: pointer; }
 .arow .wslider { width: 100%; min-width: 0; margin: 0; height: 30px; accent-color: var(--yellow); cursor: pointer; touch-action: pan-x; }
 .arow > .val { min-width: 40px; text-align: right; font-size: 21px; color: var(--yellow); }
