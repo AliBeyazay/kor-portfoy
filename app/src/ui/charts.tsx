@@ -68,6 +68,8 @@ interface PriceChartProps {
   /** Vurgulanan seri dışarıdan kontrol edilebilir. */
   focus?: number | null;
   onFocus?: (k: number | null) => void;
+  /** Kompakt modda üstteki ikon lejantı (tek varlık gösterilirken gereksiz). */
+  legend?: boolean;
 }
 
 /**
@@ -87,6 +89,7 @@ export function PriceChart({
   classes,
   focus: focusProp,
   onFocus,
+  legend = true,
 }: PriceChartProps) {
   const [focusLocal, setFocusLocal] = useState<number | null>(null);
   const focus = focusProp !== undefined ? focusProp : focusLocal;
@@ -95,7 +98,7 @@ export function PriceChart({
   if (compact) {
     return (
       <div className="chart-compact">
-        <div className="legend-icons">
+        {legend && <div className="legend-icons">
           {series.map((_, k) => (
             <button
               key={k}
@@ -108,7 +111,7 @@ export function PriceChart({
               {classes?.[k] ? <ClassIcon assetClass={classes[k]} scale={2} /> : <span className="swatch" style={{ background: colors[k] }} />}
             </button>
           ))}
-        </div>
+        </div>}
         <div className="chart-fill">
           <Chart series={series} t0={t0} upto={upto} total={total} roundDays={roundDays} rounds={rounds} focus={focus} colors={colors} height="100%" />
         </div>

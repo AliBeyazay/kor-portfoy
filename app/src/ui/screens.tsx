@@ -436,6 +436,76 @@ export function ChapterCard({ round, rounds, scene, onDone }: { round: number; r
 
 /* =========================== DAĞILIM =========================== */
 
+/** Değişim çubuklarının dönemleri (işlem günü). */
+const PERIODS = [
+  { id: "w", days: 5, label: "1 HAFTA" },
+  { id: "m", days: 21, label: "1 AY" },
+  { id: "q", days: 63, label: "3 AY" },
+] as const;
+type PeriodId = (typeof PERIODS)[number]["id"];
+
+/**
+ * Dağılım ekranının grafiği: seçilen dönemde her varlığın yüzde değişimi, yan yana sütunlar.
+ * Artan yukarı (üstünde yeşil yüzde), azalan aşağı (kırmızı); en çok artan solda.
+ * Çok çizgili grafiğe göre borsaya yabancı oyuncu için okunması kolay. Sütuna dokununca
+ * o varlığın tek çizgilik grafiği açılır.
+ */
+function ChangeBars({
+  scenario: s,
+  indexed,
+  d,
+  period,
+  onPeriod,
+  onPick,
+}: {
+  scenario: Scenario;
+  indexed: number[][];
+  d: number;
+  period: PeriodId;
+  onPeriod: (p: PeriodId) => void;
+  onPick: (i: number) => void;
+}) {
+  const days = PERIODS.find((p) => p.id === period)!.days;
+  const from = Math.max(0, d - days);
+  const rows = s.assets
+    .map((a, i) => ({ i, a, chg: indexed[i][d] / indexed[i][from] - 1 }))
+    .sort((x, y) => y.chg - x.chg);
+  const max = Math.max(0.005, ...rows.map((r) => Math.abs(r.chg)));
+  return (
+    <div className="chg-box">
+      <div className="chg-periods" role="tablist">
+        {PERIODS.map((p) => (
+          <button key={p.id} role="tab" aria-selected={p.id === period} className={`chip ${p.id === period ? "on" : ""}`} onClick={() => onPeriod(p.id)}>
+            {t(p.label)}
+          </button>
+        ))}
+      </div>
+      <div className="chg-cols">
+        {rows.map(({ i, a, chg }) => {
+          const h = `${(Math.abs(chg) / max) * 100}%`;
+          const color = assetColor(iconKey(a), i);
+          const cls = chg > 0.0005 ? "up" : chg < -0.0005 ? "down" : "muted";
+          return (
+            <button key={a.slot} className="chg-col" onClick={() => onPick(i)} aria-label={`${a.label} ${trSignedPct(chg)}`}>
+              <span className="cpos">
+                {chg >= 0 && <span className={`cval ${cls}`}>{trSignedPct(chg, 0)}</span>}
+                {chg > 0 && <i style={{ height: h, background: color }} />}
+              </span>
+              <span className="cneg">
+                {chg < 0 && <i style={{ height: h, background: color }} />}
+                {chg < 0 && <span className={`cval ${cls}`}>{trSignedPct(chg, 0)}</span>}
+              </span>
+              <span className="cico">
+                <ClassIcon assetClass={iconKey(a)} scale={2} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function AllocateScreen({
   scenario,
   state,
@@ -483,8 +553,9 @@ export function AllocateScreen({
   const changed = targets.some((t, i) => t !== null && (first || Math.abs(t - cur[i]) >= 0.5));
   const submit = () => onSubmit(targets);
   useEnterKey(submit);
-  /** Kaydırıcısı ve açıklaması açık olan varlık (grafikte de vurgulanır). */
+  /** Açıklaması açık olan varlık; grafik alanında yalnızca onun çizgisi gösterilir. */
   const [sel, setSel] = useState<number | null>(null);
+  const [period, setPeriod] = useState<PeriodId>("m");
 
   return (
     <div className="screen">
@@ -500,19 +571,34 @@ export function AllocateScreen({
       <NewsStrip shock={lastShock} />
 
       <div className="panel dark chart-box fill">
-        <PriceChart
-          compact
-          series={indexed}
-          labels={s.assets.map((a) => a.label)}
-          classes={s.assets.map(iconKey)}
-          t0={s.historyDays - 1}
-          upto={d}
-          total={s.assets[0].close.length}
-          roundDays={s.roundDays}
-          rounds={s.rounds}
-          focus={sel}
-          onFocus={setSel}
-        />
+        {sel === null ? (
+          // Varsayılan: seçilen dönemde her varlığın yüzde değişimi, sağa-sola çubuklar
+          <ChangeBars scenario={s} indexed={indexed} d={d} period={period} onPeriod={setPeriod} onPick={setSel} />
+        ) : (
+          // Satıra dokununca yalnızca o varlığın tek çizgilik grafiği
+          <div className="one-asset">
+            <div className="one-asset-head">
+              <span>
+                <ClassIcon assetClass={iconKey(s.assets[sel])} scale={2} /> {upper(s.assets[sel].label)}
+              </span>
+              <button className="chip" onClick={() => setSel(null)}>
+                ◀ {t("TÜMÜ")}
+              </button>
+            </div>
+            <PriceChart
+              compact
+              legend={false}
+              series={[indexed[sel]]}
+              labels={[s.assets[sel].label]}
+              classes={[iconKey(s.assets[sel])]}
+              t0={s.historyDays - 1}
+              upto={d}
+              total={s.assets[0].close.length}
+              roundDays={s.roundDays}
+              rounds={s.rounds}
+            />
+          </div>
+        )}
       </div>
 
       <div className="panel tight">
@@ -570,7 +656,7 @@ export function AllocateScreen({
         </div>
         {sel === null && (
           <div className="muted center" style={{ fontSize: 14, marginTop: 4 }}>
-            {t("Satıra dokun: açıklama ve grafikte vurgu")}
+            {t("Satıra dokun: açıklama ve o varlığın grafiği")}
           </div>
         )}
         <div className="foot-line">
