@@ -35,8 +35,8 @@ describe("biçimler ve paylaşım", () => {
       threshold: 0.005,
     });
     expect(text).toBe(
-      "Başkan Dedi Ki — Skor 132 (benchmark 100)\n" +
-        "Getiri +%8,4 · Benchmark +%3,1 · Maks. düşüş −%4,2\n" +
+      "Başkan Dedi Ki — Skor 132 (piyasa 100)\n" +
+        "Getiri +%8,4 · Piyasa +%3,1 · Maks. düşüş −%4,2\n" +
         "Turlar: 🟩🟥",
     );
   });

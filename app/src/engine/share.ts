@@ -19,8 +19,8 @@ export interface ShareInput {
 
 export function shareText(i: ShareInput): string {
   const lines = [
-    t("Başkan Dedi Ki — Skor {score} (benchmark 100)", { score: i.result.score }),
-    t("Getiri {ret} · Benchmark {bench} · Maks. düşüş {mdd}", {
+    t("Başkan Dedi Ki — Skor {score} (piyasa 100)", { score: i.result.score }),
+    t("Getiri {ret} · Piyasa {bench} · Maks. düşüş {mdd}", {
       ret: trSignedPct(i.result.player.totalReturn),
       bench: trSignedPct(i.result.bench.totalReturn),
       mdd: trSignedPct(-i.result.player.mdd),

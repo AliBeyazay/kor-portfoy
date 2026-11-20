@@ -712,7 +712,7 @@ function PnlBars({ rows }: { rows: { key: string; label: string; color: string; 
 }
 
 /**
- * Tur tur karne: her tur için iki sütun (sen / eşit dağılım), sıfır çizgisinin üstü kazanç, altı kayıp.
+ * Tur tur karne: her tur için iki sütun (sen / piyasa ortalaması), sıfır çizgisinin üstü kazanç, altı kayıp.
  * Oynanmamış turlar boş durur; içinde bulunulan tur canlı güncellenir.
  */
 function RoundChart({ results, total, current, done }: { results: { you: number; bench: number }[]; total: number; current: number; done: boolean }) {
@@ -749,7 +749,7 @@ function RoundChart({ results, total, current, done }: { results: { you: number;
           <i className="kdot you" /> {t("sen")}
         </span>
         <span>
-          <i className="kdot bench" /> {t("eşit dağılım")}
+          <i className="kdot bench" /> {t("piyasa ortalaması")}
         </span>
       </div>
     </div>
@@ -772,7 +772,7 @@ export function PlaybackScreen({
   /** Turu oynanmış durum. */
   state: GameState;
   cfg: GameConfig;
-  /** Eşit dağılım (benchmark) değer serisi; tur içi canlı karşılaştırma için. */
+  /** Piyasa ortalaması (benchmark: ilk gün eşit pay, hiç dokunulmaz) değer serisi; tur içi canlı karşılaştırma için. */
   bench: number[];
   animate: boolean;
   lastShock?: Shock;
@@ -804,7 +804,7 @@ export function PlaybackScreen({
   const dayChg = day === 0 ? 0 : v / prev - 1;
   const mood = dayChg > 0.0005 ? "bull" : dayChg < -0.0005 ? "bear" : "owl";
   const rec = state.rounds[roundIdx];
-  // Tur başından bugüne: sen (işlem maliyeti dahil) ve hiç dokunulmayan eşit dağılım
+  // Tur başından bugüne: sen (işlem maliyeti dahil) ve hiç dokunulmayan piyasa ortalaması
   const youRet = v / rec.valueStart - 1;
   const benchRet = bench[startDay + day] / bench[startDay] - 1;
 
@@ -900,7 +900,7 @@ export function PlaybackScreen({
             <b className={youRet >= 0 ? "up" : "down"}>{trSignedPct(youRet, 2)}</b>
           </div>
           <div className="tile">
-            <span>{t("eşit dağılım")}</span>
+            <span>{t("piyasa ortalaması")}</span>
             <b className={benchRet >= 0 ? "up" : "down"}>{trSignedPct(benchRet, 2)}</b>
           </div>
           <div className="tile">
@@ -1040,7 +1040,7 @@ export function ResultScreen({
           <div className="title-sub" style={{ fontSize: 18, textAlign: "left" }}>
             {t("OYUN BİTTİ")}
           </div>
-          {r.score > 100 ? t("Benchmark'ı yendin!") : r.score === 100 ? t("Benchmark ile başa baş.") : t("Benchmark önde bitirdi.")}
+          {r.score > 100 ? t("Piyasayı yendin!") : r.score === 100 ? t("Piyasa ile başa baş.") : t("Piyasa önde bitirdi.")}
           <div className="square" style={{ fontSize: 18 }}>
             {state.rounds.map((x) => roundSquare(x, cfg.roundSquareThreshold)).join("")}
           </div>
@@ -1064,15 +1064,15 @@ export function ResultScreen({
             <div className="stat-grid small">
               <span className="k">{t("Senin getirin (TL)")}</span>
               <span className={`v ${r.player.totalReturn >= 0 ? "up" : "down"}`}>{trSignedPct(r.player.totalReturn)}</span>
-              <span className="k">{t("Benchmark getirisi")}</span>
+              <span className="k">{t("Piyasa ortalaması getirisi")}</span>
               <span className="v">{trSignedPct(r.bench.totalReturn)}</span>
               <span className="k">{t("Sadece nakit olsaydı")}</span>
               <span className="v">{trSignedPct(r.cashReturn)}</span>
-              <span className="k">{t("Maks. düşüş (sen / bm)")}</span>
+              <span className="k">{t("Maks. düşüş (sen / piyasa)")}</span>
               <span className="v">
                 {trPct(r.player.mdd)} / {trPct(r.bench.mdd)}
               </span>
-              <span className="k">{t("Sharpe benzeri (sen / bm)")}</span>
+              <span className="k">{t("Sharpe benzeri (sen / piyasa)")}</span>
               <span className="v">
                 {trNumber(r.player.sharpe, 2)} / {trNumber(r.bench.sharpe, 2)}
               </span>
@@ -1083,12 +1083,12 @@ export function ResultScreen({
               <ValueChart values={state.values} bench={bench} total={s.rounds * s.roundDays} roundDays={s.roundDays} height="100%" />
             </div>
             <div className="small muted center" style={{ fontSize: 14 }}>
-              {t("sarı = sen · kesikli = benchmark")}
+              {t("sarı = sen · kesikli = piyasa ortalaması")}
             </div>
             <details className="small" style={{ fontSize: 15 }}>
               <summary>{t("Skor nasıl hesaplandı?")}</summary>
               {t(
-                "Günlük getiriden o günün nakit getirisini çıkardık, ortalamasını oynaklığa böldük (Sharpe benzeri) ve maksimum düşüş × {kappa} ceza düştük. Aynısını eşit ağırlıklı, hiç dokunulmayan benchmark için yaptık. Skor = 100 + {scale} × (sen − benchmark).",
+                "Günlük getiriden o günün nakit getirisini çıkardık, ortalamasını oynaklığa böldük (Sharpe benzeri) ve maksimum düşüş × {kappa} ceza düştük. Aynısını piyasa ortalaması için yaptık: ilk gün her varlığa eşit pay, sonra hiç dokunulmadı. Skor = 100 + {scale} × (sen − piyasa).",
                 { kappa: cfg.score.kappa, scale: cfg.score.scale },
               )}
             </details>

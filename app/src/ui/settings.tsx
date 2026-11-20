@@ -21,7 +21,7 @@ export function RulesList() {
       <li>{t("Her tur sonunda Başkan Trump (parodi) bir açıklama yapar; piyasalar sonraki turda buna tepki verir. Ana etki budur; oyunda gerçek veriden önce gelir.")}</li>
       <li>{t("Açıklamanın yanında kurgusal dünya ekonomi haberleri çıkar. Etkileri daha küçüktür ama yön gösterir.")}</li>
       <li>{t("Her alım satımda komisyon ve kayma (slippage) ödersin. Nakit faiz kazanır.")}</li>
-      <li>{t("Skor ham getiri değil: risk ayarlı, eşit ağırlıklı benchmark'a göre. 100 = benchmark kadar.")}</li>
+      <li>{t("Skor ham getiri değil: risk ayarlı, piyasa ortalamasına göre (ilk gün her varlığa eşit pay, sonra hiç dokunulmayan portföy). 100 = piyasa kadar.")}</li>
       <li>{t("Google ile giriş yapıp takma ad seçersen skorun SKOR TABLOSU'na girer (kişi başı en iyi skor; her oyun bir kez sayılır). Giriş zorunlu değil.")}</li>
       <li>{t("Multiplayer'da biri oda kurar, diğerleri MULTİPLAYER'a girip 4 harfli kodu yazar. Herkes aynı piyasayı ve aynı açıklamaları görür; her tur süreli.")}</li>
     </ul>
