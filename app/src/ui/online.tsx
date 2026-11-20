@@ -289,7 +289,7 @@ export function LeaderboardPage({ onMenu, enabled }: { onMenu: () => void; enabl
         )}
       </div>
       <p className="center small muted" style={{ margin: 0 }}>
-        {t("Kişi başı en iyi skor · 100 = benchmark kadar · her oyun bir kez sayılır")}
+        {t("Kişi başı en iyi skor · 100 = piyasa kadar · her oyun bir kez sayılır")}
       </p>
       <button className="btn secondary" onClick={onMenu}>
         {t("MENÜ")}

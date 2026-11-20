@@ -84,7 +84,7 @@ Q    = S − 5 · MaksDüşüş
 Skor = kırp(100 + 25 · (Q_oyuncu − Q_benchmark), 0, 250)
 ```
 
-Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmayan portföydür. Benchmark'ı birebir kopyalayan oyuncu 100 alır.
+Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmayan portföydür; oyunda "piyasa ortalaması" (EN "market average", ZH "市场平均") adıyla gösterilir. Benchmark'ı birebir kopyalayan oyuncu 100 alır.
 
 ## Varlık türleri
 
