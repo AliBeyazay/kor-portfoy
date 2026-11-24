@@ -1,77 +1,77 @@
 {
- "asOf": "2026-11-20",
+ "asOf": "2026-11-24",
  "items": [
   {
    "label": "BIST 100",
-   "value": 11131.299805,
-   "change": -0.023579,
+   "value": 11104.400391,
+   "change": -0.002417,
    "unit": "",
    "decimals": 0,
-   "date": "2026-11-20"
+   "date": "2026-11-23"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 689.809998,
-   "change": -0.036403,
+   "value": 722.289978,
+   "change": 0.047085,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-23"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 5753.057124,
-   "change": -0.037841,
+   "value": 5898.918492,
+   "change": -0.006478,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-11-20"
+   "date": "2026-11-24"
   },
   {
    "label": "DOLAR",
-   "value": 50.562328,
-   "change": 0.001988,
+   "value": 50.6185,
+   "change": 0.00084,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-24"
   },
   {
    "label": "EURO",
-   "value": 55.492451,
-   "change": 5.2e-05,
+   "value": 55.296329,
+   "change": -0.004251,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-24"
   },
   {
    "label": "BRENT PETROL",
-   "value": 89.870003,
-   "change": -0.02294,
+   "value": 86.260002,
+   "change": -0.034799,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-24"
   },
   {
    "label": "BITCOIN",
-   "value": 58251.421875,
-   "change": -0.058971,
+   "value": 60423.980469,
+   "change": -0.012065,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-11-21"
+   "date": "2026-11-24"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 81.449997,
-   "change": 0.01369,
+   "value": 81.690002,
+   "change": 0.002947,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-23"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.15,
-   "change": -0.002289,
+   "value": 26.24,
+   "change": 0.003442,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-11-20"
+   "date": "2026-11-23"
   }
  ]
 }
