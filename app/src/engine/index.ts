@@ -6,6 +6,7 @@ export * from "./share";
 export * from "./format";
 export * from "./events";
 export * from "./worldNews";
+export * from "./market";
 export * from "./weights";
 export * from "./replay";
 export * from "./variety";

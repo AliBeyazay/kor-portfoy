@@ -98,19 +98,22 @@ Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokun
 
 Son tur hariç her turun (15 tur) sonunda "SON DAKİKA" ekranında parodi bir Başkan Trump açıklaması çıkar. 70'e yakın açıklama var; art arda oyunlarda bir önceki oyunun açıklamaları mümkün olduğunca tekrar edilmez (petrol, faiz, teknoloji, Türkiye, jeopolitik, sessiz günler). Olay listesi ve etkileri `app/src/engine/events.ts` ve `events-extra.ts` dosyalarında.
 
-- Açıklamanın etkisi sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
-- Şiddet 0,4–1,5 kat arasında değişir. %15 olasılıkla piyasa ters tepki verir.
-- **Oyun içi tutarlılık gerçek veriden önemlidir.** Açıklama ve haberlerin bir varlık için toplam etkisi E ise, o turda varlığın gerçek günlük hareketi %35'e kısılır. Kısılmış gerçek hareket bile turu E'nin tersine çevirecek ya da E'nin %60'ından küçültecekse daha da kısılır. Böylece "BIST yükselecek" denen turda oyundaki BIST (TL bazında) mutlaka yükselir. Turdan sonra gerçek günlük hareketler yeni seviyeden devam eder. Ayarlar: `REAL_DAMPING`, `MIN_SHARE` (`app/src/engine/events.ts`).
+- **Oyunun kendi piyasası** (`app/src/engine/market.ts`, `simulateMarket`). Geçmiş (ilk karar gününe kadar) gerçek veridir; oyun günlerinin fiyatları gerçek veriden değil, açıklama ve haberlerden üretilir. Amaç oyun içi tutarlılık:
+  - Açıklama bir varlığa "yükselir" diyorsa o varlık sonraki turda yükselir, "düşer" diyorsa düşer. Ters tepki yok.
+  - Etki büyüklüğü açıklamadaki etkinin 0,8–1,2 katı (varlık başına ±%10).
+  - Etki sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
+  - Açıklamada adı geçmeyen varlık ortalamada nakit faizi kadar kazanır; üstüne türüne göre küçük gürültü (`DAILY_VOL`: kripto en oynak, tahvil en sakin). Gürültünün tur toplamının %30'u kalır (`NOISE_KEEP`) ve hiçbir zaman açıklamanın yönünü çeviremez: tur, faizin üstünde/altında en az planın %60'ı kadar (`MIN_SHARE`) açıklamanın yönünde biter.
+  - Fiyatlar TL bazında üretilir; USD varlıklarda yerel fiyat kur hareketi çıkarılarak bulunur.
 - Seçim oyunun tohumuna bağlıdır; aynı oyunu (aynı tohumu) oynayan herkes aynı açıklamaları görür.
 - Açıklamalar hem oyuncunun hem benchmark'ın fiyatlarını etkiler.
-- Sonuç ekranında her varlık için oyundaki ve gerçek tarihsel getiri yan yana gösterilir.
+- Sonuç ekranında (PERDE) her varlık için oyundaki ve aynı dönemin gerçek getirisi yan yana gösterilir.
 
 ### Piyasa yorumları
 
 Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurumlara söz atfedilmez.
 
 - Yorum, açıklamadan en çok etkilenecek varlık için beklenen yönü söyler.
-- Piyasa ters tepki verirse yorum yanılır.
+- Piyasa her zaman açıklamanın yönünde gittiği için oyunda gösterilen yorum haklı çıkar.
 - Sonuç ekranındaki yorumcu karnesi kaç yorumun haklı çıktığını gösterir.
 
 ### Dünya gündemi
@@ -118,7 +121,7 @@ Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurum
 Yorumun altında farklı bölgelerden 3 kurgusal ekonomi manşeti çıkar: Japonya ve Avrupa merkez bankaları, Çin ekonomisi, enerji, gıda (Emtia'yı etkiler), gelişen piyasalar gibi.
 
 - Manşetler gösterge niteliğindedir ve fiyatları etkiler. Ana etki Başkan'ın açıklamasıdır; her manşetin etkisi en fazla birkaç puandır (açıklamalar %25'e kadar çıkar).
-- Haber etkisi açıklamayla aynı tura, aynı 5 güne yayılır. Haberlerin %10'u beklenenin tersine fiyatlanır (açıklamalarda bu oran %15).
+- Haber etkisi açıklamayla aynı tura, aynı 5 güne yayılır ve her zaman kendi yönündedir. Başkan'ın aynı varlık için söylediğine ters düşen haber etkisi sıfırlanır.
 - Sonuç ekranının BAŞKAN sekmesinde her tur için Başkan'ın ve haberlerin etkisi ayrı satırlarda gösterilir.
 - Bir oyunda aynı manşet iki kez çıkmaz. Aynı oyunu oynayan herkes aynı manşetleri görür.
 - Havuz: `app/src/engine/worldNews.ts`.

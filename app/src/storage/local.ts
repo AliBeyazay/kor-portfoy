@@ -65,9 +65,11 @@ export interface HistoryEntry {
 export type History = Record<string, HistoryEntry>;
 
 export const storage = {
-  loadProgress: (game: string) => read<Progress>(`progress:${game}`),
-  saveProgress: (game: string, p: Progress) => write(`progress:${game}`, p),
-  clearProgress: (game: string) => remove(`progress:${game}`),
+  // "progress2": oyun içi fiyatlar artık simülasyondan; eski fiyatlarla kaydedilmiş yarım oyunlar devam ettirilmez
+  // (geçmiş skorlar ve ayarlar korunur)
+  loadProgress: (game: string) => read<Progress>(`progress2:${game}`),
+  saveProgress: (game: string, p: Progress) => write(`progress2:${game}`, p),
+  clearProgress: (game: string) => remove(`progress2:${game}`),
   /** Yarım kalan normal oyunun anahtarı ("S-0042.tohum"). */
   loadCurrent: () => read<string>("current"),
   saveCurrent: (game: string | null) => (game ? write("current", game) : remove("current")),

@@ -1177,7 +1177,6 @@ export function ResultScreen({
                 <div className="speech" style={{ margin: "4px 4px 6px", fontSize: 19, minHeight: 0, padding: "6px 10px" }}>
                   "{tc(sh.text)}"
                 </div>
-                {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>{t("Piyasa beklenenin tersine tepki verdi!")}</div>}
                 <EffectRow title={t("Başkan")} values={sh.realized} labels={s.assets.map((a) => a.label)} empty={t("Piyasa umursamadı.")} />
                 <EffectRow
                   title={t("Haberler")}
@@ -1197,7 +1196,7 @@ export function ResultScreen({
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
                   {judged.length > 0 && `${t("Yorumcu karnesi: {n} yorumdan {ok} tanesi haklı çıktı.", { n: judged.length, ok })} `}
-                  {t("Açıklamalar parodi, haberler kurgu; oyun içi etkileri gerçek veriden önceliklidir.")}
+                  {t("Açıklamalar parodi, haberler kurgu; oyundaki fiyatlar bunlara göre oluşur.")}
                 </div>
               </div>
             );
