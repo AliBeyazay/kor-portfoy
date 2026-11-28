@@ -439,7 +439,6 @@ function MpGameInner({
   return (
     <ResultScreen
       scenario={scenario}
-      realScenario={real}
       shocks={shocks}
       comments={comments}
       news={news}

@@ -33,8 +33,17 @@ describe("dünya gündemi", () => {
     const news = worldNews(s, shocks, "etki");
     news.flat().forEach((n) => {
       expect(n.realized).toHaveLength(s.assets.length);
-      n.realized.forEach((r) => expect(Math.abs(r)).toBeLessThanOrEqual(0.04 * 1.4 * 1.25 + 1e-9));
+      n.realized.forEach((r) => expect(Math.abs(r)).toBeLessThanOrEqual(0.04 * 1.2 * 1.1 + 1e-9));
     });
+  });
+
+  it("haber, Başkan'ın aynı varlık için söylediğine ters düşmez", () => {
+    for (const seed of ["a", "b", "c", "d", "e", "f", "g", "h"]) {
+      const shocks = generateShocks(s, seed);
+      worldNews(s, shocks, seed).forEach((set, k) =>
+        set.forEach((n) => n.realized.forEach((v, i) => expect(v * shocks[k].realized[i]).toBeGreaterThanOrEqual(0))),
+      );
+    }
   });
 
   it("haber şokları açıklamayla aynı tura uygulanır", () => {

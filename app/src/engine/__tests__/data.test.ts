@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import data from "../../data/scenarios.json";
-import { applyShocks, generateShocks, marketComments, MIN_EFFECT, MIN_SHARE } from "../events";
+import { generateShocks, marketComments } from "../events";
+import { MIN_EFFECT, MIN_SHARE, simulateMarket } from "../market";
 import { benchmarkValues, newGame, playRound } from "../game";
 import { tlPrices } from "../portfolio";
 import { newsShocks, worldNews } from "../worldNews";
@@ -48,7 +49,7 @@ describe("gerçek senaryo havuzu", () => {
     file.scenarios.forEach((real, k) => {
       const n = real.assets.length;
       const shocks = generateShocks(real, `#${k + 1}`);
-      const s = applyShocks(real, [...shocks, ...newsShocks(shocks, worldNews(real, shocks, `#${k + 1}`))]);
+      const s = simulateMarket(real, [...shocks, ...newsShocks(shocks, worldNews(real, shocks, `#${k + 1}`))], `#${k + 1}`);
       for (const series of tlPrices(s)) expect(series.every((v) => Number.isFinite(v) && v > 0)).toBe(true);
       for (const sh of shocks) expect(marketComments(s, sh, `#${k + 1}`).length).toBeGreaterThan(0);
       const bench = benchmarkValues(s, CFG);
@@ -66,20 +67,23 @@ describe("gerçek senaryo havuzu", () => {
     });
   });
 
-  it("oyun içi tutarlılık: her açıklama turunda etkilenen varlık açıklama + haber yönünde gider (TL)", () => {
+  it("oyun içi tutarlılık: etkilenen varlığın TL fiyatı açıklamanın yönünde gider", () => {
     let checked = 0;
     file.scenarios.forEach((real, k) => {
       for (const seed of [`a${k}`, `b${k}`, `c${k}`]) {
         const shocks = generateShocks(real, seed);
         const news = worldNews(real, shocks, seed);
-        const s = applyShocks(real, [...shocks, ...newsShocks(shocks, news)]);
+        const s = simulateMarket(real, [...shocks, ...newsShocks(shocks, news)], seed);
         const tl = tlPrices(s);
         shocks.forEach((sh, j) => {
           const start = s.historyDays - 1 + sh.afterRound * s.roundDays;
           s.assets.forEach((_, i) => {
             const E = Math.log(1 + sh.realized[i]) + news[j].reduce((sum, h) => sum + Math.log(1 + h.realized[i]), 0);
             if (Math.abs(E) < MIN_EFFECT) return;
+            // Oyuncunun gördüğü TL fiyatı (faiz ve risk primi dahil)
             const got = Math.log(tl[i][start + s.roundDays] / tl[i][start]);
+            // Başkan bir şey söylediyse yön onunki
+            if (sh.realized[i] !== 0) expect(Math.sign(got)).toBe(Math.sign(sh.realized[i]));
             expect(Math.sign(got)).toBe(Math.sign(E));
             expect(Math.abs(got)).toBeGreaterThanOrEqual(MIN_SHARE * Math.abs(E) - 1e-9);
             checked++;

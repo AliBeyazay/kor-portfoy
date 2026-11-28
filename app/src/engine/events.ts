@@ -244,11 +244,6 @@ export function commentWasRight(c: MarketComment, shock: Shock): boolean | null 
   return r !== 0 && Math.sign(r) === c.dir;
 }
 
-/** Şokun 5 güne dağılımı: etkinin çoğu ilk günlerde fiyatlanır. */
-export const DAY_WEIGHTS = [0.4, 0.25, 0.15, 0.1, 0.1];
-/** Piyasanın beklenenin tersine tepki verme olasılığı. */
-export const REVERSAL_PROB = 0.15;
-
 export interface Shock {
   /** Açıklamanın yapıldığı tur (1..rounds-1); etkisi bir sonraki turun günlerine yayılır. */
   afterRound: number;
@@ -256,100 +251,24 @@ export interface Shock {
   text: string;
   /** Varlık indeksine göre tur boyunca gerçekleşen toplam şok (ör. −0,07 = %7 düşüş). */
   realized: number[];
-  reversed: boolean;
 }
 
-/** Tohumdan deterministik açıklama dizisi: her tur için farklı bir olay. */
+/**
+ * Tohumdan deterministik açıklama dizisi: her tur için farklı bir olay. Etki her zaman
+ * açıklamanın yönündedir; büyüklük açıklamadaki etkinin 0,8–1,2 katı (varlık başına ±%10).
+ */
 export function generateShocks(s: Scenario, seed: string): Shock[] {
   const rnd = mulberry32(cyrb53(`baskan:${seed}:${s.id}`));
   const pool = EVENTS.slice();
   const out: Shock[] = [];
   for (let r = 1; r < s.rounds; r++) {
     const ev = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
-    const strength = 0.4 + 1.1 * rnd(); // 0,4–1,5 kat
-    const reversed = Object.keys(ev.effects).length > 0 && rnd() < REVERSAL_PROB;
-    const sign = reversed ? -0.5 : 1;
+    const strength = 0.8 + 0.4 * rnd();
     const realized = s.assets.map((a) => {
       const base = ev.effects[a.costProfile as EffectKey] ?? 0;
-      const jitter = 0.75 + 0.5 * rnd(); // varlık başına ±%25
-      return base * strength * sign * jitter;
+      return base * strength * (0.9 + 0.2 * rnd());
     });
-    out.push({ afterRound: r, eventId: ev.id, text: ev.text, realized, reversed });
+    out.push({ afterRound: r, eventId: ev.id, text: ev.text, realized });
   }
   return out;
-}
-
-/** Etkilenen turda gerçek fiyat hareketinin ne kadarının kalacağı (oyun içi etki önceliklidir). */
-export const REAL_DAMPING = 0.35;
-/** Tur sonunda planlanan etkinin en az bu kadarı, planlanan yönde gerçekleşir. */
-export const MIN_SHARE = 0.6;
-/** Bundan küçük planlanan etkiler yok sayılır (varlık gerçek veriyle kalır). */
-export const MIN_EFFECT = 0.002;
-
-/**
- * Şokları fiyatlara uygular ve yeni bir senaryo döndürür (girdi değişmez).
- *
- * Oyun içi tutarlılık gerçek veriden önemlidir: Başkan "BIST yükselecek" dediyse oyunda BIST
- * yükselir, gerçek veri o hafta düşmüş olsa bile. `afterRound = r` olan açıklama ve haberlerin
- * varlık başına toplam etkisi E (log), r+1. turun 5 gününe dağıtılır (DAY_WEIGHTS). Bu 5 günde
- * gerçek günlük hareket REAL_DAMPING ile kısılır; kısılmış gerçek hareket yine de turu E'nin
- * tersine çevirecekse veya E'nin MIN_SHARE'inden küçültecekse daha da kısılır. Hesap oyuncunun
- * gördüğü TL fiyatı üzerinden yapılır (USD varlıklarda kur hareketi dahil).
- * Açıklama gününe kadarki fiyatlar aynı kalır (ileriye bakma yok); turdan sonra gerçek günlük
- * hareketler yeni seviyeden devam eder.
- */
-export function applyShocks(s: Scenario, shocks: Shock[]): Scenario {
-  const t0 = s.historyDays - 1;
-  const n = s.assets[0].close.length;
-  const fx = s.fx.USDTRY;
-  const days = DAY_WEIGHTS.length;
-
-  // Açıklama turuna göre varlık başına toplam planlanan log etki (açıklama + haberler)
-  const plan = new Map<number, number[]>();
-  for (const sh of shocks) {
-    const e = plan.get(sh.afterRound) ?? s.assets.map(() => 0);
-    sh.realized.forEach((R, i) => {
-      if (R !== 0) e[i] += Math.log(1 + R);
-    });
-    plan.set(sh.afterRound, e);
-  }
-
-  return {
-    ...s,
-    assets: s.assets.map((a, i) => {
-      const fxRet = (idx: number) => (a.currency === "USD" ? Math.log(fx[idx] / fx[idx - 1]) : 0);
-      const realRet = (idx: number) => Math.log(a.close[idx] / a.close[idx - 1]);
-
-      // Etkilenen turlar: ilk gün → {E, k}
-      const windows = new Map<number, { E: number; k: number }>();
-      for (const [round, e] of plan) {
-        const E = e[i];
-        const start = t0 + round * s.roundDays + 1;
-        if (Math.abs(E) < MIN_EFFECT || start >= n) continue;
-        let realTl = 0;
-        for (let idx = start; idx < Math.min(n, start + days); idx++) realTl += realRet(idx) + fxRet(idx);
-        let k = REAL_DAMPING;
-        // Tur toplamı E + k·realTl, E yönünde ve en az MIN_SHARE·|E| olmalı
-        if (Math.sign(E) * (E + k * realTl) < MIN_SHARE * Math.abs(E)) k = ((MIN_SHARE - 1) * E) / realTl;
-        windows.set(start, { E, k });
-      }
-      if (windows.size === 0) return a;
-
-      const first = Math.min(...windows.keys());
-      const close = a.close.slice(0, first);
-      let active: { E: number; k: number; start: number } | null = null;
-      for (let idx = first; idx < n; idx++) {
-        const w = windows.get(idx);
-        if (w) active = { ...w, start: idx };
-        if (active && idx - active.start >= days) active = null;
-        let ret = realRet(idx);
-        if (active) {
-          const tl = DAY_WEIGHTS[idx - active.start] * active.E + active.k * (ret + fxRet(idx));
-          ret = tl - fxRet(idx);
-        }
-        close.push(close[idx - 1] * Math.exp(ret));
-      }
-      return { ...a, close };
-    }),
-  };
 }

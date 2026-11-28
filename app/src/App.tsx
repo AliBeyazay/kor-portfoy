@@ -6,6 +6,7 @@ import {
   newGame,
   playRound,
   shareText,
+  withCryptoFile,
   type GameConfig,
   type Scenario,
   type ScenarioFile,
@@ -63,7 +64,8 @@ export default function App() {
 
   useEffect(() => {
     import("./data/scenarios.json")
-      .then((m) => setFile(localizeFile(m.default as unknown as ScenarioFile)))
+      // Kripto Para her oyunda olsun (2014 öncesi senaryolara da eklenir, bkz. engine/crypto.ts)
+      .then((m) => setFile(localizeFile(withCryptoFile(m.default as unknown as ScenarioFile))))
       .catch(() => setError(t("Senaryo verisi yüklenemedi.")));
   }, []);
 
@@ -235,7 +237,6 @@ function NormalGame({ gameKey, seed, realScenario, onNew }: { gameKey: string; s
       body = result ? (
         <ResultScreen
           scenario={scenario}
-          realScenario={realScenario}
           shocks={shocks}
           comments={comments}
           news={news}

@@ -10,7 +10,6 @@
 import { cyrb53, mulberry32 } from "./rng";
 import type { Scenario } from "./types";
 import type { EffectKey, Shock } from "./events";
-
 export type NewsRegion = "JAPONYA" | "AVRUPA" | "ÇİN" | "İNGİLTERE" | "ENERJİ" | "GIDA" | "GELİŞEN PİYASALAR" | "KÜRESEL";
 
 export interface WorldHeadline {
@@ -81,23 +80,22 @@ export const WORLD_NEWS: WorldHeadline[] = [
 
 /** Her açıklama için gösterilecek manşet sayısı. */
 export const NEWS_PER_SHOCK = 3;
-/** Haberin beklenenin tersine fiyatlanma olasılığı (açıklamalardan düşük: haberler daha güvenilir gösterge). */
-export const NEWS_REVERSAL_PROB = 0.1;
 
 export interface NewsItem extends WorldHeadline {
   /** Varlık indeksine göre tur boyunca gerçekleşen toplam etki. */
   realized: number[];
-  reversed: boolean;
 }
 
 /**
  * Her açıklama için farklı bölgelerden {@link NEWS_PER_SHOCK} manşet seçer ve etkilerini
  * hesaplar; bir oyunda aynı manşet iki kez çıkmaz. Dönüş dizisi `shocks` ile aynı sıradadır.
+ * Haber her zaman kendi yönünde etki eder; ama Başkan'ın aynı varlık için söylediğine ters
+ * düşen haber etkisi sıfırlanır: Başkan'ın sözü o turda o varlık için belirleyicidir.
  */
 export function worldNews(s: Scenario, shocks: Shock[], seed: string): NewsItem[][] {
   const rnd = mulberry32(cyrb53(`dunya:${seed}:${s.id}`));
   const pool = WORLD_NEWS.slice();
-  return shocks.map(() => {
+  return shocks.map((sh) => {
     // Fisher–Yates: tarayıcıdan bağımsız aynı sıra (multiplayer'da herkes aynı manşetleri görür)
     const order = pool.slice();
     for (let i = order.length - 1; i > 0; i--) {
@@ -115,22 +113,18 @@ export function worldNews(s: Scenario, shocks: Shock[], seed: string): NewsItem[
     }
     for (const h of picked) pool.splice(pool.indexOf(h), 1);
     return picked.map((h) => {
-      const strength = 0.6 + 0.8 * rnd(); // 0,6–1,4 kat
-      const reversed = rnd() < NEWS_REVERSAL_PROB;
-      const sign = reversed ? -0.5 : 1;
-      const realized = s.assets.map((a) => {
+      const strength = 0.8 + 0.4 * rnd(); // 0,8–1,2 kat
+      const realized = s.assets.map((a, i) => {
         const base = h.effects[a.costProfile as EffectKey] ?? 0;
-        const jitter = 0.75 + 0.5 * rnd(); // varlık başına ±%25
-        return base * strength * sign * jitter;
+        const v = base * strength * (0.9 + 0.2 * rnd()); // varlık başına ±%10
+        return v * sh.realized[i] < 0 ? 0 : v;
       });
-      return { ...h, realized, reversed };
+      return { ...h, realized };
     });
   });
 }
 
-/** Haber etkilerini {@link applyShocks} ile uygulanabilecek şoklara çevirir (açıklamayla aynı tura). */
+/** Haber etkilerini `simulateMarket` ile uygulanabilecek şoklara çevirir (açıklamayla aynı tura). */
 export function newsShocks(shocks: Shock[], news: NewsItem[][]): Shock[] {
-  return shocks.flatMap((sh, k) =>
-    (news[k] ?? []).map((n) => ({ afterRound: sh.afterRound, eventId: "haber", text: n.text, realized: n.realized, reversed: n.reversed })),
-  );
+  return shocks.flatMap((sh, k) => (news[k] ?? []).map((n) => ({ afterRound: sh.afterRound, eventId: "haber", text: n.text, realized: n.realized })));
 }

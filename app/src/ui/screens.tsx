@@ -54,7 +54,7 @@ import { LangSwitch, RulesList } from "./settings";
 import { PriceTicker } from "./ticker";
 import { sfx } from "./sound";
 import { roundSlogan } from "./slogans";
-import { commentText, fmtDate } from "./content";
+import { commentText } from "./content";
 import { getLang, t, tc, upper } from "../i18n";
 
 /** Akan yazının hızı (piksel/saniye). */
@@ -979,7 +979,6 @@ function EffectRow({ title, values, labels, empty }: { title: string; values: nu
 
 export function ResultScreen({
   scenario,
-  realScenario,
   shocks,
   comments,
   news,
@@ -994,8 +993,6 @@ export function ResultScreen({
 }: {
   /** Şoklu (oynanan) senaryo. */
   scenario: Scenario;
-  /** Şoksuz, gerçek tarihsel senaryo. */
-  realScenario: Scenario;
   shocks: Shock[];
   comments: MarketComment[][];
   news: NewsItem[][];
@@ -1019,10 +1016,6 @@ export function ResultScreen({
     return () => clearTimeout(id);
   }, [result.score]);
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
-  const indexed = useMemo(() => tlIndexed(s), [s]);
-  const realIndexed = useMemo(() => tlIndexed(realScenario), [realScenario]);
-  const t0 = s.historyDays - 1;
-  const last = s.assets[0].close.length - 1;
 
   const copy = async () => {
     try {
@@ -1044,9 +1037,7 @@ export function ResultScreen({
   const tabs: { id: ResultTab; label: string }[] = [
     ...(extra ? [{ id: "sira" as const, label: t("SIRA") }] : []),
     { id: "karne", label: t("KARNE") },
-    { id: "perde", label: t("PERDE") },
     { id: "baskan", label: t("BAŞKAN") },
-    { id: "not", label: t("NOT") },
     { id: "paylas", label: t("PAYLAŞ") },
   ];
   const [tab, setTab] = useState<ResultTab>(extra ? "sira" : "karne");
@@ -1115,45 +1106,6 @@ export function ResultScreen({
           </div>
         )}
 
-        {tab === "perde" && (
-          <div className="tab-body">
-            <div>
-              {fmtDate(s.reveal.startDate)} – {fmtDate(s.reveal.endDate)}
-              <div className="muted small" style={{ fontSize: 15 }}>
-                {t("oyun {date} tarihinde başladı", { date: fmtDate(s.reveal.playStartDate) })}
-                {s.meta.easyToRecognize && <span style={{ color: "var(--orange)" }}> · ★ {s.meta.famousPeriods.join(", ")}</span>}
-              </div>
-            </div>
-            <div className="reveal-table">
-              <span />
-              <span className="muted">{t("VARLIK")}</span>
-              <span className="muted">{t("OYUNDA")}</span>
-              <span className="muted">{t("GERÇEKTE")}</span>
-              {/* Gerçek varlık adları (ör. Microsoft) gösterilmez: oyunda görülen türler kalır */}
-              {s.assets.map((a, i) => {
-                const game = indexed[i][last] / indexed[i][t0] - 1;
-                const real = realIndexed[i][last] / realIndexed[i][t0] - 1;
-                return (
-                  <Fragment key={a.slot}>
-                    <span className="ico">
-                      <span className="swatch" style={{ background: assetColor(iconKey(a), i) }} />
-                      <ClassIcon assetClass={iconKey(a)} scale={2} />
-                    </span>
-                    <span className="name">{a.label}</span>
-                    <span className={game >= 0 ? "up" : "down"}>{trSignedPct(game)}</span>
-                    <span className={real >= 0 ? "up" : "down"}>{trSignedPct(real)}</span>
-                  </Fragment>
-                );
-              })}
-            </div>
-            <div className="muted" style={{ fontSize: 13 }}>
-              {t(
-                "Getiriler TL bazında, ilk karar gününden oyun sonuna. Kaynak: Yahoo Finance; politika faizi TCMB. Fiyatlar günlük kapanıştır; piyasaların kapanış saatleri farklıdır.",
-              )}
-            </div>
-          </div>
-        )}
-
         {tab === "baskan" &&
           (() => {
             const k = Math.min(shockPage, shocks.length - 1);
@@ -1177,7 +1129,6 @@ export function ResultScreen({
                 <div className="speech" style={{ margin: "4px 4px 6px", fontSize: 19, minHeight: 0, padding: "6px 10px" }}>
                   "{tc(sh.text)}"
                 </div>
-                {sh.reversed && <div className="small" style={{ color: "var(--orange)" }}>{t("Piyasa beklenenin tersine tepki verdi!")}</div>}
                 <EffectRow title={t("Başkan")} values={sh.realized} labels={s.assets.map((a) => a.label)} empty={t("Piyasa umursamadı.")} />
                 <EffectRow
                   title={t("Haberler")}
@@ -1197,19 +1148,11 @@ export function ResultScreen({
                 </div>
                 <div className="muted" style={{ fontSize: 14 }}>
                   {judged.length > 0 && `${t("Yorumcu karnesi: {n} yorumdan {ok} tanesi haklı çıktı.", { n: judged.length, ok })} `}
-                  {t("Açıklamalar parodi, haberler kurgu; oyun içi etkileri gerçek veriden önceliklidir.")}
+                  {t("Açıklamalar parodi, haberler kurgu; oyundaki fiyatlar bunlara göre oluşur.")}
                 </div>
               </div>
             );
           })()}
-
-        {tab === "not" && (
-          <div className="tab-body">
-            <h2 className="h2">{t("DÖNEM NOTU")}</h2>
-            <Typewriter text={s.reveal.note} />
-            {!s.reveal.noteReviewed && <p className="small muted">{t("Bu not otomatik üretildi ve henüz elle kontrol edilmedi.")}</p>}
-          </div>
-        )}
 
         {tab === "paylas" && (
           <div className="tab-body">
@@ -1237,4 +1180,4 @@ export function ResultScreen({
   );
 }
 
-type ResultTab = "sira" | "karne" | "perde" | "baskan" | "not" | "paylas";
+type ResultTab = "sira" | "karne" | "baskan" | "paylas";
