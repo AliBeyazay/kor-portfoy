@@ -139,6 +139,9 @@ export function GameMenu({
                   ▶ {t("OYUNA DÖN")}
                 </button>
                 <VersionLine />
+                <p className="center small legal-links" style={{ margin: 0 }}>
+                  <a href="gizlilik.html">{t("Gizlilik")}</a>
+                </p>
               </>
             )}
             {view === "rules" && (

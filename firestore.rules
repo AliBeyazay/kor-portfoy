@@ -13,9 +13,10 @@ service cloud.firestore {
         && n.matches('^[A-Za-z0-9_ÇĞİÖŞÜçğıöşü]+( [A-Za-z0-9_ÇĞİÖŞÜçğıöşü]+)*$');
     }
 
-    // Takma ad bir kez seçilir, değiştirilmez
+    // Takma ad bir kez seçilir, değiştirilmez. Silme: yalnızca sahibi, hesabını silerken (deleteAccount)
     match /users/{uid} {
       allow read: if isUser(uid);
+      allow delete: if isUser(uid);
       allow create: if isUser(uid)
         && request.resource.data.keys().hasOnly(['nick', 'key', 'createdAt'])
         && validNick(request.resource.data.nick)
@@ -26,15 +27,17 @@ service cloud.firestore {
 
     match /nicknames/{key} {
       allow read: if request.auth != null;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.key == key;
     }
 
-    // Her oyun kişi başına bir kez kaydedilir; güncellenemez, silinemez
+    // Her oyun kişi başına bir kez kaydedilir; güncellenemez. Yalnızca sahibi hesabını silerken siler
     match /games/{id} {
       allow read: if request.auth != null && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(['uid', 'gameKey', 'mode', 'score', 'at'])
         && request.resource.data.uid == request.auth.uid
@@ -50,6 +53,7 @@ service cloud.firestore {
     match /leaderboard/{uid} {
       allow read: if true;
       allow create, update: if isUser(uid) && boardWriteOk(uid);
+      allow delete: if isUser(uid);
 
       function newGame(uid) {
         return getAfter(/databases/$(database)/documents/games/$(uid + '_' + request.resource.data.last)).data;

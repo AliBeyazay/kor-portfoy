@@ -67,6 +67,21 @@ export async function signOutNow() {
   await (await backend()).googleSignOut();
 }
 
+export type DeleteResult = "ok" | "cancelled" | "error";
+
+/** Hesabı ve sunucudaki tüm skor verisini siler (bkz. backend.deleteAccount). Başarılıysa oturum kapanır. */
+export async function deleteAccountNow(): Promise<DeleteResult> {
+  try {
+    await (await backend()).deleteAccount();
+    return "ok";
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? "";
+    return code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request" || code === "auth/user-cancelled"
+      ? "cancelled"
+      : "error";
+  }
+}
+
 /** Takma ad seçildikten sonra durumu günceller. */
 export function nickChosen(uid: string, nick: string) {
   if (state.uid === uid) set({ status: "in", uid, nick });

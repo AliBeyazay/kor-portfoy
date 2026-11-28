@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hesap Silme · Başkan Dedi Ki</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { color-scheme: dark; --bg: #0b0b1e; --fg: #e9ecff; --muted: #9aa3d8; --yellow: #ffd23f; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { color: var(--yellow); font-size: 24px; margin: 8px 0 4px; }
+  h2 { color: var(--yellow); font-size: 18px; margin: 24px 0 6px; }
+  p, li { margin: 6px 0; }
+  ol, ul { padding-left: 22px; }
+  a { color: var(--yellow); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .go { display: inline-block; margin: 10px 0; padding: 10px 16px; background: var(--yellow); color: #000; font-weight: 700; text-decoration: none; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+  hr { border: 0; border-top: 1px solid #2a2d55; margin: 32px 0; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">← Oyuna dön</a><a href="#en">English</a><a href="gizlilik.html">Gizlilik</a></nav>
+
+  <h1>Hesap ve veri silme</h1>
+  <p class="muted">Başkan Dedi Ki (The President Says)</p>
+
+  <p>Hesabını uygulamadan ya da herhangi bir tarayıcıdan, uygulamayı yeniden yüklemeden silebilirsin:</p>
+  <ol>
+    <li>Aşağıdaki düğmeyle skor tablosunu aç.</li>
+    <li>Giriş yapmadıysan <strong>GİRİŞ YAP</strong> ile aynı Google hesabıyla gir.</li>
+    <li>Sayfanın altındaki <strong>Hesabı sil</strong> bağlantısına dokun ve <strong>EVET, HESABIMI SİL</strong> ile onayla. Google seni bir kez daha doğrulayabilir.</li>
+  </ol>
+  <a class="go" href="./?skor">SKOR TABLOSUNU AÇ</a>
+
+  <h2>Silinenler</h2>
+  <ul>
+    <li>Takma adın</li>
+    <li>Skor tablosundaki satırın ve tüm oyun kayıtların</li>
+    <li>Firebase giriş kaydın (hesap kimliği, e-posta, ad, profil fotoğrafı adresi)</li>
+  </ul>
+  <p>Silme hemen yapılır ve geri alınamaz. Hiçbir veri ayrıca saklanmaz. Google hesabın etkilenmez.</p>
+
+  <h2>Cihazındaki veriler</h2>
+  <p>Ayarların, yarım kalan oyunun ve oyun geçmişin yalnızca cihazında tutulur. Bunları silmek için uygulamayı kaldırabilir ya da tarayıcının site verilerini temizleyebilirsin.</p>
+
+  <hr>
+
+  <section id="en" lang="en">
+  <h1>Account and data deletion</h1>
+  <p class="muted">The President Says (Başkan Dedi Ki)</p>
+
+  <p>You can delete your account from the app or from any browser, without reinstalling the app:</p>
+  <ol>
+    <li>Open the leaderboard with the button below.</li>
+    <li>If you are not signed in, tap <strong>SIGN IN</strong> with the same Google account.</li>
+    <li>Tap <strong>Delete account</strong> at the bottom of the page and confirm with <strong>YES, DELETE MY ACCOUNT</strong>. Google may ask you to confirm once more.</li>
+  </ol>
+  <a class="go" href="./?skor">OPEN LEADERBOARD</a>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your nickname</li>
+    <li>Your leaderboard row and all your game records</li>
+    <li>Your Firebase sign-in record (account ID, email, name, profile photo URL)</li>
+  </ul>
+  <p>Deletion happens immediately and cannot be undone. No data is kept afterwards. Your Google account is not affected.</p>
+
+  <h2>Data on your device</h2>
+  <p>Your settings, unfinished game and game history are kept only on your device. To remove them, uninstall the app or clear the site data in your browser.</p>
+  </section>
+</main>
+</body>
+</html>
