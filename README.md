@@ -88,7 +88,7 @@ Benchmark, ilk gün tüm varlıklara eşit ağırlıkla alınıp hiç dokunulmay
 
 ## Varlık türleri
 
-Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 8 varlık, kripto verisinin olmadığı 2014 öncesi dönemlerde 7 varlık. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI), Emtia. **Emtia** tarım/gıda sepetidir (Invesco DB Agriculture Fund, DBA: buğday, mısır, soya, şeker, kahve, kakao, hayvancılık); gıda fiyatları artınca Emtia artar. İşlem maliyeti diğer ABD fonlarıyla aynı varsayılır.
+Havuzda 160 senaryo var. Her senaryoda her türden birer varlık bulunur: 8 varlık. Gerçek Bitcoin verisi Eylül 2014'te başladığı için 2014 öncesi 48 senaryoya Kripto Para, yükleme sırasında tohumdan üretilmiş bir geçmişle eklenir (`app/src/engine/crypto.ts`, `withCrypto`); oyun günlerinin fiyatları zaten simülasyondan gelir. Oyuncu varlıkların türünü baştan görür: BIST, ABD Borsası, Altın, ABD Tahvil, Kripto Para, Döviz, Petrol (Brent veya WTI), Emtia. **Emtia** tarım/gıda sepetidir (Invesco DB Agriculture Fund, DBA: buğday, mısır, soya, şeker, kahve, kakao, hayvancılık); gıda fiyatları artınca Emtia artar. İşlem maliyeti diğer ABD fonlarıyla aynı varsayılır.
 
 Seçilen ağırlıklar yalnızca %5'in katlarıdır (%30, %45; %24 olmaz). Dokunulmayan varlığın ağırlığı fiyatla kayar (ör. %62,2); kaydırıcıya ilk dokunuşta en yakın %5 katına atlar. Kod: `app/src/engine/weights.ts`. Gerçek varlığın adı ve sembolü oyuncuya hiç gösterilmez; tarihler oyun sonunda açıklanır. Etiketler `pipeline/config/universe.yaml` içindeki `typeLabels` bölümünde.
 
@@ -102,11 +102,11 @@ Son tur hariç her turun (15 tur) sonunda "SON DAKİKA" ekranında parodi bir Ba
   - Açıklama bir varlığa "yükselir" diyorsa o varlık sonraki turda yükselir, "düşer" diyorsa düşer. Ters tepki yok.
   - Etki büyüklüğü açıklamadaki etkinin 0,8–1,2 katı (varlık başına ±%10).
   - Etki sonraki turun 5 gününe yayılır (%40, 25, 15, 10, 10) ve kalıcıdır.
-  - Açıklamada adı geçmeyen varlık ortalamada nakit faizi kadar kazanır; üstüne türüne göre küçük gürültü (`DAILY_VOL`: kripto en oynak, tahvil en sakin). Gürültünün tur toplamının %30'u kalır (`NOISE_KEEP`) ve hiçbir zaman açıklamanın yönünü çeviremez: tur, faizin üstünde/altında en az planın %60'ı kadar (`MIN_SHARE`) açıklamanın yönünde biter.
+  - Açıklamada adı geçmeyen varlık ortalamada nakit faizinin biraz üstünde kazanır: günlük `RISK_PREMIUM` (0,0005, oyun boyunca ≈ +%4). Böylece hiçbir şey yapmadan nakitte beklemek ortalamada piyasanın gerisinde kalır (ölçüm: tamamen nakit oyuncu medyan 51 puan, oyunların ~%11'inde 100'ü geçer; açıklamaları izleyen oyuncu ~230). Üstüne türüne göre küçük gürültü (`DAILY_VOL`: kripto en oynak, tahvil en sakin); gürültünün tur toplamının %30'u kalır (`NOISE_KEEP`).
+  - Oyuncunun gördüğü TL fiyatı, açıklamanın yönünde ve en az planın %60'ı kadar (`MIN_SHARE`) hareket etmiş olarak turu bitirir: faiz, risk primi ve gürültü küçük bir "düşer"i yükselişe çeviremez.
   - Fiyatlar TL bazında üretilir; USD varlıklarda yerel fiyat kur hareketi çıkarılarak bulunur.
 - Seçim oyunun tohumuna bağlıdır; aynı oyunu (aynı tohumu) oynayan herkes aynı açıklamaları görür.
 - Açıklamalar hem oyuncunun hem benchmark'ın fiyatlarını etkiler.
-- Sonuç ekranında (PERDE) her varlık için oyundaki ve aynı dönemin gerçek getirisi yan yana gösterilir.
 
 ### Piyasa yorumları
 
@@ -181,7 +181,7 @@ Telefonda hiçbir ekran aşağı kaydırılmaz. Her ekran tam olarak görünür 
 - **Dağılım:** Her varlık tek satır: tür ikonu, ad, son 5 günlük değişim, ağırlık kaydırıcısı ve yüzde (kaydırıcı hep açık). Satıra dokununca varlık açıklaması açılır ve grafik alanında yalnızca o varlığın tek çizgilik grafiği görünür (◀ TÜMÜ ile geri). Grafik alanı varsayılan olarak çok çizgili grafik değil, sütun grafiğidir: 1 HAFTA / 1 AY / 3 AY seçilen dönemde her varlığın yüzde değişimi (artan yukarı, azalan aşağı, en çok artan solda). Grafik lejantı yalnızca tür ikonlarından oluşur.
 - **Oynatma (tur sonu):** Çizgi grafik yok; sade bir kart: portföy değeri ve bu turki değişim, turu etkileyen Başkan açıklaması, üç kutu (bu tur sen / eşit dağılım / komisyon) ve portföydeki her varlığın (ve nakdin) bu turda kaç TL kazandırdığını ya da kaybettirdiğini gösteren sağa-sola çubuklar. Çubuklar gün gün büyür; 5'ten çok varlık varsa en çok etkileyen 4'ü ayrı, kalanlar tek "Diğer" satırında. Altta "Tur tur karne": her tur için sen ve eşit dağılımın getirisi yan yana sütun (kazanç yukarı, kayıp aşağı), kaç turda önde olduğun. Multiplayer'da altına tur sıralaması eklenir.
 - **Son dakika:** Başkan ve konuşma balonu yan yana, altında piyasa yorumu ve dünya gündemi.
-- **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, PERDE (tarihler; varlık türlerinin oyundaki ve gerçekteki getirisi), BAŞKAN (açıklamalar ◀ ▶ ile tek tek), NOT, PAYLAŞ. Yeni oyun ve menü düğmeleri hep altta durur.
+- **Sonuç:** Sekmeler: SIRA (multiplayer), KARNE, BAŞKAN (açıklamalar ◀ ▶ ile tek tek), PAYLAŞ. Gerçek tarihler, gerçek getiriler ve dönem notu gösterilmez: oyun gerçek dönemleri tahmin etmek değil, açıklamaları okumak üzerine. Yeni oyun ve menü düğmeleri hep altta durur.
 - **Nasıl oynanır** ve **yükleme talimatı** menünün üstünde pencere olarak açılır.
 - Kısa ekranlarda (yükseklik ≤ 640 px) yazılar ve düğmeler küçülür. Çok küçük ekranlarda veya yatay telefonda bir bölüm sığmazsa ekranın tamamı değil, yalnızca o bölüm kendi içinde kayar.
 - 375×667 (iPhone SE/8) ve 360×600 (tarayıcı çubukları açıkken küçük Android) boyutlarında 7 varlıklı senaryo ve multiplayer ekranlarıyla denendi.

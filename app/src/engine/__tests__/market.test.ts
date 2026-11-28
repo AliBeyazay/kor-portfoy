@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateShocks, type Shock } from "../events";
 import { benchmarkValues, newGame, playRound } from "../game";
-import { DAILY_VOL, DAY_WEIGHTS, MIN_SHARE, simulateMarket } from "../market";
+import { DAILY_VOL, DAY_WEIGHTS, MIN_SHARE, RISK_PREMIUM, simulateMarket } from "../market";
 import { tlPrices } from "../portfolio";
 import { computeScore } from "../score";
 import type { Targets } from "../types";
@@ -35,14 +35,19 @@ describe("oyun piyasası (simulateMarket)", () => {
     expect(simulateMarket(s, [shock], "baska").assets[0].close).not.toEqual(out.assets[0].close);
   });
 
-  it("açıklama sonraki turu açıklamanın yönünde ve en az %60'ı kadar etkiler (TL, faiz üstü)", () => {
+  it("açıklama sonraki turu açıklamanın yönünde ve en az %60'ı kadar etkiler (oyuncunun gördüğü TL fiyatı)", () => {
     [-0.1, 0.2].forEach((R, i) => {
       const E = Math.log(1 + R);
-      const got = roundRet(out, i, 3) - cashRet(out, 3);
+      const got = roundRet(out, i, 3);
       expect(Math.sign(got)).toBe(Math.sign(E));
       expect(Math.abs(got)).toBeGreaterThanOrEqual(MIN_SHARE * Math.abs(E) - 1e-12);
-      expect(Math.abs(got)).toBeLessThanOrEqual((2 - MIN_SHARE) * Math.abs(E) + 1e-12);
+      expect(Math.abs(got - E)).toBeLessThanOrEqual(0.03);
     });
+  });
+
+  it("küçük bir 'düşer' bile faiz ve risk primine rağmen TL fiyatında düşüş olarak görünür", () => {
+    const small = simulateMarket(s, [{ afterRound: 1, eventId: "t", text: "t", realized: [-0.003, -0.003, -0.003, -0.003] }], "kucuk");
+    s.assets.forEach((_, i) => expect(roundRet(small, i, 2)).toBeLessThanOrEqual(MIN_SHARE * Math.log(0.997) + 1e-12));
   });
 
   it("etkinin çoğu ilk günde fiyatlanır", () => {
@@ -56,17 +61,17 @@ describe("oyun piyasası (simulateMarket)", () => {
       s.assets.forEach((a, i) => {
         const vol = DAILY_VOL[a.costProfile as keyof typeof DAILY_VOL];
         // tur gürültüsünün %30'u kalır: 5 günlük σ√5'in 0,3'ü; 4σ sınırı
-        expect(Math.abs(roundRet(out, i, r) - cashRet(out, r))).toBeLessThanOrEqual(4 * 0.3 * vol * Math.sqrt(5));
+        expect(Math.abs(roundRet(out, i, r) - cashRet(out, r) - 5 * RISK_PREMIUM)).toBeLessThanOrEqual(4 * 0.3 * vol * Math.sqrt(5));
       });
     }
   });
 
-  it("açıklama yokken varlıkların oyun boyu ortalama getirisi nakde yakın", () => {
+  it("açıklama yokken varlıklar oyun boyu nakit + risk primi kadar kazanır (küçük sapmayla)", () => {
     const quiet = simulateMarket(s, [], "q");
     const cash = s.cashGrowth.reduce((a, g) => a + Math.log(g), 0);
     s.assets.forEach((_, i) => {
       const p = tl(quiet)[i];
-      expect(Math.abs(Math.log(p[p.length - 1] / p[t0]) - cash)).toBeLessThan(0.05);
+      expect(Math.abs(Math.log(p[p.length - 1] / p[t0]) - cash - RISK_PREMIUM * s.cashGrowth.length)).toBeLessThan(0.05);
     });
   });
 

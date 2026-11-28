@@ -67,7 +67,7 @@ describe("gerçek senaryo havuzu", () => {
     });
   });
 
-  it("oyun içi tutarlılık: etkilenen varlık açıklamanın yönünde, faizin üstünde/altında gider (TL)", () => {
+  it("oyun içi tutarlılık: etkilenen varlığın TL fiyatı açıklamanın yönünde gider", () => {
     let checked = 0;
     file.scenarios.forEach((real, k) => {
       for (const seed of [`a${k}`, `b${k}`, `c${k}`]) {
@@ -80,8 +80,8 @@ describe("gerçek senaryo havuzu", () => {
           s.assets.forEach((_, i) => {
             const E = Math.log(1 + sh.realized[i]) + news[j].reduce((sum, h) => sum + Math.log(1 + h.realized[i]), 0);
             if (Math.abs(E) < MIN_EFFECT) return;
-            const cash = s.cashGrowth.slice(sh.afterRound * s.roundDays, (sh.afterRound + 1) * s.roundDays).reduce((a, g) => a + Math.log(g), 0);
-            const got = Math.log(tl[i][start + s.roundDays] / tl[i][start]) - cash;
+            // Oyuncunun gördüğü TL fiyatı (faiz ve risk primi dahil)
+            const got = Math.log(tl[i][start + s.roundDays] / tl[i][start]);
             // Başkan bir şey söylediyse yön onunki
             if (sh.realized[i] !== 0) expect(Math.sign(got)).toBe(Math.sign(sh.realized[i]));
             expect(Math.sign(got)).toBe(Math.sign(E));
