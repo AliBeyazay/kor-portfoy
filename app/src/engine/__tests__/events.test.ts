@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commentWasRight, EVENTS, FIRMS, generateShocks, marketComments, type Shock } from "../events";
+import { commentWasRight, EVENTS, FIRMS, generateShocks, marketComments, playerComment, type Shock } from "../events";
 import { makeScenario } from "./fixtures";
 
 const s = makeScenario();
@@ -78,14 +78,28 @@ describe("piyasa yorumları", () => {
     expect(marketComments(s, shocks[0], "yorum-test")).toEqual(marketComments(s, shocks[0], "yorum-test"));
   });
 
-  it("oyunda gösterilen ilk yorum (beklenti) her zaman haklı çıkar", () => {
-    for (const seed of ["a", "b", "c", "d", "e", "f"]) {
-      for (const sh of generateShocks(s, seed)) {
-        const first = marketComments(s, sh, seed)[0];
-        const right = commentWasRight(first, sh);
-        if (right !== null) expect(right).toBe(true);
+  it("oyuncuya gösterilen yorum ana varlığın yönünü söylemez; yön söylerse yanılmaz; üç türü de çıkar", () => {
+    const oil = makeScenario();
+    oil.assets[3].costProfile = "petrol";
+    const kinds = new Set<string>();
+    for (let k = 0; k < 60; k++) {
+      for (const sc of [s, oil]) {
+        for (const sh of generateShocks(sc, `p${k}`)) {
+          const c = playerComment(sc, sh, `p${k}`);
+          expect(FIRMS).toContain(c.firm);
+          expect(c).toEqual(playerComment(sc, sh, `p${k}`));
+          const ranked = sh.realized.map((e, i) => ({ e, i })).filter((x) => x.e !== 0).sort((a, b) => Math.abs(b.e) - Math.abs(a.e));
+          if (c.dir !== undefined) {
+            expect(c.asset).not.toBe(ranked[0]?.i);
+            expect(commentWasRight(c, sh)).toBe(true);
+            kinds.add("yan");
+          } else kinds.add(c.template ?? "olay");
+        }
       }
     }
+    expect(kinds.has("focus")).toBe(true);
+    expect(kinds.has("yan")).toBe(true);
+    expect(kinds.has("mixed") || kinds.has("wait")).toBe(true);
   });
 
   it("etkisiz olayda yönsüz yorum verir", () => {

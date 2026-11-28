@@ -112,8 +112,11 @@ Son tur hariç her turun (15 tur) sonunda "SON DAKİKA" ekranında parodi bir Ba
 
 Her açıklamanın altında kurgusal bir kurumdan 1 yorum çıkar. Gerçek kurumlara söz atfedilmez.
 
-- Yorum, açıklamadan en çok etkilenecek varlık için beklenen yönü söyler.
-- Piyasa her zaman açıklamanın yönünde gittiği için oyunda gösterilen yorum haklı çıkar.
+- Yorum cevabı vermez, oyuncuya yorum payı bırakır (`playerComment`, `app/src/engine/events.ts`). Ölçülen dağılım:
+  - ~%44 "odak": en çok etkilenecek varlığı söyler, yönünü söylemez ("Gözümüz Emtia üzerinde: bu açıklama orada sert fiyatlanabilir.").
+  - ~%24 "yan etki": ana varlık dışındaki bir varlık için yön söyler.
+  - ~%28 "genel": varlık ve yön vermeyen temkinli yorum. Kalanı etkisiz açıklamalar (golf gibi).
+- Ana varlığın yönü hiçbir zaman doğrudan söylenmez. Yön söyleyen yorum ise hiç yanılmaz, çünkü piyasa her zaman açıklamanın yönünde gider.
 - Sonuç ekranındaki yorumcu karnesi kaç yorumun haklı çıktığını gösterir.
 
 ### Dünya gündemi
