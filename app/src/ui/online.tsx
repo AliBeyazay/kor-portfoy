@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { backend, nickChosen, signIn, signOutNow, useAuth } from "../online/auth";
+import { backend, deleteAccountNow, nickChosen, signIn, signOutNow, useAuth } from "../online/auth";
 import type { BoardRow, ScoreMode, SubmitResult } from "../online/backend";
 import { cleanNick, NICK_MAX, safeGameKey, validNick } from "../online/nick";
 import { sanitizePlayerName } from "../multiplayer/protocol";
@@ -126,6 +126,47 @@ export function NickOverlay({ uid, onClose }: { uid: string; onClose: () => void
   );
 }
 
+type DelState = "ask" | "busy" | "error";
+
+/** Hesap silme onayı. Google Play, hesap açılabilen uygulamalarda uygulama içinden silmeyi şart koşar. */
+function DeleteAccountOverlay({ onClose, onDeleted }: { onClose: () => void; onDeleted: () => void }) {
+  const [st, setSt] = useState<DelState>("ask");
+  useEffect(() => {
+    enterKeyGate.blocked++;
+    return () => {
+      enterKeyGate.blocked--;
+    };
+  }, []);
+  const run = async () => {
+    setSt("busy");
+    const r = await deleteAccountNow();
+    if (r === "ok") onDeleted();
+    else setSt(r === "cancelled" ? "ask" : "error");
+  };
+  return createPortal(
+    <div className="overlay settings-overlay" onClick={() => st !== "busy" && onClose()}>
+      <div className="panel" onClick={(e) => e.stopPropagation()}>
+        <h2 className="h2">{t("HESABI SİL")}</h2>
+        <p className="small" style={{ margin: "4px 0" }}>
+          {t("Takma adın, tablodaki skorun ve kayıtlı oyunların sunucudan silinir. Bu geri alınamaz. Google hesabın etkilenmez.")}
+        </p>
+        <p className={`small ${st === "error" ? "down" : "muted"}`} style={{ margin: "4px 0 6px", minHeight: "1.2em" }}>
+          {st === "error"
+            ? t("Silinemedi. Bağlantını kontrol edip tekrar dene.")
+            : t("Gerekirse Google seni bir kez daha doğrular.")}
+        </p>
+        <button className="btn red" disabled={st === "busy"} onClick={() => void run()}>
+          {st === "busy" ? t("SİLİNİYOR…") : t("EVET, HESABIMI SİL")}
+        </button>
+        <button className="btn secondary" disabled={st === "busy"} onClick={onClose}>
+          {t("VAZGEÇ")}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 type SendState = { kind: "idle" } | { kind: "sending" } | { kind: "done"; r: SubmitResult } | { kind: "error" };
 
 /** Skorlar yalnızca yayın sürümünden gönderilir: geliştirme/test oyunları gerçek tabloya yazmasın. */
@@ -228,6 +269,8 @@ export function LeaderboardPage({ onMenu, enabled }: { onMenu: () => void; enabl
   const a = useAuth();
   const [board, setBoard] = useState<Board>({ kind: "loading" });
   const [reload, setReload] = useState(0);
+  const [delOpen, setDelOpen] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   useEnterKey(onMenu);
 
   useEffect(() => {
@@ -291,6 +334,28 @@ export function LeaderboardPage({ onMenu, enabled }: { onMenu: () => void; enabl
       <p className="center small muted" style={{ margin: 0 }}>
         {t("Kişi başı en iyi skor · 100 = piyasa kadar · her oyun bir kez sayılır")}
       </p>
+      <p className="center small legal-links" style={{ margin: 0 }}>
+        {deleted && <span className="up">✔ {t("Hesabın silindi.")} · </span>}
+        <a href="gizlilik.html">{t("Gizlilik")}</a>
+        {a.status === "in" && (
+          <>
+            {" · "}
+            <button className="link-btn" onClick={() => setDelOpen(true)}>
+              {t("Hesabı sil")}
+            </button>
+          </>
+        )}
+      </p>
+      {delOpen && (
+        <DeleteAccountOverlay
+          onClose={() => setDelOpen(false)}
+          onDeleted={() => {
+            setDelOpen(false);
+            setDeleted(true);
+            setReload((x) => x + 1);
+          }}
+        />
+      )}
       <button className="btn secondary" onClick={onMenu}>
         {t("MENÜ")}
       </button>

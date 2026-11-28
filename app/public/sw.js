@@ -29,14 +29,20 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/version.json")) return;
 
   if (req.mode === "navigate") {
+    // Oyunun sayfası "./" adıyla saklanır; gizlilik.html gibi ayrı sayfalar kendi adıyla
+    // (yoksa çevrimdışı açılışta oyun yerine o sayfa gelirdi)
+    const isApp = url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+    const key = isApp ? "./" : req;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./", copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(key, copy));
+          }
           return res;
         })
-        .catch(() => caches.match("./")),
+        .catch(() => caches.match(key).then((hit) => hit || caches.match("./"))),
     );
     return;
   }

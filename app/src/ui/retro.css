@@ -591,3 +591,9 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Gizlilik / hesap silme bağlantıları ---------- */
+.legal-links { color: var(--muted); }
+.legal-links a, .link-btn { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.legal-links a:hover, .link-btn:hover { color: var(--yellow); }

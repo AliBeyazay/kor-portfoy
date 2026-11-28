@@ -7,9 +7,21 @@
  *   nicknames/{key}        { uid }                           takma ad benzersizliği
  *   games/{uid}_{gameKey}  { uid, gameKey, mode, score, at } her oyun bir kez sayılır
  *   leaderboard/{uid}      { nick, best, mode, gameKey, last, games, at }  kişi başı en iyi skor
+ * Oyuncu hesabını silerse dördü de silinir (deleteAccount).
  */
 import { initializeApp } from "firebase/app";
-import { GoogleAuthProvider, getAuth, getRedirectResult, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  deleteUser,
+  getAuth,
+  getRedirectResult,
+  onAuthStateChanged,
+  reauthenticateWithPopup,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  type User,
+} from "firebase/auth";
 import {
   collection,
   doc,
@@ -23,6 +35,8 @@ import {
   runTransaction,
   serverTimestamp,
   where,
+  writeBatch,
+  type DocumentReference,
 } from "firebase/firestore/lite";
 import { firebaseConfig } from "./config";
 import { nickKey } from "./nick";
@@ -40,9 +54,14 @@ export function watchUser(cb: (u: User | null) => void) {
   return onAuthStateChanged(auth, cb);
 }
 
-export async function googleSignIn() {
+function googleProvider() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
+  return provider;
+}
+
+export async function googleSignIn() {
+  const provider = googleProvider();
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
@@ -56,6 +75,41 @@ export async function googleSignIn() {
 }
 
 export const googleSignOut = () => signOut(auth);
+
+/** Firebase, hesap silmek için son birkaç dakika içinde giriş yapılmış olmasını ister. */
+const RECENT_SIGN_IN_MS = 4 * 60_000;
+
+/**
+ * Hesabı ve oyuncunun sunucudaki tüm verisini siler: oyun kayıtları, tablo satırı,
+ * takma ad ve Google girişi. Google hesabının kendisine dokunulmaz. Düğmeye basınca
+ * çağrılmalı: gerekirse yeniden doğrulama penceresi açılır (tıklama olmadan engellenir).
+ */
+export async function deleteAccount(): Promise<void> {
+  const u = auth.currentUser;
+  if (!u) throw Object.assign(new Error("no user"), { code: "auth/no-current-user" });
+  const signedInAt = Date.parse(u.metadata.lastSignInTime ?? "");
+  if (!(Date.now() - signedInAt < RECENT_SIGN_IN_MS)) await reauthenticateWithPopup(u, googleProvider());
+
+  const uid = u.uid;
+  const refs: DocumentReference[] = (await getDocs(query(collection(db, "games"), where("uid", "==", uid)))).docs.map((d) => d.ref);
+  refs.push(doc(db, "leaderboard", uid));
+  const profile = await getDoc(doc(db, "users", uid));
+  if (profile.exists()) refs.push(doc(db, "nicknames", profile.data().key as string), profile.ref);
+  // Firestore bir yazma grubunda en çok 500 işlem kabul eder
+  for (let i = 0; i < refs.length; i += 400) {
+    const batch = writeBatch(db);
+    refs.slice(i, i + 400).forEach((r) => batch.delete(r));
+    await batch.commit();
+  }
+
+  try {
+    await deleteUser(u);
+  } catch (e) {
+    if ((e as { code?: string }).code !== "auth/requires-recent-login") throw e;
+    await reauthenticateWithPopup(u, googleProvider());
+    await deleteUser(u);
+  }
+}
 
 export async function loadNick(uid: string): Promise<string | null> {
   const snap = await getDoc(doc(db, "users", uid));

@@ -368,6 +368,9 @@ export function MenuScreen(props: {
           <div className="panel grow" onClick={(e) => e.stopPropagation()}>
             <h2 className="h2">{t("NASIL OYNANIR")}</h2>
             <RulesList />
+            <p className="center small legal-links" style={{ margin: "6px 0 0" }}>
+              <a href="gizlilik.html">{t("Gizlilik")}</a>
+            </p>
             <button className="btn secondary" onClick={close} style={{ marginTop: 10 }}>
               {t("TAMAM")}
             </button>

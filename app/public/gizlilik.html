@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası · Başkan Dedi Ki</title>
+<meta name="robots" content="index,follow">
+<link rel="icon" href="favicon.svg">
+<style>
+  :root { color-scheme: dark; --bg: #0b0b1e; --fg: #e9ecff; --muted: #9aa3d8; --yellow: #ffd23f; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { color: var(--yellow); font-size: 24px; margin: 8px 0 4px; }
+  h2 { color: var(--yellow); font-size: 18px; margin: 24px 0 6px; }
+  p, li { margin: 6px 0; }
+  ul { padding-left: 22px; }
+  a { color: var(--yellow); }
+  .muted { color: var(--muted); font-size: 14px; }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+  hr { border: 0; border-top: 1px solid #2a2d55; margin: 32px 0; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">← Oyuna dön</a><a href="#en">English</a><a href="hesap-sil.html">Hesap silme</a></nav>
+
+  <h1>Gizlilik Politikası</h1>
+  <p class="muted">Başkan Dedi Ki (The President Says) · Son güncelleme: 28 Kasım 2026</p>
+
+  <p>Başkan Dedi Ki, sanal parayla oynanan, eğitim ve eğlence amaçlı bir yatırım oyunudur. Gerçek para, ödeme ya da yatırım işlemi yoktur. Bu sayfa oyunun hangi bilgileri kullandığını anlatır.</p>
+
+  <h2>Giriş yapmadan oynarsan</h2>
+  <p>Oyunu hesap açmadan oynayabilirsin. Bu durumda ayarların (dil, ses), yarım kalan oyunun, oyun geçmişin ve multiplayer'da yazdığın ad yalnızca cihazının tarayıcı belleğinde (localStorage) tutulur, bize gönderilmez. Uygulamayı ya da tarayıcı verilerini silince bunlar da silinir.</p>
+
+  <h2>Google ile giriş yaparsan (isteğe bağlı)</h2>
+  <p>Skor tablosuna girmek için Google ile giriş yapabilirsin. Giriş Google'ın Firebase Authentication hizmetiyle yapılır ve şu bilgiler işlenir:</p>
+  <ul>
+    <li><strong>Google hesap bilgilerin:</strong> Firebase, girişi tanımak için hesap kimliğini, e-posta adresini, adını ve profil fotoğrafı adresini saklar. Bunlar oyunda ya da tabloda gösterilmez.</li>
+    <li><strong>Takma ad:</strong> Senin seçtiğin ad. Skor tablosunda herkese açık görünür.</li>
+    <li><strong>Skorlar:</strong> Her bitirdiğin oyunun kimliği, modu (tek/multiplayer), skoru ve zamanı; tabloda en iyi skorun ve oynadığın oyun sayısı. En iyi skorun takma adınla herkese açık görünür.</li>
+  </ul>
+  <p>Bu veriler Google Firebase (Cloud Firestore) üzerinde saklanır ve yalnızca skor tablosunu çalıştırmak için kullanılır.</p>
+
+  <h2>Multiplayer</h2>
+  <p>Multiplayer bağlantısı tarayıcıdan tarayıcıya (WebRTC) kurulur. Oyuncuları eşleştirmek için PeerJS'in açık eşleştirme sunucusu kullanılır. Bu sunucu ve aynı odadaki oyuncular, bağlantı için IP adresini görebilir. Odadaki oyuncular yazdığın adı, dağılımlarını ve skorunu görür. Bu bilgiler bizim sunucumuzda saklanmaz.</p>
+
+  <h2>Barındırma</h2>
+  <p>Oyun Vercel üzerinde barındırılır. Vercel, siteyi sunarken standart sunucu kayıtları (ör. IP adresi, tarayıcı türü, istek zamanı) tutabilir.</p>
+
+  <h2>Kullanmadıklarımız</h2>
+  <ul>
+    <li>Reklam yok, reklam kimliği kullanılmaz.</li>
+    <li>Analitik ya da izleme aracı yok.</li>
+    <li>Veriler satılmaz ve reklam amacıyla paylaşılmaz.</li>
+    <li>Konum, kişiler, kamera, mikrofon ya da dosyalara erişilmez.</li>
+  </ul>
+
+  <h2>Hesabını ve verilerini silme</h2>
+  <p>Oyunda <strong>SKOR TABLOSU → Hesabı sil</strong> ile hesabını silebilirsin. Takma adın, skorların, oyun kayıtların ve Firebase giriş kaydın kalıcı olarak silinir. Google hesabın etkilenmez. Ayrıntılar: <a href="hesap-sil.html">Hesap silme</a>.</p>
+
+  <h2>Çocuklar</h2>
+  <p>Oyun 13 yaşın altındaki çocuklara yönelik değildir ve bu yaştaki çocuklardan bilerek kişisel bilgi toplamaz.</p>
+
+  <h2>Parodi ve sorumluluk reddi</h2>
+  <p>Oyundaki "Başkan" açıklamaları parodidir; gerçek kişilerle bağlantısı yoktur ve onlar tarafından onaylanmamıştır. Oyundaki fiyatlar ve haberler kurgusaldır. Hiçbir içerik yatırım tavsiyesi değildir.</p>
+
+  <h2>Değişiklikler ve iletişim</h2>
+  <p>Bu politika değişirse bu sayfa güncellenir. Sorularını oyunun Google Play sayfasındaki geliştirici e-posta adresine yazabilirsin.</p>
+
+  <hr>
+
+  <section id="en" lang="en">
+  <h1>Privacy Policy</h1>
+  <p class="muted">The President Says (Başkan Dedi Ki) · Last updated: 28 November 2026</p>
+
+  <p>The President Says is an educational, just-for-fun investment game played with virtual money. There is no real money, payment or investment. This page explains what information the game uses.</p>
+
+  <h2>Playing without signing in</h2>
+  <p>You can play without an account. Your settings (language, sound), unfinished game, game history and the name you type for multiplayer are kept only in your device's browser storage (localStorage) and are not sent to us. They are removed when you delete the app or your browser data.</p>
+
+  <h2>Signing in with Google (optional)</h2>
+  <p>To appear on the leaderboard you can sign in with Google. Sign-in uses Google Firebase Authentication, and the following is processed:</p>
+  <ul>
+    <li><strong>Your Google account details:</strong> Firebase stores your account ID, email address, name and profile photo URL to recognise your sign-in. These are not shown in the game or on the leaderboard.</li>
+    <li><strong>Nickname:</strong> the name you choose. It is shown publicly on the leaderboard.</li>
+    <li><strong>Scores:</strong> for each finished game its ID, mode (solo/multiplayer), score and time; on the leaderboard your best score and number of games. Your best score is shown publicly with your nickname.</li>
+  </ul>
+  <p>This data is stored in Google Firebase (Cloud Firestore) and is used only to run the leaderboard.</p>
+
+  <h2>Multiplayer</h2>
+  <p>Multiplayer connects browsers directly (WebRTC). PeerJS's public matchmaking server is used to connect players; that server and the players in the same room can see your IP address for the connection. Players in the room see the name you type, your allocations and your score. This is not stored on our servers.</p>
+
+  <h2>Hosting</h2>
+  <p>The game is hosted on Vercel, which may keep standard server logs (e.g. IP address, browser type, request time) while serving the site.</p>
+
+  <h2>What we don't do</h2>
+  <ul>
+    <li>No ads and no advertising ID.</li>
+    <li>No analytics or tracking tools.</li>
+    <li>Data is not sold or shared for advertising.</li>
+    <li>No access to location, contacts, camera, microphone or files.</li>
+  </ul>
+
+  <h2>Deleting your account and data</h2>
+  <p>In the game, open <strong>LEADERBOARD → Delete account</strong>. Your nickname, scores, game records and Firebase sign-in record are permanently deleted. Your Google account is not affected. Details: <a href="hesap-sil.html#en">Account deletion</a>.</p>
+
+  <h2>Children</h2>
+  <p>The game is not directed at children under 13 and does not knowingly collect personal information from them.</p>
+
+  <h2>Parody and disclaimer</h2>
+  <p>The "President" statements in the game are parody; they are not connected to or endorsed by any real person. Prices and news in the game are fictional. Nothing in the game is investment advice.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, this page will be updated. You can send questions to the developer email address shown on the game's Google Play page.</p>
+  </section>
+</main>
+</body>
+</html>
