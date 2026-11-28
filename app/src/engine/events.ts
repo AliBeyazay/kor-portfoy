@@ -177,6 +177,9 @@ export const COMMENT_TEMPLATES = {
   mainDown: "{asset} tarafında düşüş bekliyoruz; açıklama doğrudan bu varlığı etkiler.",
   contrarian: "Piyasa bu tür açıklamalara alıştı; {asset} için tepkinin tersine dönmesini bekliyoruz.",
   none: "Bu açıklamanın portföydeki varlıklara doğrudan etkisini sınırlı görüyoruz.",
+  focus: "Gözümüz {asset} üzerinde: bu açıklama orada sert fiyatlanabilir.",
+  mixed: "Bu açıklamanın kazananları da kaybedenleri de olacak; tek varlığa yüklenmek riskli.",
+  wait: "Piyasa açıklamayı henüz sindirmedi; haberlerle birlikte okumak gerek.",
 } as const;
 
 export interface MarketComment {
@@ -235,6 +238,46 @@ export function marketComments(s: Scenario, shock: Shock, seed: string): MarketC
     out.push({ firm: nextFirm(), text: fill("none"), template: "none" });
   }
   return out;
+}
+
+/**
+ * Oyuncuya gösterilen tek yorum. Cevabı vermez, oyuncuya yorum payı bırakır:
+ * - %35 "odak": en çok etkilenecek varlığı söyler ama yönünü söylemez.
+ * - %35 "yan etki": ana varlık dışında etkilenen bir varlık için yön söyler (her zaman doğru).
+ * - %30 "genel": varlık ve yön vermeyen temkinli bir yorum.
+ * Ana varlığın yönü hiçbir zaman doğrudan söylenmez; yön söyleyen yorum hiçbir zaman yanılmaz.
+ */
+export function playerComment(s: Scenario, shock: Shock, seed: string): MarketComment {
+  const rnd = mulberry32(cyrb53(`yorum2:${seed}:${s.id}:${shock.afterRound}`));
+  const firm = FIRMS[Math.floor(rnd() * FIRMS.length)];
+  const roll = rnd();
+  const fill = (tpl: keyof typeof COMMENT_TEMPLATES, i?: number) =>
+    COMMENT_TEMPLATES[tpl].replace("{asset}", i === undefined ? "" : s.assets[i].label);
+  const tpl = (template: keyof typeof COMMENT_TEMPLATES, asset?: number): MarketComment => ({ firm, text: fill(template, asset), template, asset });
+
+  const ranked = shock.realized
+    .map((e, i) => ({ i, e }))
+    .filter((x) => x.e !== 0)
+    .sort((a, b) => Math.abs(b.e) - Math.abs(a.e));
+  if (ranked.length === 0) {
+    // Etkisiz açıklama (ör. golf): olaya özel yönsüz satır veya genel şablon
+    const quiet = (COMMENTARY[shock.eventId] ?? []).filter((l) => !l.key);
+    return quiet.length ? { firm, text: quiet[Math.floor(rnd() * quiet.length)].text } : tpl("none");
+  }
+  const main = ranked[0].i;
+  const indexOf = (key: EffectKey) => s.assets.findIndex((a) => a.costProfile === key);
+  // Yan etki: ana varlık dışında, gerçekleşen yönle aynı yönü söyleyen olaya özel satırlar
+  const side = (COMMENTARY[shock.eventId] ?? []).filter((l) => {
+    if (!l.key || !l.dir) return false;
+    const i = indexOf(l.key);
+    return i >= 0 && i !== main && Math.sign(shock.realized[i]) === l.dir;
+  });
+  if (roll < 0.35 || (roll < 0.7 && side.length === 0)) return tpl("focus", main);
+  if (roll < 0.7) {
+    const l = side[Math.floor(rnd() * side.length)];
+    return { firm, text: l.text, asset: indexOf(l.key!), dir: l.dir };
+  }
+  return tpl(rnd() < 0.5 ? "mixed" : "wait");
 }
 
 /** Yönlü bir yorum haklı çıktı mı? Yönsüz yorumlar için null. */

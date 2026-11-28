@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { benchmarkValues, generateShocks, marketComments, newsShocks, simulateMarket, worldNews, type GameConfig, type Scenario } from "../engine";
+import { benchmarkValues, generateShocks, newsShocks, playerComment, simulateMarket, worldNews, type GameConfig, type Scenario } from "../engine";
 import { setCommentLabels } from "./content";
 
 /**
@@ -11,8 +11,8 @@ export function useGameSetup(realScenario: Scenario, seed: string, cfg: GameConf
   const news = useMemo(() => worldNews(realScenario, shocks, seed), [realScenario, shocks, seed]);
   // Ana etki Başkan'dan; dünya haberleri aynı tura daha küçük etkiler ekler
   const scenario = useMemo(() => simulateMarket(realScenario, [...shocks, ...newsShocks(shocks, news)], seed), [realScenario, shocks, news, seed]);
-  // Açıklama başına tek yorum: en çok etkilenen varlık hakkındaki beklenti
-  const comments = useMemo(() => shocks.map((sh) => marketComments(scenario, sh, seed).slice(0, 1)), [scenario, shocks, seed]);
+  // Açıklama başına tek yorum; cevabı vermez, oyuncuya yorum payı bırakır (bkz. playerComment)
+  const comments = useMemo(() => shocks.map((sh) => [playerComment(scenario, sh, seed)]), [scenario, shocks, seed]);
   const bench = useMemo(() => benchmarkValues(scenario, cfg), [scenario, cfg]);
   // Şablonlu yorumlar çevrilirken bu senaryonun varlık adları kullanılır
   setCommentLabels(realScenario.assets.map((a) => a.label));
