@@ -1,77 +1,77 @@
 {
- "asOf": "2026-12-04",
+ "asOf": "2026-12-08",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10922.5,
-   "change": 0.00315,
+   "value": 10687.660156,
+   "change": -0.000443,
    "unit": "",
    "decimals": 0,
-   "date": "2026-12-04"
+   "date": "2026-12-08"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 728.080017,
-   "change": -0.015017,
+   "value": 721.140015,
+   "change": -0.009532,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-07"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6261.782784,
-   "change": 0.015024,
+   "value": 6242.559018,
+   "change": 0.006316,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-12-04"
+   "date": "2026-12-08"
   },
   {
    "label": "DOLAR",
-   "value": 50.983799,
-   "change": 0.001951,
+   "value": 51.0424,
+   "change": 0.001236,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-08"
   },
   {
    "label": "EURO",
-   "value": 55.147442,
-   "change": -0.003203,
+   "value": 55.488312,
+   "change": 0.004905,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-08"
   },
   {
    "label": "BRENT PETROL",
-   "value": 91.440002,
-   "change": -0.016139,
+   "value": 89.849998,
+   "change": -0.000445,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-08"
   },
   {
    "label": "BITCOIN",
-   "value": 43953.359375,
-   "change": -0.166933,
+   "value": 47606.648438,
+   "change": 0.004287,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-12-05"
+   "date": "2026-12-08"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 80.510002,
-   "change": 0.008013,
+   "value": 80.629997,
+   "change": 0.00149,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-07"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.48,
-   "change": -0.004511,
+   "value": 26.43,
+   "change": -0.001888,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-04"
+   "date": "2026-12-07"
   }
  ]
 }
