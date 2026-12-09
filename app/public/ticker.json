@@ -1,77 +1,77 @@
 {
- "asOf": "2026-12-08",
+ "asOf": "2026-12-09",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10687.660156,
-   "change": -0.000443,
+   "value": 10665.299805,
+   "change": -0.002535,
    "unit": "",
    "decimals": 0,
    "date": "2026-12-08"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 721.140015,
-   "change": -0.009532,
+   "value": 724.359985,
+   "change": 0.004465,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-07"
+   "date": "2026-12-08"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6242.559018,
-   "change": 0.006316,
+   "value": 6206.121161,
+   "change": -0.003566,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "DOLAR",
-   "value": 51.0424,
-   "change": 0.001236,
+   "value": 51.0653,
+   "change": 0.000915,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "EURO",
-   "value": 55.488312,
-   "change": 0.004905,
+   "value": 55.461269,
+   "change": -0.000309,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "BRENT PETROL",
-   "value": 89.849998,
-   "change": -0.000445,
+   "value": 88.019997,
+   "change": -0.030083,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "BITCOIN",
-   "value": 47606.648438,
-   "change": 0.004287,
+   "value": 47678.101562,
+   "change": 0.005794,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 80.629997,
-   "change": 0.00149,
+   "value": 80.379997,
+   "change": -0.003101,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-07"
+   "date": "2026-12-08"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.43,
-   "change": -0.001888,
+   "value": 26.32,
+   "change": -0.004162,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-07"
+   "date": "2026-12-08"
   }
  ]
 }
