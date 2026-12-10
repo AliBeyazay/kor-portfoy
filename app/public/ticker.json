@@ -1,77 +1,77 @@
 {
- "asOf": "2026-12-09",
+ "asOf": "2026-12-10",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10665.299805,
-   "change": -0.002535,
+   "value": 10842.469727,
+   "change": 0.0028,
    "unit": "",
    "decimals": 0,
-   "date": "2026-12-08"
+   "date": "2026-12-10"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 724.359985,
-   "change": 0.004465,
+   "value": 724.75,
+   "change": 0.000538,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6206.121161,
-   "change": -0.003566,
+   "value": 6236.429949,
+   "change": -0.000841,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   {
    "label": "DOLAR",
-   "value": 51.0653,
-   "change": 0.000915,
+   "value": 51.093021,
+   "change": 0.000554,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   {
    "label": "EURO",
-   "value": 55.461269,
-   "change": -0.000309,
+   "value": 55.657822,
+   "change": 0.002395,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   {
    "label": "BRENT PETROL",
-   "value": 88.019997,
-   "change": -0.030083,
+   "value": 90.410004,
+   "change": 0.007915,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   {
    "label": "BITCOIN",
-   "value": 47678.101562,
-   "change": 0.005794,
+   "value": 47845.179688,
+   "change": -0.05107,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-12-09"
+   "date": "2026-12-10"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 80.379997,
-   "change": -0.003101,
+   "value": 81.07,
+   "change": 0.008584,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   },
   {
    "label": "EMTİA (DBA)",
    "value": 26.32,
-   "change": -0.004162,
+   "change": 0.0,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-08"
+   "date": "2026-12-09"
   }
  ]
 }
