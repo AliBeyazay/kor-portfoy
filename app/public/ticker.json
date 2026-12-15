@@ -1,77 +1,77 @@
 {
- "asOf": "2026-12-11",
+ "asOf": "2026-12-15",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10776.0,
-   "change": -0.005858,
+   "value": 10896.55957,
+   "change": 0.000759,
    "unit": "",
    "decimals": 0,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "S&P 500 (SPY)",
-   "value": 705.289978,
-   "change": 0.002544,
+   "value": 695.679993,
+   "change": -0.002509,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "GRAM ALTIN",
-   "value": 6160.634755,
-   "change": 0.002997,
+   "value": 6134.384484,
+   "change": 0.010004,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "DOLAR",
-   "value": 51.183899,
-   "change": 0.003559,
+   "value": 51.247799,
+   "change": 0.000917,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "EURO",
-   "value": 55.126999,
-   "change": -0.010096,
+   "value": 55.125542,
+   "change": -0.002454,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "BRENT PETROL",
-   "value": 84.769997,
-   "change": -0.059991,
+   "value": 81.980003,
+   "change": -0.033027,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "BITCOIN",
-   "value": 47676.800781,
-   "change": 0.015903,
+   "value": 45018.480469,
+   "change": -0.01484,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-12-12"
+   "date": "2026-12-15"
   },
   {
    "label": "ABD TAHVİL (TLT)",
-   "value": 81.779999,
-   "change": 0.00282,
+   "value": 81.995003,
+   "change": -0.00419,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   },
   {
    "label": "EMTİA (DBA)",
-   "value": 26.059999,
-   "change": -0.008371,
+   "value": 25.969999,
+   "change": -0.004218,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-11"
+   "date": "2026-12-15"
   }
  ]
 }
