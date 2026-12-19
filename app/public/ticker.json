@@ -1,77 +1,77 @@
 {
- "asOf": "2026-12-16",
+ "asOf": "2026-12-17",
  "items": [
   {
    "label": "BIST 100",
-   "value": 10707.799805,
-   "change": -0.017326,
+   "value": 10891.5,
+   "change": 0.017156,
    "unit": "",
-   "decimals": 0,
-   "date": "2026-12-16"
-  },
-  {
-   "label": "S&P 500 (SPY)",
-   "value": 696.150024,
-   "change": 0.011008,
-   "unit": "$",
-   "decimals": 2,
-   "date": "2026-12-16"
-  },
-  {
-   "label": "GRAM ALTIN",
-   "value": 6137.178735,
-   "change": 0.023891,
-   "unit": "₺",
    "decimals": 0,
    "date": "2026-12-17"
   },
   {
-   "label": "DOLAR",
-   "value": 51.4053,
-   "change": 0.002913,
-   "unit": "₺",
+   "label": "S&P 500 (SPY)",
+   "value": 719.140015,
+   "change": 0.033024,
+   "unit": "$",
    "decimals": 2,
+   "date": "2026-12-17"
+  },
+  {
+   "label": "GRAM ALTIN",
+   "value": 6074.045285,
+   "change": -0.013043,
+   "unit": "₺",
+   "decimals": 0,
    "date": "2026-12-18"
   },
   {
+   "label": "DOLAR",
+   "value": 51.365002,
+   "change": -0.000807,
+   "unit": "₺",
+   "decimals": 2,
+   "date": "2026-12-19"
+  },
+  {
    "label": "EURO",
-   "value": 55.153992,
-   "change": 0.007318,
+   "value": 55.189671,
+   "change": 0.007969,
    "unit": "₺",
    "decimals": 2,
    "date": "2026-12-18"
   },
   {
    "label": "BRENT PETROL",
-   "value": 87.209999,
-   "change": 0.011952,
+   "value": 88.230003,
+   "change": -0.015949,
+   "unit": "$",
+   "decimals": 2,
+   "date": "2026-12-18"
+  },
+  {
+   "label": "BITCOIN",
+   "value": 46308.300781,
+   "change": 0.034302,
+   "unit": "$",
+   "decimals": 0,
+   "date": "2026-12-19"
+  },
+  {
+   "label": "ABD TAHVİL (TLT)",
+   "value": 80.580002,
+   "change": -0.012984,
    "unit": "$",
    "decimals": 2,
    "date": "2026-12-17"
   },
   {
-   "label": "BITCOIN",
-   "value": 45358.429688,
-   "change": 0.031142,
-   "unit": "$",
-   "decimals": 0,
-   "date": "2026-12-18"
-  },
-  {
-   "label": "ABD TAHVİL (TLT)",
-   "value": 81.639999,
-   "change": -0.008381,
-   "unit": "$",
-   "decimals": 2,
-   "date": "2026-12-16"
-  },
-  {
    "label": "EMTİA (DBA)",
-   "value": 25.780001,
-   "change": -0.006934,
+   "value": 26.049999,
+   "change": 0.010473,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-16"
+   "date": "2026-12-17"
   }
  ]
 }
