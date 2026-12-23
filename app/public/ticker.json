@@ -19,43 +19,43 @@
   },
   {
    "label": "GRAM ALTIN",
-   "value": 5996.070307,
-   "change": -0.013589,
+   "value": 5990.769831,
+   "change": -0.001379,
    "unit": "₺",
    "decimals": 0,
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   {
    "label": "DOLAR",
-   "value": 51.459702,
-   "change": 0.00274,
+   "value": 51.479599,
+   "change": 0.000396,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   {
    "label": "EURO",
-   "value": 55.01947,
-   "change": 0.00271,
+   "value": 55.19685,
+   "change": 0.001439,
    "unit": "₺",
    "decimals": 2,
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   {
    "label": "BRENT PETROL",
-   "value": 88.400002,
-   "change": -0.017996,
+   "value": 90.739998,
+   "change": 0.001435,
    "unit": "$",
    "decimals": 2,
-   "date": "2026-12-21"
+   "date": "2026-12-22"
   },
   {
    "label": "BITCOIN",
-   "value": 45567.101562,
-   "change": -0.018084,
+   "value": 46969.109375,
+   "change": 0.044122,
    "unit": "$",
    "decimals": 0,
-   "date": "2026-12-22"
+   "date": "2026-12-23"
   },
   {
    "label": "ABD TAHVİL (TLT)",
