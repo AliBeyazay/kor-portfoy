@@ -19,8 +19,8 @@
   },
   {
    "label": "GRAM ALTIN",
-   "value": 5975.692584,
-   "change": 0.01753,
+   "value": 5988.680044,
+   "change": 0.019741,
    "unit": "₺",
    "decimals": 0,
    "date": "2026-12-31"
@@ -43,19 +43,19 @@
   },
   {
    "label": "BRENT PETROL",
-   "value": 90.260002,
-   "change": 0.037114,
+   "value": 90.330002,
+   "change": 0.037918,
    "unit": "$",
    "decimals": 2,
    "date": "2026-12-31"
   },
   {
    "label": "BITCOIN",
-   "value": 49248.621094,
-   "change": -0.013809,
+   "value": 47262.089844,
+   "change": -0.041788,
    "unit": "$",
    "decimals": 0,
-   "date": "2027-01-01"
+   "date": "2027-01-02"
   },
   {
    "label": "ABD TAHVİL (TLT)",
